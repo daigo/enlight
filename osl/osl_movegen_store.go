@@ -3,18 +3,18 @@ package osl
 import "fmt"
 
 type Store struct {
-	moves map[Move]bool // imitate Set
+	moves map[Move]struct{}
 }
 
 func NewStore() *Store {
 	return &Store{
-		moves: make(map[Move]bool),
+		moves: make(map[Move]struct{}),
 	}
 }
 
 // Add stores the move regardless of its mask.
 func (store *Store) Add(m Move, _ MoveMask) {
-	store.moves[m] = true
+	store.moves[m] = struct{}{}
 }
 
 func (store *Store) IsMember(m Move) bool {
@@ -33,14 +33,14 @@ func (store *Store) Dump() {
 	fmt.Println("")
 }
 
-func (store *Store) Moves() map[Move]bool {
+func (store *Store) Moves() map[Move]struct{} {
 	return store.moves
 }
 
 func (store *Store) MovesInSlice() []Move {
 	ret := make([]Move, len(store.moves))
 	i := 0
-	for m, _ := range store.moves {
+	for m := range store.moves {
 		ret[i] = m
 		i++
 	}
