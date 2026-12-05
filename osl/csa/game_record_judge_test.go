@@ -252,3 +252,40 @@ func countMoveEntries(gr *GameRecord) int {
 	}
 	return n
 }
+
+type moveCount int
+
+func (n *moveCount) Add(osl.Move, osl.MoveMask) {
+	*n++
+}
+
+func BenchmarkRecordedMoveGeneration(b *testing.B) {
+	cases := recordedMoves(b, true)
+	for _, tc := range []struct {
+		name     string
+		generate func(*positionMove, *moveCount)
+	}{
+		{"Capture", func(pos *positionMove, count *moveCount) {
+			osl.Capture_generate(pos.state.Turn(), &pos.state, pos.move.To(), count)
+		}},
+		{"Promotion", func(pos *positionMove, count *moveCount) {
+			osl.Promote_generate(pos.state.Turn(), &pos.state, count)
+		}},
+		{"Check", func(pos *positionMove, count *moveCount) {
+			p := pos.state.Turn()
+			osl.AddEffectToKing_generate(p, &pos.state, pos.state.KingSquare(p.Alt()), count)
+		}},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			var count moveCount
+			i := 0
+			for b.Loop() {
+				tc.generate(&cases[i], &count)
+				i++
+				if i == len(cases) {
+					i = 0
+				}
+			}
+		})
+	}
+}

@@ -71,10 +71,11 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 ## 7. Go generics refactoring candidates
 
+Measurements below are medians of eight runs per version on Go 1.27.4, linux/amd64, on a Ryzen 9 9950X3D.
+Each pair ran on the same CPU core with `-cpu=1 -benchtime=160ms -benchmem`. The first version in each pair alternated between runs.
+
 - [x] Use `osl.BlackWhite` for both Inaniwa rank selections. Keep the exported conditional helpers for general callers. `BenchmarkIsInaniwa` took 55.1 ns for both players before and after, with zero allocations.
 - [x] Use built-in `min` and `max` at integer call sites. Keep all four exported helpers as wrappers. The 5×5 mask table benchmark took 5.530 µs before and 5.539 µs after, with one allocation each.
 - [x] Use `slices.SortFunc` for CSA hand order. Sorting seven pieces took 49.2 ns and zero allocations, down from 89.4 ns and three allocations.
 - [x] Keep the explicit copy in `HandicapKeys`. Returning the nine-key slice took 38.9 ns with `make` and `copy`, versus 42.5 ns with `slices.Clone`. Both allocated 144 bytes once.
-- [ ] Evaluate a shared `iter.Seq[T]` for piece-mask traversal in `osl/osl_numeffectstate_interator.go`.
-      The three iterators visit the same bits and return a piece number, piece, or square.
-      Preserve ascending bit order and each existing `Next` method's end value. Benchmark move generation before adopting it.
+- [x] Keep the existing piece-mask iterators. A shared `iter.Seq[T]` scanned set bits in order and mapped each number to a number, piece, or square. On recorded capture positions, it raised promotion generation time from 104 to 118 ns. Capture generation took 28.8 versus 28.7 ns and check generation took 120.4 versus 120.6 ns. All six measurements had zero allocations.
