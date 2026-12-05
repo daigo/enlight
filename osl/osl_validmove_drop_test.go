@@ -20,5 +20,19 @@ func TestIsValidMoveByRuleRejectsPromotedDrop(t *testing.T) {
 			assert.False(state.IsValidMoveByRule(drop, false), "drop of %v", ptype)
 			assert.False(state.IsValidMove(drop, false), "drop of %v", ptype)
 		}, "drop of %v", ptype)
+		assert.Panics(func() { state.IsAlmostValidMove(drop, false) })
+	}
+}
+
+func TestMoveValidationEntryPoints(t *testing.T) {
+	state := HIRATE()
+	assert.False(t, state.IsValidMove(M34FU, false))
+	assert.Panics(t, func() { state.IsAlmostValidMove(M34FU, false) })
+
+	for _, validate := range []func(Move, bool) bool{state.IsValidMove, state.IsAlmostValidMove} {
+		assert.True(t, validate(M76FU, false))
+		blockedRook := NewMove(NewSquare(2, 8), NewSquare(2, 6), ROOK, PTYPE_EMPTY, false, BLACK)
+		assert.False(t, validate(blockedRook, false))
+		assert.False(t, validate(NewDropMove(NewSquare(5, 5), GOLD, BLACK), false))
 	}
 }

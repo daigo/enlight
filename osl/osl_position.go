@@ -892,7 +892,7 @@ func (this *NumEffectState) ChangeTurn() {
 
 /**
  * 合法手かどうかを検査する．
- * isValidMoveByRule, IsAlmostValidMove をおこなう．
+ * 局面に依存しないルールと盤面上の条件を検査する．
  * 玉の素抜きや王手を防いでいるか，
  * 千日手，打歩詰かどうかは検査しない．
  */
@@ -907,7 +907,7 @@ func (this *NumEffectState) IsValidMove(move Move, show_error bool) bool {
 	if !this.IsValidMoveByRule(move, show_error) || !move.IsValid() {
 		return false
 	}
-	return this.IsAlmostValidMove(move, show_error)
+	return this.validMoveOnBoard(move, show_error)
 }
 
 //   protected:
@@ -1979,6 +1979,11 @@ func (this *NumEffectState) IsAlmostValidMove(move Move, show_error bool) bool {
 		log.Panicf("Invalid move: %v", move)
 	}
 
+	return this.validMoveOnBoard(move, show_error)
+}
+
+// validMoveOnBoard assumes the caller has checked the move encoding, turn, and movement rules.
+func (this *NumEffectState) validMoveOnBoard(move Move, show_error bool) bool {
 	var from = move.From()
 	if from.IsPieceStand() { // 打つ手
 		return this.isAlmostValidDrop(move, show_error)

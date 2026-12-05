@@ -53,8 +53,7 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 	if move.IsDrop() && (move.IsPromotion() || move.Ptype().IsPromoted()) {
 		return MoveIllegal
 	}
-	// Board-dependent rule + shape checks. IsValidMove composes IsValidMoveByRule and
-	// IsAlmostValidMove; the guards above guarantee it cannot panic.
+	// Check the movement rules and the board before testing for self-check.
 	if !this.IsValidMove(move, false) {
 		return MoveIllegal
 	}
