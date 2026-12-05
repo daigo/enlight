@@ -41,8 +41,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 - [x] Set `SCORE_ENSURE_INTEGER_SIZE_N` to `math.MinInt32`.
 - [x] Correct the direction for White in `osl.IsU`.
-- [ ] `osl/eval/eval.go:238-249` — `ProgressIndependentFeature.String()`
-      drops the first letter of six names ("ISHOP_EXCHANGE_SILVER_KING", …).
+- [x] Restore the missing first letter in six labels from `ProgressIndependentFeature.String()`.
 - [ ] `osl/eval/openMidEndingEval/openMidEndingEval.go:339` — logs a
       guaranteed-nil `err` in the `!reader.HasNext()` branch; report the real
       cause (empty/short weight file).

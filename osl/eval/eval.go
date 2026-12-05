@@ -236,17 +236,17 @@ func (p ProgressIndependentFeature) String() string {
 	case PIECE:
 		return "PIECE"
 	case BISHOP_EXCHANGE_SILVER_KING:
-		return "ISHOP_EXCHANGE_SILVER_KING"
+		return "BISHOP_EXCHANGE_SILVER_KING"
 	case ENTER_KING_DEFENSE:
-		return "NTER_KING_DEFENSE"
+		return "ENTER_KING_DEFENSE"
 	case KING25_EFFECT_ATTACK:
-		return "ING25_EFFECT_ATTACK"
+		return "KING25_EFFECT_ATTACK"
 	case PIECE_PAIR:
-		return "IECE_PAIR"
+		return "PIECE_PAIR"
 	case PIECE_PAIR_KING:
-		return "IECE_PAIR_KING"
+		return "PIECE_PAIR_KING"
 	case PROGRESS_INDEPENDENT_FEATURE_LIMIT:
-		return "ROGRESS_INDEPENDENT_FEATURE_LIMIT"
+		return "PROGRESS_INDEPENDENT_FEATURE_LIMIT"
 	default:
 		log.Panicf("Invalid ProgressIndependentFeature: %d", int(p))
 	}
