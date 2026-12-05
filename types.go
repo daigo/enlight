@@ -343,7 +343,7 @@ func Piece_is_ok(p osl.PtypeO) bool {
 }
 
 func Piece_type_to_char(pt osl.Ptype) rune {
-	str := "  plnsbrGKPLNSBR"
+	str := "  plnsbrKGPLNSBR"
 	return rune(str[pt.I()])
 }
 

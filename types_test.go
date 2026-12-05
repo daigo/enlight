@@ -30,4 +30,18 @@ func TestSquareToString(t *testing.T) {
 	assert.Equal("a9", Square_to_string(osl.NewSquare(9, 9)))
 }
 
+func TestKingAndGoldPieceLetters(t *testing.T) {
+	for _, tc := range []struct {
+		piece osl.Ptype
+		want  rune
+	}{
+		{osl.KING, 'K'},
+		{osl.GOLD, 'G'},
+	} {
+		if got := Piece_type_to_char(tc.piece); got != tc.want {
+			t.Errorf("Piece_type_to_char(%v) = %q, want %q", tc.piece, got, tc.want)
+		}
+	}
+}
+
 /* vim: set ts=4 sw=4 ft=go : */

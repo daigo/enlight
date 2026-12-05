@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- Piece_type_to_char returns K for a king and G for a gold.
 - Capturing a promoted rook now credits the rook added to hand.
 - Static exchange evaluation now tracks the occupant of the target square after each recapture and promotion.
 - Kakinoki records report the opponent of the resigning player as the winner.
