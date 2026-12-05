@@ -51,7 +51,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
       Move static exchange evaluation (SEE) to `osl/osl_see.go`.
 - [x] Rework static exchange evaluation in `osl/osl_see.go`. Each turn scans the
       remaining attackers once. Tests cover exchanges for both players, pins, and promotion on recapture.
-- [ ] Extract the ~20-line duplicated epilogue of `makeSimpleMove`/
+- [x] Extract the shared final effect updates from `makeSimpleMove`/
       `makeDropMove`/`makeCaptureMove` in `osl/osl_position.go`.
 - [ ] Movegen signatures thread 6–9 positional args including several bools
       (e.g. `PieceOnBoard_generatePtypeUnsafeUseDirMask`, osl_movegen.go:290);

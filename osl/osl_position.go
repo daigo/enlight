@@ -2092,23 +2092,7 @@ func (this *NumEffectState) makeSimpleMove(P Player, from Square, to Square, is_
 			this.clearPawn(P, to)
 		}
 	}
-	if this.HasEffect(BLACK, to) {
-		this.Effects.Effected_mask[BLACK.I()].Set(num)
-	} else {
-		this.Effects.Effected_mask[BLACK.I()].Reset(num)
-	}
-	if this.HasEffect(WHITE, to) {
-		this.Effects.Effected_mask[WHITE.I()].Set(num)
-	} else {
-		this.Effects.Effected_mask[WHITE.I()].Reset(num)
-	}
-	this.Effects.Effected_changed_mask[BLACK.I()].Set(num)
-	this.Effects.Effected_changed_mask[WHITE.I()].Set(num)
-	var changed = this.ChangedEffects()
-	changed.SetSquare(from)
-	changed.SetSquare(to)
-	this.Effects.Changed_square = changed
-	this.updateKing8Info(pin_or_open_backup)
+	this.finishMoveEffects(from, to, num, pin_or_open_backup)
 }
 
 func (this *NumEffectState) makeDropMove(P Player, to Square, ptype Ptype) {
@@ -2139,22 +2123,7 @@ func (this *NumEffectState) makeDropMove(P Player, to Square, ptype Ptype) {
 		lastD := UL
 		this.recalcPinOpen(to, &lastD, P.Alt())
 	}
-	if this.HasEffect(BLACK, to) {
-		this.Effects.Effected_mask[BLACK.I()].Set(num)
-	} else {
-		this.Effects.Effected_mask[BLACK.I()].Reset(num)
-	}
-	if this.HasEffect(WHITE, to) {
-		this.Effects.Effected_mask[WHITE.I()].Set(num)
-	} else {
-		this.Effects.Effected_mask[WHITE.I()].Reset(num)
-	}
-	this.Effects.Effected_changed_mask[BLACK.I()].Set(num)
-	this.Effects.Effected_changed_mask[WHITE.I()].Set(num)
-	var changed = this.ChangedEffects()
-	changed.SetSquare(to)
-	this.Effects.Changed_square = changed
-	this.updateKing8Info(pin_or_open_backup)
+	this.finishMoveEffects(STAND, to, num, pin_or_open_backup)
 }
 
 func (this *NumEffectState) makeCaptureMove(P Player, from Square, to Square, target Piece, is_promote bool) {
@@ -2217,23 +2186,26 @@ func (this *NumEffectState) makeCaptureMove(P Player, from Square, to Square, ta
 			this.clearPawn(P, to)
 		}
 	}
-	if this.HasEffect(BLACK, to) {
-		this.Effects.Effected_mask[BLACK.I()].Set(num0)
-	} else {
-		this.Effects.Effected_mask[BLACK.I()].Reset(num0)
+	this.finishMoveEffects(from, to, num0, pin_or_open_backup)
+}
+
+func (state *NumEffectState) finishMoveEffects(from, to Square, num uint, previousPins [2]PieceMask) {
+	for _, player := range [...]Player{BLACK, WHITE} {
+		mask := &state.Effects.Effected_mask[player.I()]
+		if state.HasEffect(player, to) {
+			mask.Set(num)
+		} else {
+			mask.Reset(num)
+		}
+		state.Effects.Effected_changed_mask[player.I()].Set(num)
 	}
-	if this.HasEffect(WHITE, to) {
-		this.Effects.Effected_mask[WHITE.I()].Set(num0)
-	} else {
-		this.Effects.Effected_mask[WHITE.I()].Reset(num0)
+	changed := state.ChangedEffects()
+	if !from.IsPieceStand() {
+		changed.SetSquare(from)
 	}
-	this.Effects.Effected_changed_mask[BLACK.I()].Set(num0)
-	this.Effects.Effected_changed_mask[WHITE.I()].Set(num0)
-	changed := this.ChangedEffects()
-	changed.SetSquare(from)
 	changed.SetSquare(to)
-	this.Effects.Changed_square = changed
-	this.updateKing8Info(pin_or_open_backup)
+	state.Effects.Changed_square = changed
+	state.updateKing8Info(previousPins)
 }
 
 func (this *NumEffectState) makePinOpenDir(DIR Direction, target Square, pins *PieceMask, onBoard *PieceMask, defense Player) {
