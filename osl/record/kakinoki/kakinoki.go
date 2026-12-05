@@ -73,6 +73,9 @@ func strToMove(state *osl.NumEffectState, lastMove osl.Move, s string, from osl.
 
 	var ptype osl.Ptype
 	if runes[0] == '成' {
+		if len(runes) < 2 {
+			return ret, fmt.Errorf("missing piece name after 成: %s", s)
+		}
 		ptype, ok = osl.StrToPtype[string(runes[0:2])]
 		runes = runes[2:]
 	} else {
@@ -182,6 +185,9 @@ func NewKakinoki(rd io.Reader) (*Kakinoki, error) {
 		// Check n-th move
 		// TODO parse consumed seconds
 		tmp := strings.SplitN(line, " ", 3)
+		if len(tmp) < 2 {
+			return nil, fmt.Errorf("missing move text: %s", line)
+		}
 		s1, s2 := tmp[0], tmp[1]
 		n, err := strconv.Atoi(s1)
 		if err != nil {

@@ -59,6 +59,16 @@ func TestNotKakinoki(t *testing.T) {
 	assert.Error(err)
 }
 
+func TestIncompleteMove(t *testing.T) {
+	const header = "# --- Kifu for Windows (Pro) V6.64.06 棋譜ファイル ---\n"
+	for _, line := range []string{"1", "1 ７六成(77)"} {
+		t.Run(line, func(t *testing.T) {
+			_, err := NewKakinoki(strings.NewReader(header + line))
+			assert.Error(t, err)
+		})
+	}
+}
+
 func TestKifu1(t *testing.T) {
 	assert := assert.New(t)
 

@@ -34,9 +34,8 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Return a parse error from `psn.StrToPos` when the input length is invalid.
       The formatter `ShowPtype` still panics on an unsupported piece type.
 - [x] Guard `ParseMoves` against incomplete USI positions. `TestIncompletePosition` covers bare `position` and truncated SFEN input.
-- [ ] `osl/record/kakinoki/kakinoki.go:184-185` — `tmp[1]` after `SplitN`
-      panics on a space-less line; `:76` — `runes[0:2]` panics on a move
-      string ending in a lone `成`.
+- [x] Return errors for Kakinoki records with missing move text or an incomplete
+      promoted piece name.
 
 ## 5. Small one-line fixes
 

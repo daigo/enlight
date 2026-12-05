@@ -13,6 +13,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- The Kakinoki reader now returns an error for a move number without move text or a promoted piece name missing the character after `成`.
 - `psn.StrToPos` now returns a parse error for square strings shorter or longer than two bytes.
 - `Ptype.IsPiece()` now rejects empty squares, board edges, and undefined piece types. The PSN parser now rejects moves from empty squares.
 - The CSA game-record reader now applies handicap removals and reads Floodgate results in games without a result command.
