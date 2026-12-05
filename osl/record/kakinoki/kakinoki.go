@@ -202,8 +202,7 @@ func NewKakinoki(rd io.Reader) (*Kakinoki, error) {
 		if s2 == "封じ手" {
 			break
 		} else if s2 == "投了" {
-			// do not append moves
-			//m = osl.MOVE_RESIGN
+			ret.header.resultType = osl.BlackWhite(state.Turn(), record.WhiteWin, record.BlackWin)
 			break
 		} else if a := rMoveDrop.FindStringSubmatch(s2); a != nil {
 			m, err = strToMove(state, lastMove, a[1], osl.STAND)
@@ -234,7 +233,7 @@ func NewKakinoki(rd io.Reader) (*Kakinoki, error) {
 		return nil, err
 	}
 
-	if len(ret.moves) == 0 {
+	if len(ret.moves) == 0 && ret.header.resultType == record.Unknown {
 		return nil, fmt.Errorf("Invalid kifu")
 	}
 
@@ -281,8 +280,7 @@ func (h *header) EndTime() time.Time {
 }
 
 func (h *header) ResultType() record.ResultType {
-	// TODO
-	return record.Unknown
+	return h.resultType
 }
 
 /* vim: set ts=4 sw=4 ft=go : */

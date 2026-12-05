@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- Kakinoki records report the opponent of the resigning player as the winner.
 - CSA records preserve the time spent on resignation and the time spent on the preceding move.
 - Compressed boards require two distinct king squares inside the board.
 - NumEffectState.Equal compares the pieces each player holds in hand.

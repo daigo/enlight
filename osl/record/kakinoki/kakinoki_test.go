@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/daigo/enlight/v2/osl"
+	"github.com/daigo/enlight/v2/osl/record"
 	_ "github.com/daigo/enlight/v2/test"
 )
 
@@ -98,4 +99,25 @@ func TestKifu1(t *testing.T) {
 	}
 }
 
+func TestWinnerAfterResignation(t *testing.T) {
+	kifu, err := NewKakinoki(strings.NewReader(kifu1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	winner, ok := record.Winner(kifu.Header())
+	if !ok || winner != kifu.Header().BlackPlayer() {
+		t.Errorf("White resigned on move 26: got winner %q, ok %t", winner, ok)
+	}
+}
+
 /* vim: set ts=4 sw=4 ft=go : */
+
+func TestBlackResignsBeforeFirstMove(t *testing.T) {
+	kifu, err := NewKakinoki(strings.NewReader("# --- Kifu for Windows V6.64 棋譜ファイル ---\n後手：White\n1 投了\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if winner, ok := record.Winner(kifu.Header()); !ok || winner != "White" || len(kifu.Moves()) != 0 {
+		t.Fatal("expected White to win before any board move")
+	}
+}
