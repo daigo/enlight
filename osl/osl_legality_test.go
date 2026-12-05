@@ -4,6 +4,7 @@ package osl
 // from shogi-server (test/TC_board.rb). See THIRD_PARTY_NOTICES.md.
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -669,6 +670,25 @@ func TestLanceMustPromoteOnLastRankAfterLongMove(t *testing.T) {
 			if got := pos.JudgeMove(move); got != tc.want {
 				t.Errorf("JudgeMove(%v) = %v, want %v", move, got, tc.want)
 			}
+		}
+	}
+}
+
+func TestCheckRepliesIncludeOptionalPawnNonpromotion(t *testing.T) {
+	state := place(BLACK, WHITE, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(8, 3), KING)
+		st.SetPiece(WHITE, NewSquare(1, 1), KING)
+		st.SetPiece(BLACK, NewSquare(5, 4), PAWN)
+		st.SetPiece(WHITE, NewSquare(5, 3), ROOK)
+	})
+	_, moves := NumberOfLegalMoves(*state)
+	for _, promote := range []bool{false, true} {
+		capture := NewMove(NewSquare(5, 4), NewSquare(5, 3), PAWN, ROOK, promote, BLACK)
+		if !state.IsLegalMove(capture) {
+			t.Fatalf("expected legal check evasion %v", capture)
+		}
+		if !slices.Contains(moves, capture) {
+			t.Errorf("missing legal check evasion %v", capture)
 		}
 	}
 }

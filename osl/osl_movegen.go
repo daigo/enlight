@@ -1184,7 +1184,20 @@ func NumberOfLegalMoves(state NumEffectState) (uint, []Move) {
 
 	store := NewStore()
 	EscapeKing_generate(state.Turn(), &state, store)
-	return uint(store.Size()), store.MovesInSlice()
+	// The search generator can omit a legal reply when promotion is preferable.
+	replies := make([]Move, 0, store.Size())
+	for move := range store.Moves() {
+		if state.IsLegalMove(move) {
+			replies = append(replies, move)
+		}
+		if move.IsPromotion() {
+			plain := NewMove(move.From(), move.To(), move.OldPtype(), move.CapturePtype(), false, move.Player())
+			if !store.IsMember(plain) && state.IsLegalMove(plain) {
+				replies = append(replies, plain)
+			}
+		}
+	}
+	return uint(len(replies)), replies
 }
 
 /* vim: set ts=4 sw=4 ft=go : */
