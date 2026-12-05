@@ -2009,6 +2009,11 @@ func (this *NumEffectState) MakeNormalMove(move Move) {
 		!this.IsAlmostValidMove(move, true) {
 		log.Panicf("Invalid move: %v", move)
 	}
+	this.applyValidatedMove(move)
+}
+
+// applyValidatedMove assumes the caller has validated a non-pass move against this position.
+func (this *NumEffectState) applyValidatedMove(move Move) {
 	from, to := move.FromTo()
 	if from.IsPieceStand() {
 		this.makeDropMove(this.Turn(), to, move.Ptype())

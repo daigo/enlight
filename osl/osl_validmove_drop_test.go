@@ -36,3 +36,13 @@ func TestMoveValidationEntryPoints(t *testing.T) {
 		assert.False(t, validate(NewDropMove(NewSquare(5, 5), GOLD, BLACK), false))
 	}
 }
+
+func TestMoveApplicationRejectsBlockedRook(t *testing.T) {
+	state := HIRATE()
+	before := state.Copy()
+	blocked := NewMove(NewSquare(2, 8), NewSquare(2, 6), ROOK, PTYPE_EMPTY, false, BLACK)
+	for _, apply := range []func(Move){state.MakeNormalMove, state.MakeMove} {
+		assert.Panics(t, func() { apply(blocked) })
+		assert.Equal(t, before, state)
+	}
+}

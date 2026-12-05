@@ -64,7 +64,7 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 		return MoveLegal
 	}
 	clone := this.Copy()
-	clone.MakeMove(move)
+	clone.applyValidatedMove(move)
 	if clone.InCheck(this.Turn()) {
 		return MoveSelfCheck
 	}
@@ -132,7 +132,7 @@ func (this *NumEffectState) IsPawnDropCheckmate(move Move) bool {
 		return false
 	}
 	clone := this.Copy()
-	clone.MakeMove(move)
+	clone.applyValidatedMove(move)
 	return clone.IsCheckmate()
 }
 
