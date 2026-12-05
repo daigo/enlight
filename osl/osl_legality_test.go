@@ -708,3 +708,19 @@ func TestPawnDropMateRequiresEscapingOwnCheck(t *testing.T) {
 		t.Error("pawn drop that leaves the mover in check classified as pawn-drop checkmate")
 	}
 }
+
+func TestPositionEqualityIncludesPiecesInHand(t *testing.T) {
+	kings := func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(5, 9), KING)
+		st.SetPiece(WHITE, NewSquare(5, 1), KING)
+	}
+	blackHand := place(BLACK, BLACK, kings)
+	whiteHand := place(BLACK, WHITE, kings)
+	drop := NewDropMove(NewSquare(5, 5), GOLD, BLACK)
+	if !blackHand.IsLegalMove(drop) || whiteHand.IsLegalMove(drop) {
+		t.Fatal("expected only the position with black's hand to allow a black gold drop")
+	}
+	if blackHand.Equal(whiteHand) {
+		t.Error("positions with different pieces in hand compare equal")
+	}
+}

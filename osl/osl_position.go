@@ -1206,7 +1206,7 @@ func (st1 *NumEffectState) Equal(st2 *NumEffectState) bool {
 	if !(st1.King8infos == st2.King8infos) { // []King8Info => []uint64
 		return false
 	}
-	if st1.Turn() != st2.Turn() {
+	if st1.Turn() != st2.Turn() || st1.stand_count != st2.stand_count {
 		return false
 	}
 	if st1.pawnPos != st2.pawnPos { // [][]uint8
