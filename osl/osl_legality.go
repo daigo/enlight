@@ -58,7 +58,12 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 	if !this.IsValidMove(move, false) {
 		return MoveIllegal
 	}
-	// Self-check: applying the move must not leave/keep the mover's own king attacked.
+	// Moving an unpinned piece other than the king cannot expose a safe king.
+	// Keep drops on the simulation path so pawn-drop mate uses the resulting position.
+	if !move.IsDrop() && move.Ptype() != KING && !this.InCheckForTurn() &&
+		!this.IsPinOrOpen(this.Turn(), this.PieceAt(move.From())) {
+		return MoveLegal
+	}
 	clone := this.Copy()
 	clone.MakeMove(move)
 	if clone.InCheck(this.Turn()) {

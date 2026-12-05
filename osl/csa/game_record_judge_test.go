@@ -33,7 +33,8 @@ var summaryEndTypes = []string{
 	"illegal kachi", "illegal move", "uchifuzume", "max_moves",
 }
 
-func TestJudgeRecords(t *testing.T) {
+func judgeRecordPaths(t testing.TB) []string {
+	t.Helper()
 	paths, err := filepath.Glob(filepath.Join("testdata", "records", "*.csa"))
 	if err != nil {
 		t.Fatal(err)
@@ -41,8 +42,12 @@ func TestJudgeRecords(t *testing.T) {
 	if len(paths) == 0 {
 		t.Fatal("no records in testdata/records")
 	}
+	return paths
+}
+
+func TestJudgeRecords(t *testing.T) {
 	seen := make(map[string]int)
-	for _, path := range paths {
+	for _, path := range judgeRecordPaths(t) {
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			seen[judgeRecord(t, path)]++
 		})
@@ -50,6 +55,33 @@ func TestJudgeRecords(t *testing.T) {
 	for _, endType := range summaryEndTypes {
 		if seen[endType] == 0 {
 			t.Errorf("corpus no longer covers end type %q", endType)
+		}
+	}
+}
+
+func BenchmarkJudgeMoveRecords(b *testing.B) {
+	type positionMove struct {
+		state osl.NumEffectState
+		move  osl.Move
+	}
+	var cases []positionMove
+	for _, path := range judgeRecordPaths(b) {
+		record, err := ReadGameRecordFile(path)
+		if err != nil {
+			b.Fatal(err)
+		}
+		state := record.InitialState()
+		for _, move := range record.Moves() {
+			cases = append(cases, positionMove{state, move})
+			state.MakeMove(move)
+		}
+	}
+	i := 0
+	for b.Loop() {
+		cases[i].state.JudgeMove(cases[i].move)
+		i++
+		if i == len(cases) {
+			i = 0
 		}
 	}
 }

@@ -454,6 +454,18 @@ func TestJudgeMove_illegal(t *testing.T) {
 	assert.Equal(MoveIllegal, nifu.JudgeMove(NewDropMove(NewSquare(5, 3), PAWN, BLACK)))
 }
 
+func TestJudgeMoveAfterRookPinsGold(t *testing.T) {
+	state := place(WHITE, BLACK, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(5, 9), KING)
+		st.SetPiece(BLACK, NewSquare(5, 5), GOLD)
+		st.SetPiece(WHITE, NewSquare(4, 1), ROOK)
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+	})
+	state.MakeMove(NewMove(NewSquare(4, 1), NewSquare(5, 1), ROOK, PTYPE_EMPTY, false, WHITE))
+	exposesKing := NewMove(NewSquare(5, 5), NewSquare(4, 5), GOLD, PTYPE_EMPTY, false, BLACK)
+	assert.Equal(t, MoveSelfCheck, state.JudgeMove(exposesKing))
+}
+
 func TestJudgeMove_selfCheck(t *testing.T) {
 	assert := assert.New(t)
 
@@ -466,6 +478,8 @@ func TestJudgeMove_selfCheck(t *testing.T) {
 	})
 	assert.False(pinned.InCheckForTurn(), "king is shielded before the move")
 	assert.Equal(MoveSelfCheck, pinned.JudgeMove(NewMove(NewSquare(5, 5), NewSquare(4, 5), GOLD, PTYPE_EMPTY, false, BLACK)))
+	// The same pinned gold can advance along the file and keep shielding its king.
+	assert.Equal(MoveLegal, pinned.JudgeMove(NewMove(NewSquare(5, 5), NewSquare(5, 4), GOLD, PTYPE_EMPTY, false, BLACK)))
 
 	// In check, playing a move that neither blocks, captures, nor escapes.
 	inCheck := place(BLACK, WHITE, func(st *NumEffectState) {
