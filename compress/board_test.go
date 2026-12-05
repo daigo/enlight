@@ -9,6 +9,13 @@ import (
 	"github.com/daigo/enlight/v2/test"
 )
 
+func TestGetStopsAtBoardBoundary(t *testing.T) {
+	value, offset := get(CompressedBoard{0x80}, 6, 4)
+	if value != 2 || offset != 8 {
+		t.Fatalf("get returned (%d, %d), want (2, 8)", value, offset)
+	}
+}
+
 func TestHirate(t *testing.T) {
 	assert := assert.New(t)
 

@@ -146,8 +146,8 @@ func get(data CompressedBoard, offset uint, nbits uint) (ret uint32, newOffset u
 		return 0, 0
 	}
 
-	i := uint(len(data)) - 1 - (offset >> 3) // offset/8
-	r := offset & 0x7                        // offset%8
+	i := len(data) - 1 - int(offset>>3)
+	r := offset & 0x7
 	var read uint
 
 	for nbits > 0 && i >= 0 {
