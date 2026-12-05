@@ -765,7 +765,7 @@ func (ptype Ptype) IsValid() bool {
 }
 
 func (ptype Ptype) IsPiece() bool {
-	return PTYPE_MIN <= ptype
+	return PIECE_MIN <= ptype && ptype <= PTYPE_MAX
 }
 
 func (ptype Ptype) IsEmpty() bool {

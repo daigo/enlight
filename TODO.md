@@ -4,12 +4,8 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 
 ## 1. High-impact bug fixes
 
-- [ ] **`Ptype.IsPiece()` always returns true** — `osl/osl_types.go:767`.
-      Tests `PTYPE_MIN <= ptype` (PTYPE_MIN is 0); should be `PIECE_MIN <= ptype`
-      so that `PTYPE_EMPTY`/`PTYPE_EDGE` are rejected.
-      Silently disables guards at `osl/psn/psn.go:133`, `osl/usi/usi.go:73`
-      (via `PtypeO.IsPiece`), and `osl/csa/csa.go:175`.
-      Run the full suite after fixing — wide blast radius.
+- [x] Fix `Ptype.IsPiece()` to accept only piece types from `PIECE_MIN` through `PTYPE_MAX`.
+      Regression tests cover the piece type range and a PSN move from an empty square.
 - [x] Fix CSA `PI` starting positions in the minimal reader. The reader now copies
       the starting position into the caller’s state. `TestMinimalPI` covers standard and handicap positions.
 

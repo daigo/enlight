@@ -3,6 +3,12 @@
 This document provides a high-level view of the changes to the Enlight by release.
 For a detailed view of what has changed, refer to the [commit history](https://github.com/daigo/enlight/commits/master) on Gitlab.
 
+## Unreleased
+
+### Fixed
+
+- `Ptype.IsPiece()` now rejects empty squares, board edges, and undefined piece types. The PSN parser now rejects moves from empty squares.
+
 ## v2.2.0 (2026-12-05)
 
 ### Added

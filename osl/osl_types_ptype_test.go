@@ -7,6 +7,15 @@ import (
 
 type CheckPtype func(*assert.Assertions, Ptype)
 
+func TestPtypeIsPiece(t *testing.T) {
+	for p := PPAWN; p <= ROOK; p++ {
+		assert.True(t, p.IsPiece(), "piece type %d", p)
+	}
+	for _, p := range []Ptype{PTYPE_EMPTY, PTYPE_EDGE, PTYPE_MAX + 1, 255} {
+		assert.False(t, p.IsPiece(), "non-piece type %d", p)
+	}
+}
+
 func for_each_piece_ptype(a *assert.Assertions, check CheckPtype) {
 	for i := PIECE_MIN; i <= PTYPE_MAX; i++ {
 		check(a, Ptype(i))

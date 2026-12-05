@@ -20,6 +20,12 @@ func TestPsnMove(t *testing.T) {
 	assert.Equal(psn76fu, psn76fu2)
 }
 
+func TestStrToMoveFromEmptySquare(t *testing.T) {
+	move, err := StrToMove("7f7e", osl.HIRATE())
+	assert.EqualError(t, err, "No piece on square: 7f7e")
+	assert.Equal(t, osl.MOVE_INVALID, move)
+}
+
 func TestPsnShowXP(t *testing.T) {
 	assert := assert.New(t)
 
