@@ -30,7 +30,7 @@ func IsInaniwa(state *osl.NumEffectState, player osl.Player) bool {
 
 func countPieceOnCamp(state *osl.NumEffectState, enemy osl.Player) int {
 	countPiece := 0
-	enemyCampMin := misc.IfElseInt(enemy.IsBlack(), 8, 1)
+	enemyCampMin := osl.BlackWhite(enemy, 8, 1)
 	enemyCampMax := enemyCampMin + 1
 	for i := enemyCampMin; i <= enemyCampMax; i++ {
 		for j := 1; j <= 9; j++ {
@@ -45,7 +45,7 @@ func countPieceOnCamp(state *osl.NumEffectState, enemy osl.Player) int {
 
 func countPawnOnFront(state *osl.NumEffectState, enemy osl.Player) int {
 	countPiece := 0
-	enemyFront := misc.IfElseInt(enemy.IsBlack(), 7, 3)
+	enemyFront := osl.BlackWhite(enemy, 7, 3)
 	for i := 2; i <= 8; i++ {
 		pieceOnEnemyFront := state.PieceAt(osl.NewSquare(i, enemyFront))
 		if pieceOnEnemyFront.IsOnBoardByOwner(enemy) && pieceOnEnemyFront.Ptype().IsPawn() {

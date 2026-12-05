@@ -71,8 +71,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 ## 7. Go generics refactoring candidates
 
-- [ ] Replace the two `misc.IfElseInt` calls in `inaniwa/inaniwa.go` with `osl.BlackWhite(enemy, ...)`.
-      Those calls are the only repository uses of `IfElseInt`. Review both exported selectors, `IfElseInt` and `IfElseFloat64`, for deprecation.
+- [x] Use `osl.BlackWhite` for both Inaniwa rank selections. Keep the exported conditional helpers for general callers. `BenchmarkIsInaniwa` took 55.1 ns for both players before and after, with zero allocations.
 - [ ] Use Go's built-in `min` and `max` at the `misc.MinInt` and `misc.MaxInt` call sites.
       These built-ins also accept `time.Duration`. The four exported helpers in `misc/misc.go` can delegate to them for compatibility.
 - [ ] Use `slices.SortFunc` for `handOrder` in `osl/csa/show_state.go`.

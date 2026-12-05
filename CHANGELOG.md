@@ -30,6 +30,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Changed
 
+- Inaniwa detection uses the shared player selector. The two-player benchmark showed no measurable slowdown.
 - Use `osl.BlackWhite` in place of `BlackWhiteInt`, `BlackWhiteDir`, `BlackWhiteBool`, `BlackWhiteUint`, and `BlackWhiteString`. For untyped integer constants that must return `uint`, use `osl.BlackWhite[uint]`.
 
 - Static exchange evaluation now scans the remaining attackers once per turn and continues until a side runs out of eligible captures.
