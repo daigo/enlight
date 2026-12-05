@@ -11,89 +11,112 @@ type Action interface {
 	Add(move Move, mm MoveMask)
 }
 
-func pieceOnBoard_generateLance(useDirMask bool, noCapturePromotion bool, P Player, state *NumEffectState, p Piece, from Square, dirMask int, action Action) {
-	if !useDirMask || (dirMask&(1<<U)) == 0 {
-		offset := P.NewOffset(U)
-		to := state.MobilityOf(P.ShortDirFor(U), p)
-		p1 := state.PieceAt(to)
-		if !noCapturePromotion && CanMoveOn(P, p1) {
-			if CanPromote(P, to) {
-				action.Add(NewMovePiece(from, to, p1, LANCE, true, P), MOVEMASK_PROMOTION|MOVEMASK_CAPTURE)
+type boardMoveGenerator struct {
+	player             Player
+	state              *NumEffectState
+	action             Action
+	noCapturePromotion bool
+	useDirMask         bool
+	dirMask            int
+}
+
+func (g *boardMoveGenerator) allows(dir Direction) bool {
+	return !g.useDirMask || g.dirMask&(1<<dir) == 0
+}
+
+type directionalMove struct {
+	moveType  Ptype
+	promotion PromoteType
+	from      Square
+	base      Move
+}
+
+func (g *boardMoveGenerator) lance(p Piece) {
+	from := p.Square()
+	if g.allows(U) {
+		offset := g.player.NewOffset(U)
+		to := g.state.MobilityOf(g.player.ShortDirFor(U), p)
+		p1 := g.state.PieceAt(to)
+		if !g.noCapturePromotion && CanMoveOn(g.player, p1) {
+			if CanPromote(g.player, to) {
+				g.action.Add(NewMovePiece(from, to, p1, LANCE, true, g.player), MOVEMASK_PROMOTION|MOVEMASK_CAPTURE)
 			}
-			if BlackWhiteBool(P, to.Y() >= 3, to.Y() <= 7) {
-				action.Add(NewMovePiece(from, to, p1, LANCE, false, P), MOVEMASK_CAPTURE)
+			if BlackWhiteBool(g.player, to.Y() >= 3, to.Y() <= 7) {
+				g.action.Add(NewMovePiece(from, to, p1, LANCE, false, g.player), MOVEMASK_CAPTURE)
 			}
 		}
 		for to = to.MinusOffset(offset); to != from; to = to.MinusOffset(offset) {
-			if CanPromote(P, to) {
-				if !noCapturePromotion {
-					action.Add(NewMove(from, to, LANCE, PTYPE_EMPTY, true, P), MOVEMASK_PROMOTION|MOVEMASK_NO_CAPTURE)
+			if CanPromote(g.player, to) {
+				if !g.noCapturePromotion {
+					g.action.Add(NewMove(from, to, LANCE, PTYPE_EMPTY, true, g.player), MOVEMASK_PROMOTION|MOVEMASK_NO_CAPTURE)
 				}
-				if BlackWhiteBool(P, to.Y() < 3, to.Y() > 7) {
+				if BlackWhiteBool(g.player, to.Y() < 3, to.Y() > 7) {
 					continue
 				}
 			}
-			action.Add(NewMove(from, to, LANCE, PTYPE_EMPTY, false, P), MOVEMASK_NO_CAPTURE)
+			g.action.Add(NewMove(from, to, LANCE, PTYPE_EMPTY, false, g.player), MOVEMASK_NO_CAPTURE)
 		}
 	}
 }
 
-func pieceOnBoard_generatePawn(useDirMask bool, noCapturePromotion bool, P Player, state *NumEffectState, p Piece, from Square, dirMask int, action Action) {
-	if from != p.Square() {
-		log.Panicf("Invalid arguemnt: %v, %v", from, p)
-	}
+func (g *boardMoveGenerator) pawn(from Square) {
 
-	if !useDirMask || (dirMask&(1<<U)) == 0 {
-		to := from.PlusOffset(P.NewOffset(U))
-		if noCapturePromotion {
-			if !CanPromote(P, to) && state.PieceAt(to).IsEmpty() {
-				action.Add(NewMove(from, to, PAWN, PTYPE_EMPTY, false, P), MOVEMASK_NO_CAPTURE)
+	if g.allows(U) {
+		to := from.PlusOffset(g.player.NewOffset(U))
+		if g.noCapturePromotion {
+			if !CanPromote(g.player, to) && g.state.PieceAt(to).IsEmpty() {
+				g.action.Add(NewMove(from, to, PAWN, PTYPE_EMPTY, false, g.player), MOVEMASK_NO_CAPTURE)
 			}
 			return
 		}
-		p1 := state.PieceAt(to)
-		if CanMoveOn(P, p1) {
-			if CanPromote(P, to) {
-				action.Add(NewMovePiece(from, to, p1, PAWN, true, P), MOVEMASK_PROMOTION)
+		p1 := g.state.PieceAt(to)
+		if CanMoveOn(g.player, p1) {
+			if CanPromote(g.player, to) {
+				g.action.Add(NewMovePiece(from, to, p1, PAWN, true, g.player), MOVEMASK_PROMOTION)
 			} else {
-				action.Add(NewMovePiece(from, to, p1, PAWN, false, P), MOVEMASK_ZERO)
+				g.action.Add(NewMovePiece(from, to, p1, PAWN, false, g.player), MOVEMASK_ZERO)
 			}
 		}
 	}
 }
 
-func pieceOnBoard_generateKingDir(noCapture bool, P Player, state *NumEffectState, from Square, moveBase Move, Dir Direction, action Action) {
-	king8info := state.King8Info(P)
+func (g *boardMoveGenerator) kingDir(from Square, moveBase Move, Dir Direction) {
+	king8info := g.state.King8Info(g.player)
 	lib := king8info.Liberty()
 	if (lib & (1 << Dir)) != 0 {
-		offset := P.NewOffset(Dir)
+		offset := g.player.NewOffset(Dir)
 		m := moveBase.NewAddTo(offset)
-		p1 := state.PieceAt(from.PlusOffset(offset))
-		if !CanMoveOn(P, p1) {
-			log.Panicf("Invalid state: %v, %v", P, p1)
+		p1 := g.state.PieceAt(from.PlusOffset(offset))
+		if !CanMoveOn(g.player, p1) {
+			log.Panicf("Invalid state: %v, %v", g.player, p1)
 		}
-		if noCapture && !p1.IsEmpty() {
+		if g.noCapturePromotion && !p1.IsEmpty() {
 			return
 		}
 		m = m.NewAddCapture(p1)
 		var moveMask MoveMask
-		if noCapture {
+		if g.noCapturePromotion {
 			moveMask = MOVEMASK_NO_CAPTURE
 		} else {
 			moveMask = MOVEMASK_ZERO
 		}
-		action.Add(m, moveMask)
+		g.action.Add(m, moveMask)
 	}
 }
 
 //   public:
 
 func PieceOnBoard_generateKing(useDirMask bool, noCapture bool, P Player, state *NumEffectState, pos Square, dirMask int, action Action) {
-	moveBase := NewMove(pos, pos, KING, Ptype(0), false, P)
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapture, useDirMask: useDirMask, dirMask: dirMask}
+	g.king(pos)
+}
+
+func (g *boardMoveGenerator) king(pos Square) {
+	moveBase := NewMove(pos, pos, KING, Ptype(0), false, g.player)
 	for _, Dir := range PRIM_DIRECTIONS {
-		if !useDirMask || (dirMask&(1<<Dir)) == 0 {
-			pieceOnBoard_generateKingDir(noCapture, P, state, pos, moveBase, Dir, action)
-			pieceOnBoard_generateKingDir(noCapture, P, state, pos, moveBase, Dir.Rotate180Short(), action)
+		if g.allows(Dir) {
+			g.kingDir(pos, moveBase, Dir)
+			g.kingDir(pos, moveBase, Dir.Rotate180Short())
 		}
 	}
 }
@@ -153,74 +176,79 @@ func PieceOnBoard_generatePiece(P Player, state *NumEffectState, p Piece, target
  * ptr: index of state.board[] (same as Square.I())
  */
 func PieceOnBoard_generateLong(noCapturePromotion bool, P Player, T Ptype, CanP PromoteType, state *NumEffectState, p Piece, ptr int, from Square, moveBase Move, ptype Ptype, Dir Direction, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion}
+	g.long(directionalMove{moveType: T, promotion: CanP, from: from, base: moveBase}, p, ptr, ptype, Dir)
+}
+
+func (g *boardMoveGenerator) long(move directionalMove, p Piece, ptr int, ptype Ptype, Dir Direction) {
 	cd := CanPromoteTo[Dir.I()]
-	if HasMove(T, Dir) {
+	if HasMove(move.moveType, Dir) {
 		num := p.Number()
 		shortDir := Dir.LongToShort()
-		limit := state.MobilityOfNum(P.ShortDirFor(shortDir), num)
+		limit := g.state.MobilityOfNum(g.player.ShortDirFor(shortDir), num)
 		limitPtr := limit.I()
 		if ptype == LANCE {
 			log.Panicf("Invalid ptype: %v", ptype)
 		}
-		offset := P.NewOffset(Dir)
+		offset := g.player.NewOffset(Dir)
 		if offset == OFFSET_ZERO {
 			log.Panicf("Invalid offset: %v", offset)
 		}
 		ptr += int(offset)
-		to := from.PlusOffset(offset)
-		m := moveBase.NewAddTo(offset)
-		if CanP == CanPromoteType || (CanP == MayPromoteType && cd) {
-			if CanP == MayPromoteType {
+		to := move.from.PlusOffset(offset)
+		m := move.base.NewAddTo(offset)
+		if move.promotion == CanPromoteType || (move.promotion == MayPromoteType && cd) {
+			if move.promotion == MayPromoteType {
 				// promoteできない数
-				count := BlackWhiteInt(P, from.Y()-4, 6-from.Y())
+				count := BlackWhiteInt(g.player, move.from.Y()-4, 6-move.from.Y())
 				for i := 0; i < count; i++ {
 					if ptr == limitPtr {
-						p1 := state.PieceAt(Square(limitPtr))
-						if !noCapturePromotion && CanMoveOn(P, p1) {
-							action.Add(m.NewAddCapture(p1), MOVEMASK_CAPTURE)
+						p1 := g.state.PieceAt(Square(limitPtr))
+						if !g.noCapturePromotion && CanMoveOn(g.player, p1) {
+							g.action.Add(m.NewAddCapture(p1), MOVEMASK_CAPTURE)
 						}
 						return
 					}
-					action.Add(m, MOVEMASK_NO_CAPTURE)
+					g.action.Add(m, MOVEMASK_NO_CAPTURE)
 					ptr += int(offset)
 					to = to.PlusOffset(offset)
 					m = m.NewAddTo(offset)
 				}
 			}
-			if noCapturePromotion {
+			if g.noCapturePromotion {
 				return
 			}
 			for ptr != limitPtr {
-				if !(CanPromote(P, from) || CanPromote(P, to)) {
-					log.Panicf("Invalid state: %v, %v, %v", P, from, to)
+				if !(CanPromote(g.player, move.from) || CanPromote(g.player, to)) {
+					log.Panicf("Invalid state: %v, %v, %v", g.player, move.from, to)
 				}
-				action.Add(m.Promote(), (MOVEMASK_PROMOTION | MOVEMASK_NO_CAPTURE))
+				g.action.Add(m.Promote(), (MOVEMASK_PROMOTION | MOVEMASK_NO_CAPTURE))
 				ptr += int(offset)
 				to = to.PlusOffset(offset)
 				m = m.NewAddTo(offset)
 			}
-			p1 := state.PieceAt(Square(limitPtr))
-			if CanMoveOn(P, p1) {
+			p1 := g.state.PieceAt(Square(limitPtr))
+			if CanMoveOn(g.player, p1) {
 				m = m.NewAddCapture(p1)
-				if !(CanPromote(P, from) || CanPromote(P, to)) {
-					log.Panicf("Invalid state: %v, %v, %v", P, from, to)
+				if !(CanPromote(g.player, move.from) || CanPromote(g.player, to)) {
+					log.Panicf("Invalid state: %v, %v, %v", g.player, move.from, to)
 				}
-				action.Add(m.Promote(), (MOVEMASK_PROMOTION | MOVEMASK_CAPTURE))
+				g.action.Add(m.Promote(), (MOVEMASK_PROMOTION | MOVEMASK_CAPTURE))
 			}
 		} else { // NoPromote
 			for ptr != limitPtr {
-				action.Add(m, MOVEMASK_NO_CAPTURE)
+				g.action.Add(m, MOVEMASK_NO_CAPTURE)
 				ptr += int(offset)
 				to = to.PlusOffset(offset)
 				m = m.NewAddTo(offset)
 			}
-			if noCapturePromotion {
+			if g.noCapturePromotion {
 				return
 			}
-			p1 := state.PieceAt(Square(limitPtr))
-			if CanMoveOn(P, p1) {
+			p1 := g.state.PieceAt(Square(limitPtr))
+			if CanMoveOn(g.player, p1) {
 				m = m.NewAddCapture(p1)
-				action.Add(m, MOVEMASK_CAPTURE)
+				g.action.Add(m, MOVEMASK_CAPTURE)
 			}
 		}
 	}
@@ -232,50 +260,60 @@ func PieceOnBoard_generateLong(noCapturePromotion bool, P Player, T Ptype, CanP 
  * MustPromoteType - 2段目の歩，3,4段目の桂馬
  */
 func PieceOnBoard_generateShort(noCapturePromotion bool, P Player, T Ptype, CanP PromoteType, state *NumEffectState, from Square, moveBase Move, ptype Ptype, Dir Direction, action Action) {
-	if HasMove(T, Dir) {
-		offset := P.NewOffset(Dir)
-		p1 := state.PieceAt(from.PlusOffset(offset))
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion}
+	g.short(directionalMove{moveType: T, promotion: CanP, from: from, base: moveBase}, Dir)
+}
+
+func (g *boardMoveGenerator) short(move directionalMove, Dir Direction) {
+	if HasMove(move.moveType, Dir) {
+		offset := g.player.NewOffset(Dir)
+		p1 := g.state.PieceAt(move.from.PlusOffset(offset))
 		var tmp bool
-		if noCapturePromotion {
+		if g.noCapturePromotion {
 			tmp = p1.IsEmpty()
 		} else {
-			tmp = CanMoveOn(P, p1)
+			tmp = CanMoveOn(g.player, p1)
 		}
 		if tmp {
-			m := moveBase.NewAddTo(offset).NewAddCapture(p1)
-			if !noCapturePromotion &&
-				(CanP == CanPromoteType || CanP == MustPromoteType ||
-					(CanP == MayPromoteType && Dir.CanPromoteDir())) {
-				action.Add(m.Promote(), MOVEMASK_PROMOTION)
+			m := move.base.NewAddTo(offset).NewAddCapture(p1)
+			if !g.noCapturePromotion &&
+				(move.promotion == CanPromoteType || move.promotion == MustPromoteType ||
+					(move.promotion == MayPromoteType && Dir.CanPromoteDir())) {
+				g.action.Add(m.Promote(), MOVEMASK_PROMOTION)
 			}
-			if CanP != MustPromoteType {
-				action.Add(m, MOVEMASK_ZERO)
+			if move.promotion != MustPromoteType {
+				g.action.Add(m, MOVEMASK_ZERO)
 			}
 		}
 	}
 }
 
 func PieceOnBoard_generatePtypePromote(useDirMask bool, noCapturePromotion bool, P Player, T Ptype, CanP PromoteType, state *NumEffectState, p Piece, from Square, dirMask int, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion, useDirMask: useDirMask, dirMask: dirMask}
+	g.withPromotion(T, CanP, p, from)
+}
+
+func (g *boardMoveGenerator) withPromotion(T Ptype, CanP PromoteType, p Piece, from Square) {
 	var ptype Ptype
 	if T == GOLD {
 		ptype = p.Ptype()
 	} else {
 		ptype = T
 	}
-	moveBase := NewMove(from, from, ptype, Ptype(0), false, P)
-	//const Piece *ptr=state.getPiecePtr(from);
+	moveBase := NewMove(from, from, ptype, Ptype(0), false, g.player)
+	move := directionalMove{moveType: T, promotion: CanP, from: from, base: moveBase}
 	ptr := from.I()
 	for _, Dir := range PRIM_DIRECTIONS1 {
-		if !useDirMask || (dirMask&(1<<Dir)) == 0 {
-			PieceOnBoard_generateShort(noCapturePromotion, P, T, CanP, state, from, moveBase, ptype, Dir, action)
-			PieceOnBoard_generateShort(noCapturePromotion, P, T, CanP, state, from, moveBase, ptype, Dir.Rotate180Short(), action)
-			PieceOnBoard_generateLong(noCapturePromotion, P, T, CanP, state, p, ptr, from, moveBase, ptype, Dir.ShortToLong(), action)
-			PieceOnBoard_generateLong(noCapturePromotion, P, T, CanP, state, p, ptr, from, moveBase, ptype, Dir.Rotate180Short().ShortToLong(), action)
+		if g.allows(Dir) {
+			g.short(move, Dir)
+			g.short(move, Dir.Rotate180Short())
+			g.long(move, p, ptr, ptype, Dir.ShortToLong())
+			g.long(move, p, ptr, ptype, Dir.Rotate180Short().ShortToLong())
 		}
 	}
 	if T == KNIGHT {
-		PieceOnBoard_generateShort(noCapturePromotion, P, KNIGHT, CanP, state, from, moveBase, ptype, UUL, action)
-		PieceOnBoard_generateShort(noCapturePromotion, P, KNIGHT, CanP, state, from, moveBase, ptype, UUR, action)
+		g.short(move, UUL)
+		g.short(move, UUR)
 	}
 }
 
@@ -288,23 +326,28 @@ func PieceOnBoard_generatePtypePromote(useDirMask bool, noCapturePromotion bool,
  * @param action - 手生成用のAction
  */
 func PieceOnBoard_generatePtypeUnsafeUseDirMask(useDirMask bool, noCapturePromotion bool, P Player, T Ptype, state *NumEffectState, p Piece, dirMask int, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion, useDirMask: useDirMask, dirMask: dirMask}
+	g.withoutPinCheck(T, p)
+}
+
+func (g *boardMoveGenerator) withoutPinCheck(T Ptype, p Piece) {
 	from := p.Square()
 	if T == KING {
-		PieceOnBoard_generateKing(useDirMask, noCapturePromotion, P, state, from, dirMask, action)
+		g.king(from)
 	} else if T == LANCE {
-		pieceOnBoard_generateLance(useDirMask, noCapturePromotion, P, state, p, from, dirMask, action)
+		g.lance(p)
 	} else if T == PAWN {
-		pieceOnBoard_generatePawn(useDirMask, noCapturePromotion, P, state, p, from, dirMask, action)
+		g.pawn(from)
 	} else if T.CanPromote() {
-		PieceOnBoard_generatePtypePromote(useDirMask, noCapturePromotion, P, T, NewPromoteType(P, T, from), state, p, from, dirMask, action)
+		g.withPromotion(T, NewPromoteType(g.player, T, from), p, from)
 	} else {
-		PieceOnBoard_generatePtypePromote(useDirMask, noCapturePromotion, P, T, NoPromoteType, state, p, from, dirMask, action)
+		g.withPromotion(T, NoPromoteType, p, from)
 	}
 }
 
 func PieceOnBoard_generatePtypeUnsafe(noCapturePromotion bool, P Player, T Ptype, state *NumEffectState, p Piece, action Action) {
-	dummy := 0
-	PieceOnBoard_generatePtypeUnsafeUseDirMask(false, noCapturePromotion, P, T, state, p, dummy, action)
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion}
+	g.withoutPinCheck(T, p)
 }
 
 /**
@@ -316,28 +359,40 @@ func PieceOnBoard_generatePtypeUnsafe(noCapturePromotion bool, P Player, T Ptype
  * @param action - 手生成用のAction
  */
 func PieceOnBoard_generatePtypeUseDirMask(useDirMask bool, noCapturePromotion bool, P Player, T Ptype, state *NumEffectState, p Piece, dirMask int, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion, useDirMask: useDirMask, dirMask: dirMask}
+	g.piece(T, p)
+}
+
+// A pin restricts only this piece, so apply its mask to a local copy.
+func (g boardMoveGenerator) piece(T Ptype, p Piece) {
 	num := p.Number()
-	if P != state.PieceOf(num).Owner() {
-		log.Panicf("Player mismatch: %v", P)
+	if g.player != g.state.PieceOf(num).Owner() {
+		log.Panicf("Player mismatch: %v", g.player)
 	}
-	if state.IsPinOrOpenNum(P, num) {
+	if g.state.IsPinOrOpenNum(g.player, num) {
 		if T == KNIGHT {
 			return
 		}
-		d := state.PinnedDirPlayerPiece(P, p)
-		dirMask |= (^(1 << d.PrimDir()))
-		PieceOnBoard_generatePtypeUnsafeUseDirMask(true, noCapturePromotion, P, T, state, p, dirMask, action)
-	} else {
-		PieceOnBoard_generatePtypeUnsafeUseDirMask(useDirMask, noCapturePromotion, P, T, state, p, dirMask, action)
+		d := g.state.PinnedDirPlayerPiece(g.player, p)
+		g.useDirMask = true
+		g.dirMask |= ^(1 << d.PrimDir())
 	}
+	g.withoutPinCheck(T, p)
 }
 
 func PieceOnBoard_generatePtype(noCapturePromotion bool, P Player, T Ptype, state *NumEffectState, p Piece, action Action) {
-	PieceOnBoard_generatePtypeUseDirMask(false, noCapturePromotion, P, T, state, p, 0, action)
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion}
+	g.piece(T, p)
 }
 
 func PieceOnBoard_generate(useDirMask bool, noCapturePromotion bool, P Player, state *NumEffectState, p Piece, dirMask int, action Action) {
-	PieceOnBoard_generatePtypeUseDirMask(useDirMask, noCapturePromotion, P, MoveTypes[p.Ptype().I()], state, p, dirMask, action)
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion, useDirMask: useDirMask, dirMask: dirMask}
+	g.piece(MoveTypes[p.Ptype().I()], p)
+}
+
+func generatePieceExceptDir(player Player, state *NumEffectState, p Piece, dir Direction, action Action) {
+	g := boardMoveGenerator{player: player, state: state, action: action, useDirMask: true, dirMask: 1 << dir}
+	g.piece(MoveTypes[p.Ptype().I()], p)
 }
 
 func Drop_generate(P Player, state *NumEffectState, action Action) {
@@ -395,20 +450,21 @@ func Drop_generate(P Player, state *NumEffectState, action Action) {
  * noCapturePromotion false by default
  */
 func AllMoves_generate(noCapturePromotion bool, P Player, state *NumEffectState, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action, noCapturePromotion: noCapturePromotion}
 	for _, T := range BasicNonKings {
 		for num := T.IndexMin(); num < T.IndexLimit(); num++ {
 			p := state.PieceOf(num)
 			if p.IsOnBoardByOwner(P) {
 				if T.CanPromote() && p.IsPromoted() {
 					PT := MoveTypes[T.Promote().I()]
-					PieceOnBoard_generatePtype(noCapturePromotion, P, PT, state, p, action)
+					g.piece(PT, p)
 				} else {
-					PieceOnBoard_generatePtype(noCapturePromotion, P, T, state, p, action)
+					g.piece(T, p)
 				}
 			}
 		}
 	}
-	PieceOnBoard_generateKing(false, noCapturePromotion, P, state, state.KingSquare(P), 0, action)
+	g.king(state.KingSquare(P))
 	Drop_generate(P, state, action)
 }
 
@@ -560,6 +616,7 @@ func Promote_generate(P Player, state *NumEffectState, action Action) {
  * each of generated moves is unique.
  */
 func EscapeKing_generate(P Player, state *NumEffectState, action Action) {
+	g := boardMoveGenerator{player: P, state: state, action: action}
 	king := state.KingSquare(P)
 	if !state.InCheck(P) {
 		log.Panicf("Invalid state. %v KING is not in check.", P)
@@ -567,12 +624,12 @@ func EscapeKing_generate(P Player, state *NumEffectState, action Action) {
 	var attacker Piece
 	state.FindCheckPiece(P, &attacker)
 	if attacker == PIECE_EMPTY { // multiple attack
-		PieceOnBoard_generateKing(false, false, P, state, king, 0, action)
+		g.king(king)
 		return
 	}
 	from := attacker.Square()
 	Capture_escapeByCapture(true, P, state, from, action)
-	PieceOnBoard_generateKing(false, false, P, state, king, 0, action)
+	g.king(king)
 	offset := Board_Table.GetShortOffsetSquare(king, from)
 	if offset == OFFSET_ZERO {
 		log.Panicf("Invalid offset: %v", offset)
@@ -699,7 +756,7 @@ func addEffectToKing_generateDir(P Player, Dir Direction, state *NumEffectState,
 	p := state.PieceAt(pos)
 	if p.IsOnBoardByOwner(P) {
 		if Dir == U && state.HasLongEffect(P, pos, LANCE) {
-			PieceOnBoard_generate(true, false, P, state, p, 1<<pDir, action)
+			generatePieceExceptDir(P, state, p, pDir, action)
 		}
 		return
 	}
@@ -717,7 +774,7 @@ func addEffectToKing_generateDir(P Player, Dir Direction, state *NumEffectState,
 		if lance_mask.Any() {
 			p1 := state.PieceAt(pos1)
 			if p1.IsOnBoardByOwner(P) {
-				PieceOnBoard_generate(true, false, P, state, p1, 1<<pDir, action)
+				generatePieceExceptDir(P, state, p1, pDir, action)
 				//
 				if state.HasEffectByPiece(p1, pos) {
 					PieceOnBoard_generatePiece(P, state, p1, pos, PIECE_EMPTY, action)
@@ -795,7 +852,7 @@ func addEffectToKing_generateOpenOrCapture(P Player, mustCareSilver bool, state 
 		target_next := target.MinusOffset(Board_Table.GetShort8OffsetUnsafe(p.Square(), target))
 		if BlackWhiteBool(P, p1.PieceIsBlack(), !p1.PieceIsBlack()) {
 			// open attack
-			PieceOnBoard_generate(true, false, P, state, p1, (1 << d.PrimDir()), action)
+			generatePieceExceptDir(P, state, p1, d.PrimDir(), action)
 			// p1がtarget_nextに利きを持つ
 			if state.HasEffectByPiece(p1, target_next) {
 				// silverが斜め下に利きを持つ場合は「成らず」しか生成しない

@@ -53,9 +53,8 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
       remaining attackers once. Tests cover exchanges for both players, pins, and promotion on recapture.
 - [x] Extract the shared final effect updates from `makeSimpleMove`/
       `makeDropMove`/`makeCaptureMove` in `osl/osl_position.go`.
-- [ ] Movegen signatures thread 6–9 positional args including several bools
-      (e.g. `PieceOnBoard_generatePtypeUnsafeUseDirMask`, osl_movegen.go:290);
-      use an options struct or split entry points.
+- [x] Group the shared on-board move generator arguments and direction settings.
+      Keep the exported move generation functions compatible with existing callers.
 - [ ] Collapse `BlackWhite{Int,Dir,Bool,Uint,String}` (osl_types.go:142-184)
       into one generic `func BlackWhite[T any](p Player, b, w T) T`.
 - [ ] Rename `this` receivers to short idiomatic names (mechanical, big diff —
