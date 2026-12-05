@@ -1,0 +1,86 @@
+V2
+N+CRY_human
+N-AobaNNUE_900git_473stb_5700X
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+CRY_human+AobaNNUE_900git_473stb_5700X+20251120120004
+$START_TIME:2025/11/20 12:00:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:CRY_human+10ce1d162630c9d4df6ced76b48ea67c:AobaNNUE_900git_473stb_5700X+707d4f98d9d2620cdaab58f19d02a2e4
++2726FU
+T2
+-8384FU
+T0
+'** 0 +2625FU
++2625FU
+T0
+-8485FU
+T0
+'** 0 +6978KI
++7776FU
+T0
+-4132KI
+T0
+'** 0 +8877KA
++8877KA
+T1
+-3334FU
+T0
+'** 0 +7988GI
++7988GI
+T0
+-2277UM
+T0
+'** 0 +8877GI
++8877GI
+T0
+-3122GI
+T0
+'** 0 +3938GI
++4746FU
+T3
+-7162GI
+T0
+'** 0 +3948GI
++2524FU
+T4
+-2324FU
+T6
+'** 0 +2824HI -5142OU +2428HI -0047KA +3938GI -4765UM +5968OU -7374FU +3847GI -6554UM +6978KI -6273GI +4756GI -0027FU +2848HI -7364GI +5645GI -5465UM +4556GI -6554UM
++2824HI
+T3
+-5142OU
+T7
+'** 8
++2428HI
+T6
+-0047KA
+T1
+'** 16 +3948GI -4765UM +6978KI -6152KI +5968OU -6364FU +4958KI -6554UM +4847GI -2223GI +4645FU -0024FU +4746GI -7374FU +3736FU -6273GI +2937KE -7384GI +0066KA -2133KE +0025FU -2425FU +3725KE -3325KE
+%KACHI
+T23
+%KACHI
+'P1-KY-KE * -KI *  *  * -KE-KY
+'P2 * -HI * -GI * -OU-KI-GI * 
+'P3-FU * -FU-FU-FU-FU *  * -FU
+'P4 *  *  *  *  *  * -FU *  * 
+'P5 * -FU *  *  *  *  *  *  * 
+'P6 *  * +FU *  * +FU *  *  * 
+'P7+FU+FU+GI+FU+FU-KA+FU * +FU
+'P8 *  *  *  *  *  *  * +HI * 
+'P9+KY+KE * +KI+OU+KI+GI+KE+KY
+'P+00FU00KA
+'P-00FU
+'+
+'summary:illegal kachi:CRY_human lose:AobaNNUE_900git_473stb_5700X win
+'$END_TIME:2025/11/20 12:01:08

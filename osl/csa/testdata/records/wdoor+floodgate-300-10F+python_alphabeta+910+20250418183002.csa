@@ -1,0 +1,102 @@
+V2
+N+python_alphabeta
+N-910
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+python_alphabeta+910+20250418183002
+$START_TIME:2025/04/18 18:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:python_alphabeta+23eeeb4347bdd26bfc6b7ee9a3b755dd:910+e205ee2a5de471a70c1fd1b46033a75f
+'black_rate:python_alphabeta+23eeeb4347bdd26bfc6b7ee9a3b755dd:1325.0
+'white_rate:910+e205ee2a5de471a70c1fd1b46033a75f:1536.0
++1716FU
+T0
+-4132KI
+T0
+'** 1 +6978KI -6152KI +4958KI
++2878HI
+T0
+-7162GI
+T0
+'** 17 +5948OU -5142OU +7968GI
++7776FU
+T0
+-5142OU
+T0
+'** 12 +5948OU -6152KI +7968GI
++5948OU
+T0
+-6152KI
+T0
+'** 15 +7968GI -9394FU +6958KI
++5756FU
+T0
+-5354FU
+T0
+'** 12 +7968GI -6253GI +6958KI
++4857OU
+T20
+-6253GI
+T0
+'** 7 +5748OU -9394FU +7968GI
++7675FU
+T15
+-9394FU
+T0
+'** 7 +5748OU -9495FU +7968GI
++7876HI
+T6
+'** 367
+-8272HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++7686HI
+T1
+-7282HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++8676HI
+T3
+-8272HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++7686HI
+T3
+-7282HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++8676HI
+T3
+-8272HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++7686HI
+T3
+-7282HI
+T0
+'** -1 +5748OU -3334FU +3938GI
++8676HI
+T3
+%SENNICHITE
+'P1-KY-KE *  *  *  * -GI-KE-KY
+'P2 * -HI *  * -KI-OU-KI-KA * 
+'P3 * -FU-FU-FU-GI-FU-FU-FU-FU
+'P4-FU *  *  * -FU *  *  *  * 
+'P5 *  * +FU *  *  *  *  *  * 
+'P6 * +HI *  * +FU *  *  * +FU
+'P7+FU+FU * +FU+OU+FU+FU+FU * 
+'P8 * +KA *  *  *  *  *  *  * 
+'P9+KY+KE+GI+KI * +KI+GI+KE+KY
+'+
+'summary:sennichite:python_alphabeta draw:910 draw
+'$END_TIME:2025/04/18 18:31:09

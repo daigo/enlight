@@ -1,0 +1,36 @@
+V2
+N+sample4-6
+N-tyuro_100M_fv32
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+sample4-6+tyuro_100M_fv32+20250519053004
+$START_TIME:2025/05/19 05:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:sample4-6+81dc9bdb52d04dc20036dbd8313ed055:tyuro_100M_fv32+8391ba99123f7eed5cde3f931a2b807a
+'black_rate:sample4-6+81dc9bdb52d04dc20036dbd8313ed055:1690.0
++2726FU
+T0
+'** 55 -8384FU +2625FU
+'ILLEGAL_MOVE(%CHUDAN)
+'P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+'P2 * -HI *  *  *  *  * -KA * 
+'P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+'P4 *  *  *  *  *  *  *  *  * 
+'P5 *  *  *  *  *  *  *  *  * 
+'P6 *  *  *  *  *  *  * +FU * 
+'P7+FU+FU+FU+FU+FU+FU+FU * +FU
+'P8 * +KA *  *  *  *  * +HI * 
+'P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
+'-
+'summary:illegal move:sample4-6 win:tyuro_100M_fv32 lose
+'$END_TIME:2025/05/19 05:30:34

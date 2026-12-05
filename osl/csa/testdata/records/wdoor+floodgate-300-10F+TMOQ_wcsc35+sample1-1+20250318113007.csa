@@ -1,0 +1,58 @@
+V2
+N+TMOQ_wcsc35
+N-sample1-1
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+TMOQ_wcsc35+sample1-1+20250318113007
+$START_TIME:2025/03/18 11:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:TMOQ_wcsc35+eccbc87e4b5ce2fe28308fd9f2a7baf3:sample1-1+81dc9bdb52d04dc20036dbd8313ed055
+'white_rate:sample1-1+81dc9bdb52d04dc20036dbd8313ed055:-43.0
++2726FU
+T0
+'** 0
+-7162GI
+T0
+'** 0
++7776FU
+T1
+'** 0
+-6271GI
+T0
+'** 0
++2625FU
+T0
+'** 0
+-6172KI
+T0
+'** 0
++2524FU
+T0
+'** 0
+-2324FU
+T0
+'** 0
+'ILLEGAL_MOVE(-2625)
+'P1-KY-KE-GI * -OU-KI-GI-KE-KY
+'P2 * -HI-KI *  *  *  * -KA * 
+'P3-FU-FU-FU-FU-FU-FU-FU * -FU
+'P4 *  *  *  *  *  *  * -FU * 
+'P5 *  *  *  *  *  *  *  *  * 
+'P6 *  * +FU *  *  *  *  *  * 
+'P7+FU+FU * +FU+FU+FU+FU * +FU
+'P8 * +KA *  *  *  *  * +HI * 
+'P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
+'P-00FU
+'+
+'summary:illegal move:TMOQ_wcsc35 lose:sample1-1 win
+'$END_TIME:2025/03/18 11:30:06

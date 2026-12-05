@@ -1,0 +1,104 @@
+V2
+N+taiyo_unajyu
+N-unajyu-f
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+taiyo_unajyu+unajyu-f+20250420023007
+$START_TIME:2025/04/20 02:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:taiyo_unajyu+d91b0cb5c58d8f65a2e1c2d67c0f7a7e:unajyu-f+d91b0cb5c58d8f65a2e1c2d67c0f7a7e
+'black_rate:taiyo_unajyu+d91b0cb5c58d8f65a2e1c2d67c0f7a7e:4255.0
+'white_rate:unajyu-f+d91b0cb5c58d8f65a2e1c2d67c0f7a7e:4052.0
++7776FU
+T0
+-8384FU
+T0
++7968GI
+T0
+-3334FU
+T0
++6877GI
+T0
+-4132KI
+T0
++2726FU
+T0
+-3142GI
+T0
++2625FU
+T0
+-4233GI
+T0
++4958KI
+T0
+-5141OU
+T0
++3948GI
+T0
+-7374FU
+T0
++6978KI
+T0
+-7162GI
+T0
++5756FU
+T0
+-8485FU
+T0
++3736FU
+T0
+-2231KA
+T0
++5969OU
+T0
+-6152KI
+T0
++9796FU
+T0
+-1314FU
+T0
++8879KA
+T0
+-5354FU
+T0
++6766FU
+T0
+-4344FU
+T0
++7946KA
+T0
+-3164KA
+T0
++6979OU
+T0
+-4131OU
+T0
++1716FU
+T8
+-9394FU
+T12
++4837GI
+T18
+'ILLEGAL_MOVE(%CHUDAN)
+'P1-KY-KE *  *  *  * -OU-KE-KY
+'P2 * -HI * -GI-KI * -KI *  * 
+'P3 *  *  * -FU *  * -GI-FU * 
+'P4-FU * -FU-KA-FU-FU-FU * -FU
+'P5 * -FU *  *  *  *  * +FU * 
+'P6+FU * +FU+FU+FU+KA+FU * +FU
+'P7 * +FU+GI *  * +FU+GI *  * 
+'P8 *  * +KI * +KI *  * +HI * 
+'P9+KY+KE+OU *  *  *  * +KE+KY
+'-
+'summary:illegal move:taiyo_unajyu win:unajyu-f lose
+'$END_TIME:2025/04/20 02:31:00

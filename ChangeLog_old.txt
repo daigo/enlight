@@ -1,0 +1,208 @@
+2017-05-06  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #9: Use Ginkgo's test runner
+	  - Use Ginkgo's test runner rather than the standard one for writing BDD tests.
+	* Fix #10: Refactor the USI parser to simplify
+
+2017-03-20  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #8: Use a built-in testing flag "-bench" rather than a custom one "-longtest"
+	  - Use a build-in testing flag -bench rather than a custom one
+	    -longtest so that a project vendoring enlight can run tests in a
+	    common way.
+
+2017-03-07  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #7: Add methods to query RecordType for a winning side
+	    - Add test cases
+	    - Support to parse a game summary comment specific to Floodgate
+
+2017-03-07  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #7: Add methods to query RecordType for a winning side
+
+2017-01-28  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #5: Enable to generate a random string with limited characters
+	  - When a shogi agent attempts to connect to the Shogi-server, it
+	    sometimes needs to use a random string as a password. As
+	    Shogi-server only accepts specific characters, a random string
+	    generator should take that into account.
+	* Fix #6: CI: Show coverage
+	  - After Gitlab CI tests, capture test coverage.
+
+2017-01-21  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #4: Enable to obtain a base part from player names
+
+2016-12-18  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #3: Support ResultType of CSA game records
+
+2016-10-18  Daigo Moriwaki <daigo at debian dot org>
+
+	* Imported move.h and move.cpp to move.go.
+
+2016-09-12  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #2: Support to read Kakinoki-style Kifu records
+
+2016-07-18  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix #1: Support compressed representations of positions
+	  - Compact representations of positions would help to indicate
+	    positions as keys in various situations such as opening book. By
+	    levering Huffman encoding, every position can be put into 256
+	    bits.
+
+2016-05-23  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/osl_movegen.go:
+	  - Add a convenient function NumberOfLegalMoves.
+
+2016-05-03  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl_types.go:
+	  - Add more literal moves for convenience of coding test cases.
+
+2016-04-28  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go:
+	  - Fix: Take more care of a redundant space in Kanji representation
+	    of moves. Horse or Dragon could result in short representations.
+
+2016-04-28  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go:
+	  - Fix a redundant space in Kanji representation of moves of promoted
+	    or unpromoting pieces.
+
+2016-04-17  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/usi/usi.go:
+	  - Add a convenient function to translate a sequence of moves to
+	    USI representations.
+
+2016-04-14  Daigo Moriwaki <daigo at debian dot org>
+
+	* images/svg/svg_test.go:
+	  - Fix: "Gyoku" is used for King.
+	* osl/osl_position.go
+	  - Fix: IsEmptyBetween() could return a wrong result.
+	  - osl/numEffectState/osl_position_test.go now passed.
+	* inaniwa/inaniwa.go:
+	  - Add a function to detect the Inaniwa strategy, imported from
+	    tcpcluster.
+
+2016-04-10  Daigo Moriwaki <daigo at debian dot org>
+
+	* misc/misc.go:
+	  - Add convenient functions: {Min,Max}Duration
+
+2016-03-21  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/osl_movegen_store.go:
+	  - Add a convenient function.
+
+2016-03-20  Daigo Moriwaki <daigo at debian dot org>
+
+	* Fix compile errors.
+	  - osl/eval/newProgress/newProgress.go
+	  - osl/eval/openMidEndingEval/openMidEndingEval.go
+
+2016-03-19  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go:
+	  - Add a convenient function: ShowSiblingMoves.
+	* osl/osl_types.go:
+	  - Add a convenient function: GetLastMove.
+
+2016-03-13  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go:
+	  - Add a helper function: ShowLastMove
+
+2016-02-07  Daigo Moriwaki <daigo at debian dot org>
+
+	* ols/kanji/kanji.go:
+	  - Add a space in the middle of notations of capture moves.
+
+2016-01-31  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/osl_types.go: 
+	  - Add a new function: CopyMoves
+
+2016-01-24  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/osl_position.go:
+	  - Add a new function NewNumEffectStateFromMoves
+
+2016-01-23  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/osl_types.go: 
+	  - Add constants representing the most basic moves to facilitate
+	    coding tests.
+
+2016-01-11  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go:
+	  - Support resign and kachi representations.
+
+2015-11-10  Daigo Moriwaki <daigo at debian dot org>
+
+	* Importing osl_eval.h
+	  @now openMidEndingEval.go
+	  King8All
+
+2015-11-07  Daigo Moriwaki <daigo at debian dot org>
+
+	* osl/kanji/kanji.go: Correct the file encoding.
+	* osl/osl_types.go: Define MOVE_RESIGN.
+
+2015-10-12  Daigo Moriwaki <daigo at debian dot org>
+
+	* images/svg/svg.go: Add JSON mapping
+
+2015-09-13  Daigo Moriwaki <daigo at debian dot org>
+
+	* Improved svg/svg.go to be used by Web.
+
+2015-09-06  Daigo Moriwaki <daigo at debian dot org>
+
+	* Add osl/kanji/kanji.go:
+	  - Kanji representation of moves
+	* Add images/svg/svg.go:
+	  - Generate SVG images of positions
+
+2015-08-22  Daigo Moriwaki <daigo at debian dot org>
+
+	* Imported types.h
+
+2015-08-16  Daigo Moriwaki <daigo at debian dot org>
+
+	* Imported osl_movegen.h
+
+2015-08-01  Daigo Moriwaki <daigo at debian dot org>
+
+	* Changed the project layout to be hosted in gitlab.com.
+	* ci.gitlab.com is working fine.
+
+2015-07-25  Daigo Moriwaki <daigo at debian dot org>
+
+	* Imported osl_move.h
+
+2015-07-20  Daigo Moriwaki <daigo at debian dot org>
+
+	* Imported usi.h from OSL
+
+2015-07-11  Daigo Moriwaki <daigo at debian dot org> 
+
+	* Imported csa.h from OSL
+
+2015-06-27  Daigo Moriwaki <daigo at debian dot org> 
+
+	* Imported osl_position.h
+
+2015-05-18  Daigo Moriwaki <daigo at debian dot org> 
+
+	* Imported osl_types.h

@@ -1,0 +1,115 @@
+package osl
+
+// One-call move legality, checkmate, and uchifuzume (pawn-drop-mate) judgments.
+//
+// These wrap the existing lower-level primitives (IsValidMove / IsValidMoveByRule /
+// IsAlmostValidMove, InCheck, NumberOfLegalMoves) into a single verdict that is safe to
+// call on an arbitrary candidate move coming from a network client: JudgeMove never
+// panics, no matter how malformed the move value is.
+//
+// Ruby reference: shogi_server/board.rb handle_one_move / uchifuzume? / checkmated?.
+
+// MoveJudgment is the verdict for a single candidate move, ordered so that the "worst"
+// reason a move is rejected wins (illegal beats self-check beats pawn-drop-checkmate).
+type MoveJudgment int8
+
+const (
+	MoveLegal             MoveJudgment = iota // legal move
+	MoveIllegal                               // structural / rule violation (Ruby :illegal)
+	MoveSelfCheck                             // leaves or keeps own king in check (Ruby :oute_kaihimore)
+	MovePawnDropCheckmate                     // uchifuzume: pawn drop delivering checkmate (Ruby :uchifuzume)
+)
+
+// isSafelyValid reports whether move is structurally valid enough that the packed-field
+// accessors (Player/From/To/Ptype/...) and the IsValidMove chain cannot panic. It is the
+// gate that makes the public predicates below panic-free on arbitrary input.
+//
+// Rationale (see osl_types.go): a "normal" move (low byte != 0) may still be IsInvalid,
+// in which case Player/From/To panic; and Move.IsValid itself calls From, so IsInvalid
+// must be ruled out before IsValid is consulted. Short-circuit order matters here.
+func isSafelyValid(move Move) bool {
+	return move.IsNormal() && !move.IsInvalid() && move.IsValid()
+}
+
+// JudgeMove returns the verdict for move applied to the current position. It never panics,
+// even for a pass, an invalid/declare-win/resign sentinel, a king-capturing move, or a raw
+// garbage Move value: any such move yields MoveIllegal.
+//
+// Ordering matches Ruby handle_one_move: illegal -> self-check -> pawn-drop-checkmate ->
+// legal. Sennichite is deliberately not judged here (it needs game history).
+func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
+	// Structural / encoding validity. Must precede any field accessor to stay panic-free.
+	if !isSafelyValid(move) {
+		return MoveIllegal
+	}
+	// Wrong side to move.
+	if move.Player() != this.Turn() {
+		return MoveIllegal
+	}
+	// A drop of a promoted piece (or a "promoting" drop) is structurally illegal. We must
+	// reject it here because IsValidMoveByRule does not: CanDropTo ignores promotion, so
+	// such a move would reach isAlmostValidDrop -> CountPiecesOnStand, which panics on a
+	// promoted ptype. Guarding keeps JudgeMove panic-free on arbitrary input.
+	if move.IsDrop() && (move.IsPromotion() || move.Ptype().IsPromoted()) {
+		return MoveIllegal
+	}
+	// Board-dependent rule + shape checks. IsValidMove composes IsValidMoveByRule and
+	// IsAlmostValidMove; the guards above guarantee it cannot panic.
+	if !this.IsValidMove(move, false) {
+		return MoveIllegal
+	}
+	// Self-check: applying the move must not leave/keep the mover's own king attacked.
+	clone := this.Copy()
+	clone.MakeMove(move)
+	if clone.InCheck(this.Turn()) {
+		return MoveSelfCheck
+	}
+	// Uchifuzume: a pawn drop that delivers checkmate is forbidden. A pawn check is always
+	// adjacent to the king, so it can never be blocked; the escape/capture scan inside
+	// IsCheckmate is the faithful equivalent of Ruby's uchifuzume? loops.
+	if move.IsDrop() && move.Ptype() == PAWN && clone.IsCheckmate() {
+		return MovePawnDropCheckmate
+	}
+	return MoveLegal
+}
+
+// IsLegalMove reports whether move is fully legal in the current position (structurally
+// valid, does not expose/keep the mover's king in check, and is not uchifuzume).
+func (this *NumEffectState) IsLegalMove(move Move) bool {
+	return this.JudgeMove(move) == MoveLegal
+}
+
+// IsCheckmate reports whether the side to move is checkmated: in check with no legal reply.
+//
+// It must gate on InCheckForTurn before NumberOfLegalMoves, because NumberOfLegalMoves is a
+// band-aid that returns MaxInt32 (and no moves) when the side to move is not in check.
+func (this *NumEffectState) IsCheckmate() bool {
+	if !this.InCheckForTurn() {
+		return false
+	}
+	// TODO: Stop the escape search at the first legal reply to avoid collecting every move.
+	// Benchmark checked positions with zero, one, and many legal replies.
+	n, _ := NumberOfLegalMoves(*this)
+	return n == 0
+}
+
+// IsPawnDropCheckmate reports whether move is a pawn drop that checkmates the opponent
+// (uchifuzume). It is callable standalone; JudgeMove applies the identical test. Any move
+// that is not a legal pawn drop yields false, and the predicate never panics on arbitrary
+// input.
+func (this *NumEffectState) IsPawnDropCheckmate(move Move) bool {
+	if !isSafelyValid(move) {
+		return false
+	}
+	if !move.IsDrop() || move.Ptype() != PAWN {
+		return false
+	}
+	if move.Player() != this.Turn() || !this.IsValidMove(move, false) {
+		return false
+	}
+	clone := this.Copy()
+	clone.MakeMove(move)
+	return clone.IsCheckmate()
+}
+
+/* vim: set ts=4 sw=4 ft=go : */

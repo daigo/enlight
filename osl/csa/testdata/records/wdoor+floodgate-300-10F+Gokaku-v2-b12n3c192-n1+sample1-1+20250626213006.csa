@@ -1,0 +1,105 @@
+V2
+N+Gokaku-v2-b12n3c192-n1
+N-sample1-1
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+Gokaku-v2-b12n3c192-n1+sample1-1+20250626213006
+$START_TIME:2025/06/26 21:30:01
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:Gokaku-v2-b12n3c192-n1+5b1eea213b52369f975d45bb6a44a34c:sample1-1+81dc9bdb52d04dc20036dbd8313ed055
+'black_rate:Gokaku-v2-b12n3c192-n1+5b1eea213b52369f975d45bb6a44a34c:2030.0
+'white_rate:sample1-1+81dc9bdb52d04dc20036dbd8313ed055:287.0
++7776FU
+T0
+'** 117  #1
+-3142GI
+T0
+'** 0
++2726FU
+T0
+'** 240  #1
+-9192KY
+T0
+'** 0
++3938GI
+T0
+'** 471  #1
+-7162GI
+T0
+'** 0
++2625FU
+T0
+'** 486  #1
+-1112KY
+T0
+'** 0
++2524FU
+T0
+'** 547  #0
+-2324FU
+T0
+'** 0
++2824HI
+T0
+'** 630  #0
+-6152KI
+T0
+'** 0
++2422RY
+T0
+'** 2589  #0
+-5161OU
+T0
+'** 0
++2221RY
+T0
+'** 2467  #0
+-0025FU
+T0
+'** 0
++2141RY
+T0
+'** 2714  #0
+-6172OU
+T0
+'** 0
++0071KI
+T0
+'** 9999  #0
+-6271GI
+T0
+'** 0
++0061KA
+T0
+'** 9999  #0
+-7262OU
+T0
+'** 0
++4152RY
+T0
+'** 9999  #0
+%TORYO
+'P1 * -KE-GI+KA *  *  *  *  * 
+'P2-KY-HI * -OU+RY-GI *  * -KY
+'P3-FU-FU-FU-FU-FU-FU-FU * -FU
+'P4 *  *  *  *  *  *  *  *  * 
+'P5 *  *  *  *  *  *  * -FU * 
+'P6 *  * +FU *  *  *  *  *  * 
+'P7+FU+FU * +FU+FU+FU+FU * +FU
+'P8 * +KA *  *  *  * +GI *  * 
+'P9+KY+KE+GI+KI+OU+KI * +KE+KY
+'P+00FU00KE00KI
+'P-00KI
+'-
+'summary:toryo:Gokaku-v2-b12n3c192-n1 win:sample1-1 lose
+'$END_TIME:2025/06/26 21:30:03

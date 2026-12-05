@@ -1,0 +1,180 @@
+V2
+N+KifuuuuuuwarabeBeginning
+N-910
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+KifuuuuuuwarabeBeginning+910+20250317033006
+$START_TIME:2025/03/17 03:30:03
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:KifuuuuuuwarabeBeginning+0d84836dde989d45308a655e40af45a4:910+e205ee2a5de471a70c1fd1b46033a75f
+'black_rate:KifuuuuuuwarabeBeginning+0d84836dde989d45308a655e40af45a4:-796.0
+'white_rate:910+e205ee2a5de471a70c1fd1b46033a75f:1392.0
++2868HI
+T0
+'** 0
+-8384FU
+T0
+'** 0
++4948KI
+T0
+'** 0
+-7162GI
+T0
+'** 3 +5949OU -5142OU +7978GI
++6978KI
+T0
+'** 0
+-5142OU
+T0
+'** -22 +5949OU -6152KI +4838KI
++5949OU
+T0
+'** 0
+-8485FU
+T0
+'** -18 +6869HI -8586FU +8786FU
++4938OU
+T0
+'** 0
+-8586FU
+T0
+'** -194 +8786FU -8286HI +4849KI
++6858HI
+T0
+'** 0
+-8687TO
+T0
+'** -2767 +7776FU -8286HI +4849KI
++7887KI
+T0
+'** 0
+-8287RY
+T0
+'** -3049 +0082FU -8782RY +5859HI
++0083FU
+T0
+'** 0
+-8783RY
+T0
+'** -2847 +3828OU -4152KI +3938GI
++7968GI
+T0
+'** 0
+-8388RY
+T0
+'** -8605 +7776FU -0069KI +6859GI
++6859GI
+T0
+'** 0
+-8889RY
+T0
+'** -9401 +3828OU -8999RY +3938GI
++3828OU
+T0
+'** 0
+-0087KE
+T0
+'** -9658 +9998KY -8799NK +5968GI
++3736FU
+T0
+'** 0
+-0055KA
+T0
+'** -9969 +2937KE -5577UM +4849KI
++2937KE
+T0
+'** 0
+-8799NK
+T0
+'** -9775 +5968GI -8986RY +3938GI
++1716FU
+T0
+'** 0
+-5577UM
+T0
+'** -10179 +5968GI -7787UM +3938GI
++5878HI
+T0
+'** 0
+-8978RY
+T0
+'** -14423 +4858KI -0098HI +5968GI
++5756FU
+T0
+'** 0
+-7759UM
+T0
+'** -16758 +5655FU -5948UM +3948GI
++1917KY
+T0
+'** 0
+-7848RY
+T0
+'** -100000
++3938GI
+T0
+'** 0
+-4838RY
+T0
+'** -100000
++2819OU
+T0
+'** 0
+-3849RY
+T0
+'** -100000
++1918OU
+T0
+'** 0
+-4938RY
+T0
+'** -100000
++1819OU
+T0
+'** 0
+-3849RY
+T0
+'** -100000
++1918OU
+T0
+'** 0
+-4938RY
+T0
+'** -100000
++1819OU
+T0
+'** 0
+-3849RY
+T0
+'** -100000
++1928OU
+T0
+'** 0
+-4938RY
+T0
+'** -100000
++2819OU
+T0
+'P1-KY-KE * -KI * -KI-GI-KE-KY
+'P2 *  *  * -GI * -OU * -KA * 
+'P3-FU * -FU-FU-FU-FU-FU-FU-FU
+'P4 *  *  *  *  *  *  *  *  * 
+'P5 *  *  *  *  *  *  *  *  * 
+'P6 *  *  *  * +FU * +FU * +FU
+'P7+FU *  * +FU * +FU+KE+FU+KY
+'P8 *  *  *  *  *  * -RY+OU * 
+'P9-NK *  *  * -UM *  *  *  * 
+'P-00FU00FU00FU00GI00GI00HI00KI00KI00KY
+'+
+'summary:oute_sennichite:KifuuuuuuwarabeBeginning win:910 lose
+'$END_TIME:2025/03/17 03:30:11

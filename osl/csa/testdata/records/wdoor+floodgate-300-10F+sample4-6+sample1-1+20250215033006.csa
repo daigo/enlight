@@ -1,0 +1,80 @@
+V2
+N+sample4-6
+N-sample1-1
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+sample4-6+sample1-1+20250215033006
+$START_TIME:2025/02/15 03:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:sample4-6+81dc9bdb52d04dc20036dbd8313ed055:sample1-1+81dc9bdb52d04dc20036dbd8313ed055
+'black_rate:sample4-6+81dc9bdb52d04dc20036dbd8313ed055:1571.0
+'white_rate:sample1-1+81dc9bdb52d04dc20036dbd8313ed055:83.0
++2726FU
+T0
+'** 55 -8384FU +2625FU
+-4152KI
+T0
+'** 0
++2625FU
+T0
+'** 376 -8384FU +2524FU
+-3132GI
+T0
+'** 0
++2524FU
+T0
+'** 508 -2324FU +2824HI
+-2324FU
+T0
+'** 0
++2824HI
+T0
+'** 1307 -0023FU +2423RY
+-0025FU
+T0
+'** 0
++2422RY
+T0
+'** 3197 -3241GI +2221RY
+-5262KI
+T0
+'** 0
++2232RY
+T0
+'** 3616 -6252KI +3221RY
+-1112KY
+T0
+'** 0
++0042GI
+T0
+'** 32000
+-5152OU
+T0
+'** 0
++0041KA
+T0
+'** 100000
+%TORYO
+'P1-KY-KE-GI-KI * +KA * -KE * 
+'P2 * -HI * -KI-OU+GI+RY * -KY
+'P3-FU-FU-FU-FU-FU-FU-FU * -FU
+'P4 *  *  *  *  *  *  *  *  * 
+'P5 *  *  *  *  *  *  * -FU * 
+'P6 *  *  *  *  *  *  *  *  * 
+'P7+FU+FU+FU+FU+FU+FU+FU * +FU
+'P8 * +KA *  *  *  *  *  *  * 
+'P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
+'P+00FU
+'-
+'summary:toryo:sample4-6 win:sample1-1 lose
+'$END_TIME:2025/02/15 03:30:04

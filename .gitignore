@@ -1,0 +1,6 @@
+.idea/
+
+coverage.out
+coverprofile.out
+**/*.coverprofile
+fullcoverage.html

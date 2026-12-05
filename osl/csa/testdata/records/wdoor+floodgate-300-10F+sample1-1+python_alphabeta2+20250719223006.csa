@@ -1,0 +1,36 @@
+V2
+N+sample1-1
+N-python_alphabeta2
+'Max_Moves:512
+'Least_Time_Per_Move:0
+'Increment:10
+$EVENT:wdoor+floodgate-300-10F+sample1-1+python_alphabeta2+20250719223006
+$START_TIME:2025/07/19 22:30:02
+P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+P2 * -HI *  *  *  *  * -KA * 
+P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+P4 *  *  *  *  *  *  *  *  * 
+P5 *  *  *  *  *  *  *  *  * 
+P6 *  *  *  *  *  *  *  *  * 
+P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+P8 * +KA *  *  *  *  * +HI * 
+P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
++
+'rating:sample1-1+81dc9bdb52d04dc20036dbd8313ed055:python_alphabeta2+87dec39cfeb1d78bc30fa9bd9f862e64
+'black_rate:sample1-1+81dc9bdb52d04dc20036dbd8313ed055:337.0
++2818HI
+T0
+'** 0
+'ILLEGAL_MOVE(%CHUDAN)
+'P1-KY-KE-GI-KI-OU-KI-GI-KE-KY
+'P2 * -HI *  *  *  *  * -KA * 
+'P3-FU-FU-FU-FU-FU-FU-FU-FU-FU
+'P4 *  *  *  *  *  *  *  *  * 
+'P5 *  *  *  *  *  *  *  *  * 
+'P6 *  *  *  *  *  *  *  *  * 
+'P7+FU+FU+FU+FU+FU+FU+FU+FU+FU
+'P8 * +KA *  *  *  *  *  * +HI
+'P9+KY+KE+GI+KI+OU+KI+GI+KE+KY
+'-
+'summary:illegal move:sample1-1 win:python_alphabeta2 lose
+'$END_TIME:2025/07/19 22:34:44
