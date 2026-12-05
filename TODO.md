@@ -39,8 +39,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 ## 5. Small one-line fixes
 
-- [ ] `types.go:235` — `SCORE_ENSURE_INTEGER_SIZE_N` should be
-      `math.MinInt32`, not `math.MaxInt32` (compare types.go:166).
+- [x] Set `SCORE_ENSURE_INTEGER_SIZE_N` to `math.MinInt32`.
 - [ ] `osl/osl_types.go:630-640` — `IsU` white branch is a copy of the black
       branch; per the doc comment it should use the reversed subtraction.
       Currently dead code, but wrong.

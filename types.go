@@ -234,7 +234,7 @@ type Score int32
 const (
 	SCORE_ZERO                  Score = 0
 	SCORE_ENSURE_INTEGER_SIZE_P Score = math.MaxInt32
-	SCORE_ENSURE_INTEGER_SIZE_N Score = math.MaxInt32
+	SCORE_ENSURE_INTEGER_SIZE_N Score = math.MinInt32
 )
 
 // #define ENABLE_OPERATORS_ON(T) \
