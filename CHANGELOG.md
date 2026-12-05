@@ -30,6 +30,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Changed
 
+- Board bounds, move generation, and USI parsing use built-in `min` and `max`. The existing integer and duration helpers remain available.
 - Inaniwa detection uses the shared player selector. The two-player benchmark showed no measurable slowdown.
 - Use `osl.BlackWhite` in place of `BlackWhiteInt`, `BlackWhiteDir`, `BlackWhiteBool`, `BlackWhiteUint`, and `BlackWhiteString`. For untyped integer constants that must return `uint`, use `osl.BlackWhite[uint]`.
 

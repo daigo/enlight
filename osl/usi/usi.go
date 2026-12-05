@@ -6,7 +6,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/daigo/enlight/v2/misc"
 	"github.com/daigo/enlight/v2/osl"
 	"github.com/daigo/enlight/v2/osl/psn"
 )
@@ -230,7 +229,7 @@ func ParseMoves(line string, state *osl.NumEffectState) ([]osl.Move, error) {
 				if err != nil {
 					return nil, err
 				}
-				for j := 0; j < misc.MaxInt(1, prefix); j++ {
+				for j := 0; j < max(1, prefix); j++ {
 					state.SetPiece(ptypeo.GetOwner(), osl.STAND, ptypeo.GetPtype())
 				}
 				prefix = 0

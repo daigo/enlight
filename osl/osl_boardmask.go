@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"log"
 	"math"
-
-	"github.com/daigo/enlight/v2/misc"
 )
 
 /* boardMask.h */
@@ -263,10 +261,10 @@ func NewBoardMaskTable5x5() *BoardMaskTable5x5 {
 	ret := new(BoardMaskTable5x5)
 	for cx := 1; cx <= 9; cx++ {
 		for cy := 1; cy <= 9; cy++ {
-			min_x := misc.MaxInt(1, cx-2)
-			max_x := misc.MinInt(9, cx+2)
-			min_y := misc.MaxInt(1, cy-2)
-			max_y := misc.MinInt(9, cy+2)
+			min_x := max(1, cx-2)
+			max_x := min(9, cx+2)
+			min_y := max(1, cy-2)
+			max_y := min(9, cy+2)
 			var m BoardMask
 			m.Clear()
 			for x := min_x; x <= max_x; x++ {
@@ -296,10 +294,10 @@ func NewBoardMaskTable3x3() *BoardMaskTable3x3 {
 	ret := new(BoardMaskTable3x3)
 	for cx := 1; cx <= 9; cx++ {
 		for cy := 1; cy <= 9; cy++ {
-			min_x := misc.MaxInt(1, cx-1)
-			max_x := misc.MinInt(9, cx+1)
-			min_y := misc.MaxInt(1, cy-1)
-			max_y := misc.MinInt(9, cy+1)
+			min_x := max(1, cx-1)
+			max_x := min(9, cx+1)
+			min_y := max(1, cy-1)
+			max_y := min(9, cy+1)
 			var m BoardMask
 			m.Clear()
 			for x := min_x; x <= max_x; x++ {
@@ -329,10 +327,10 @@ func NewBoardMaskTable5x3Center() *BoardMaskTable5x3Center {
 	for cx := 1; cx <= 9; cx++ {
 		for cy := 1; cy <= 9; cy++ {
 			var center = AdjustCenter(NewSquare(cx, cy))
-			min_x := misc.MaxInt(1, center.X()-2)
-			max_x := misc.MinInt(9, center.X()+2)
-			min_y := misc.MaxInt(1, center.Y()-1)
-			max_y := misc.MinInt(9, center.Y()+1)
+			min_x := max(1, center.X()-2)
+			max_x := min(9, center.X()+2)
+			min_y := max(1, center.Y()-1)
+			max_y := min(9, center.Y()+1)
 			var m BoardMask
 			m.Clear()
 			for x := min_x; x <= max_x; x++ {

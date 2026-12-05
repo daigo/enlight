@@ -22,35 +22,19 @@ func Abs(a int) int {
 }
 
 func MaxInt(a, b int) int {
-	if a >= b {
-		return a
-	} else {
-		return b
-	}
+	return max(a, b)
 }
 
 func MaxDuration(a, b time.Duration) time.Duration {
-	if a >= b {
-		return a
-	} else {
-		return b
-	}
+	return max(a, b)
 }
 
 func MinInt(a, b int) int {
-	if a <= b {
-		return a
-	} else {
-		return b
-	}
+	return min(a, b)
 }
 
 func MinDuration(a, b time.Duration) time.Duration {
-	if a <= b {
-		return a
-	} else {
-		return b
-	}
+	return min(a, b)
 }
 
 func AbsInt(a int) uint {

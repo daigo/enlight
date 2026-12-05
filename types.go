@@ -395,7 +395,7 @@ func Rank_distance(s1 osl.Square, s2 osl.Square) int {
 }
 
 func Square_distance(s1 osl.Square, s2 osl.Square) int {
-	return misc.MaxInt(File_distance(s1, s2), Rank_distance(s1, s2))
+	return max(File_distance(s1, s2), Rank_distance(s1, s2))
 }
 
 func File_from_char(c rune) File {

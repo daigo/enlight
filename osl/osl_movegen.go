@@ -930,8 +930,8 @@ func addEffectToKing_generateRookLongMove(P Player, state *NumEffectState, targe
 					} else {
 						min_x = target_x + 2
 					}
-					min_x = misc.MaxInt(min_x, rook_x-1)
-					max_x = misc.MinInt(max_x, rook_x+1)
+					min_x = max(min_x, rook_x-1)
+					max_x = min(max_x, rook_x+1)
 					for x := min_x; x <= max_x; x++ {
 						pos := NewSquare(x, target_y)
 						p1 := state.PieceAt(pos)
@@ -948,8 +948,8 @@ func addEffectToKing_generateRookLongMove(P Player, state *NumEffectState, targe
 				} else {
 					min_y = target_y + 2
 				}
-				min_y = misc.MaxInt(min_y, rook_y-1)
-				max_y = misc.MinInt(max_y, rook_y+1)
+				min_y = max(min_y, rook_y-1)
+				max_y = min(max_y, rook_y+1)
 				for y := min_y; y <= max_y; y++ {
 					pos := NewSquare(target_x, y)
 					p1 := state.PieceAt(pos)
@@ -1020,8 +1020,8 @@ func addEffectToKing_generateBishopLongMove(P Player, T Ptype, state *NumEffectS
 			} else {
 				min_xMy = target_xMy + 4
 			}
-			min_xMy = misc.MaxInt(min_xMy, bishop_xMy-1)
-			max_xMy = misc.MinInt(max_xMy, bishop_xMy+1)
+			min_xMy = max(min_xMy, bishop_xMy-1)
+			max_xMy = min(max_xMy, bishop_xMy+1)
 			for xMy := min_xMy; xMy <= max_xMy; xMy += 2 {
 				pos_x := (target_xPy + xMy) >> 1
 				pos_y := (target_xPy - xMy) >> 1
@@ -1041,8 +1041,8 @@ func addEffectToKing_generateBishopLongMove(P Player, T Ptype, state *NumEffectS
 			} else {
 				min_xPy = target_xPy + 4
 			}
-			min_xPy = misc.MaxInt(min_xPy, bishop_xPy-1)
-			max_xPy = misc.MinInt(max_xPy, bishop_xPy+1)
+			min_xPy = max(min_xPy, bishop_xPy-1)
+			max_xPy = min(max_xPy, bishop_xPy+1)
 			for xPy := min_xPy; xPy <= max_xPy; xPy += 2 {
 				pos_x := (xPy + target_xMy) >> 1
 				pos_y := (xPy - target_xMy) >> 1

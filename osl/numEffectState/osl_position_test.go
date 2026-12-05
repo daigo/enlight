@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/daigo/enlight/v2/misc"
 	"github.com/daigo/enlight/v2/osl"
 	"github.com/daigo/enlight/v2/osl/csa"
 	"github.com/daigo/enlight/v2/test"
@@ -270,15 +269,15 @@ func TestStateCountEffect2(t *testing.T) {
 			"P9+KY+KE+GI * +OU+KI+GI+KE+KY\n" +
 			"+\n")
 	state := board.InitialState()
-	assert.Equal(2, misc.MinInt(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(7, 7)))))
-	assert.Equal(2, misc.MinInt(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(6, 6)))))
-	assert.Equal(1, misc.MinInt(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(5, 6)))))
-	assert.Equal(0, misc.MinInt(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(6, 5)))))
-	assert.Equal(2, misc.MinInt(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(7, 3)))))
-	assert.Equal(2, misc.MinInt(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(7, 5)))))
-	assert.Equal(1, misc.MinInt(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(6, 5)))))
-	assert.Equal(1, misc.MinInt(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(5, 5)))))
-	assert.Equal(0, misc.MinInt(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(4, 5)))))
+	assert.Equal(2, min(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(7, 7)))))
+	assert.Equal(2, min(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(6, 6)))))
+	assert.Equal(1, min(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(5, 6)))))
+	assert.Equal(0, min(2, int(state.CountEffect(osl.BLACK, osl.NewSquare(6, 5)))))
+	assert.Equal(2, min(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(7, 3)))))
+	assert.Equal(2, min(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(7, 5)))))
+	assert.Equal(1, min(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(6, 5)))))
+	assert.Equal(1, min(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(5, 5)))))
+	assert.Equal(0, min(2, int(state.CountEffect(osl.WHITE, osl.NewSquare(4, 5)))))
 }
 
 func TestStateCountEffect(t *testing.T) {

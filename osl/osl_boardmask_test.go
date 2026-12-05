@@ -50,3 +50,9 @@ func TestCentered5x3Table(t *testing.T) {
 		}
 	}
 }
+
+func BenchmarkNewBoardMaskTable5x5(b *testing.B) {
+	for b.Loop() {
+		NewBoardMaskTable5x5()
+	}
+}

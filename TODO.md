@@ -72,8 +72,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 ## 7. Go generics refactoring candidates
 
 - [x] Use `osl.BlackWhite` for both Inaniwa rank selections. Keep the exported conditional helpers for general callers. `BenchmarkIsInaniwa` took 55.1 ns for both players before and after, with zero allocations.
-- [ ] Use Go's built-in `min` and `max` at the `misc.MinInt` and `misc.MaxInt` call sites.
-      These built-ins also accept `time.Duration`. The four exported helpers in `misc/misc.go` can delegate to them for compatibility.
+- [x] Use built-in `min` and `max` at integer call sites. Keep all four exported helpers as wrappers. The 5×5 mask table benchmark took 5.530 µs before and 5.539 µs after, with one allocation each.
 - [ ] Use `slices.SortFunc` for `handOrder` in `osl/csa/show_state.go`.
       Compare two `osl.Ptype` values by CSA name with `cmp.Compare`. Preserve the output order `FU, GI, HI, KA, KE, KI, KY`.
 - [ ] Use `slices.Clone` in `HandicapKeys` in `osl/osl_handicap.go`. Each caller needs an independent copy in the documented order.
