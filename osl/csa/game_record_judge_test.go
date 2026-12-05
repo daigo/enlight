@@ -59,11 +59,13 @@ func TestJudgeRecords(t *testing.T) {
 	}
 }
 
-func BenchmarkJudgeMoveRecords(b *testing.B) {
-	type positionMove struct {
-		state osl.NumEffectState
-		move  osl.Move
-	}
+type positionMove struct {
+	state osl.NumEffectState
+	move  osl.Move
+}
+
+func recordedMoves(b *testing.B, capturesOnly bool) []positionMove {
+	b.Helper()
 	var cases []positionMove
 	for _, path := range judgeRecordPaths(b) {
 		record, err := ReadGameRecordFile(path)
@@ -72,13 +74,33 @@ func BenchmarkJudgeMoveRecords(b *testing.B) {
 		}
 		state := record.InitialState()
 		for _, move := range record.Moves() {
-			cases = append(cases, positionMove{state, move})
+			if !capturesOnly || move.CapturePtype() != osl.PTYPE_EMPTY {
+				cases = append(cases, positionMove{state, move})
+			}
 			state.MakeMove(move)
 		}
 	}
+	return cases
+}
+
+func BenchmarkJudgeMoveRecords(b *testing.B) {
+	cases := recordedMoves(b, false)
 	i := 0
 	for b.Loop() {
 		cases[i].state.JudgeMove(cases[i].move)
+		i++
+		if i == len(cases) {
+			i = 0
+		}
+	}
+}
+
+func BenchmarkStaticExchangeCaptures(b *testing.B) {
+	cases := recordedMoves(b, true)
+	b.ReportAllocs()
+	i := 0
+	for b.Loop() {
+		cases[i].state.See(cases[i].move)
 		i++
 		if i == len(cases) {
 			i = 0

@@ -41,3 +41,20 @@ func TestStaticExchangeScores(t *testing.T) {
 		})
 	}
 }
+
+func TestStaticExchangePinnedDefender(t *testing.T) {
+	pieces := []pieceSpec{
+		{osl.BLACK, 9, 9, osl.KING}, {osl.WHITE, 5, 1, osl.KING},
+		{osl.BLACK, 4, 6, osl.PAWN}, {osl.WHITE, 4, 5, osl.GOLD},
+		{osl.WHITE, 5, 4, osl.SILVER},
+	}
+	move := osl.NewMove(osl.NewSquare(4, 6), osl.NewSquare(4, 5), osl.PAWN, osl.GOLD, false, osl.BLACK)
+	state := makeState(osl.BLACK, pieces)
+	if got, want := state.See(move), osl.GOLD.CaptureValue()-osl.PAWN.CaptureValue(); got != want {
+		t.Fatalf("silver can recapture: got %d, want %d", got, want)
+	}
+	state = makeState(osl.BLACK, append(pieces, pieceSpec{osl.BLACK, 5, 8, osl.ROOK}))
+	if got, want := state.See(move), osl.GOLD.CaptureValue(); got != want {
+		t.Fatalf("rook pins the silver: got %d, want %d", got, want)
+	}
+}
