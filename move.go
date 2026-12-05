@@ -1,13 +1,6 @@
 package enlight
 
-import (
-	"bytes"
-	"fmt"
-	"strings"
-
-	"github.com/daigo/enlight/v2/osl"
-	"github.com/daigo/enlight/v2/osl/usi"
-)
+import "github.com/daigo/enlight/v2/osl"
 
 /*
   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
@@ -133,38 +126,6 @@ type MoveStack struct {
 //
 //
 
-func time_string(millisecs int) string {
-	const MSecMinute = 1000 * 60
-	const MSecHour = 1000 * 60 * 60
-
-	hours := millisecs / MSecHour
-	minutes := (millisecs % MSecHour) / MSecMinute
-	seconds := ((millisecs % MSecHour) % MSecMinute) / 1000
-
-	var s bytes.Buffer
-
-	if hours != 0 {
-		s.WriteString(fmt.Sprintf("%d:", hours))
-	}
-	s.WriteString(fmt.Sprintf("%02d:%02d", minutes, seconds))
-
-	return s.String()
-}
-
-func score_string(v Value) string {
-	var s bytes.Buffer
-
-	if v >= VALUE_MATE-200 {
-		s.WriteString(fmt.Sprintf("#%d", (VALUE_MATE-v+1)/2))
-	} else if v <= -VALUE_MATE+200 {
-		s.WriteString(fmt.Sprintf("-#%d", (VALUE_MATE+v)/2))
-	} else {
-		s.WriteString(fmt.Sprintf("%+.2f", float64(v)/float64(PawnValueMidgame)))
-	}
-
-	return s.String()
-}
-
 func move_from(m osl.Move) osl.Square {
 	return m.From()
 }
@@ -203,98 +164,6 @@ func move_is_long_castle(_ osl.Move) bool {
 
 func move_is_ok(m osl.Move) bool {
 	return move_from(m) != move_to(m) // Catches also MOVE_NONE
-}
-
-//
-// class Position;
-//
-// TODO
-type StateInfo struct {
-}
-
-type Position struct {
-	osl_state *osl.NumEffectState
-}
-
-func (pos *Position) nodes_searched() int64 {
-	return 0
-}
-
-func (pos *Position) do_move(m osl.Move, state *StateInfo) {
-}
-
-// move_to_uci() converts a move to a string in coordinate notation
-// (g1f3, a7a8q, etc.). The only special case is castling moves, where we
-// print in the e1g1 notation in normal chess mode, and in e1h1 notation in
-// Chess960 mode.
-func move_to_uci(m osl.Move) string {
-	return usi.ShowMove(m)
-}
-
-// move_from_uci() takes a position and a string representing a move in
-// simple coordinate notation and returns an equivalent Move if any.
-// Moves are guaranteed to be legal.
-func move_from_uci(pos *Position, str string) (osl.Move, error) {
-	return usi.StrToMove(str, pos.osl_state)
-}
-
-// move_to_san() takes a position and a move as input, where it is assumed
-// that the move is a legal move from the position. The return value is
-// a string containing the move in short algebraic notation.
-func move_to_san(_ *Position, m osl.Move) string {
-	return usi.ShowMove(m)
-}
-
-// pretty_pv() creates a human-readable string from a position and a PV.
-// It is used to write search information to the log file (which is created
-// when the UCI parameter "Use Search Log" is "true").
-func pretty_pv(pos *Position, depth int, score Value, time int, pv []osl.Move) string {
-	const (
-		K           int64 = 1000
-		M           int64 = 1000000
-		startColumn       = 28
-		maxLength         = 80 - startColumn
-	)
-	var lf = "\n" + strings.Repeat(" ", startColumn)
-	state := make([]StateInfo, PLY_MAX_PLUS_2)
-	var san string
-	var s bytes.Buffer
-	length := 0
-
-	// First print depth, score, time and searched nodes...
-	s.WriteString(fmt.Sprintf("% 2d% 8s% 8s", depth, score_string(score), time_string(time)))
-
-	if pos.nodes_searched() < M {
-		s.WriteString(fmt.Sprintf("% 8d  ", pos.nodes_searched()))
-	} else if pos.nodes_searched() < K*M {
-		s.WriteString(fmt.Sprintf("% 7dK  ", pos.nodes_searched()/K))
-	} else {
-		s.WriteString(fmt.Sprintf("% 7dM  ", pos.nodes_searched()/M))
-	}
-
-	// TODO
-	// Position pos_backup(pos,pos.thread());
-	var pos_backup Position
-
-	// ...then print the full PV line in short algebraic notation
-	for len(pv) > 0 && pv[0] != MOVE_NONE {
-		san = move_to_san(pos, pv[0])
-		length += len(san) + 1
-
-		if length > maxLength {
-			length = len(san) + 1
-			s.WriteString(lf)
-		}
-		s.WriteString(san)
-		s.WriteString(" ")
-
-		pos_backup.do_move(pv[0], &state[0])
-		pv = pv[1:]
-		state = state[1:]
-	}
-
-	// Restore original position before to leave
-	return s.String()
 }
 
 // #endif // !defined(MOVE_H_INCLUDED)

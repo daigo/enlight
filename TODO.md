@@ -60,9 +60,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Remove the unused OSL methods, direction table, and commented C++ vector implementation.
       Remove the blank `log` import from `types.go` and the unused TCP flag from `move.go`.
 - [x] Store generated moves in a `map[Move]struct{}` set.
-- [ ] Note: `cmd/enlight/enlight.go` is an 11-line stub and the top-level
-      Stockfish port (`Position`/`do_move`) is non-functional scaffolding —
-      decide whether to grow or prune it.
+- [x] Remove the unused root search position and search output helpers. Keep the Enlight CLI.
 
 ## 7. Go generics refactoring candidates
 
