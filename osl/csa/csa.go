@@ -86,6 +86,8 @@ func StrToMove(s string, state *osl.NumEffectState) (osl.Move, error) {
 	}
 }
 
+const invalidPlayer osl.Player = 125
+
 func CharToPlayer(c rune) (osl.Player, error) {
 	switch c {
 	case '+':
@@ -93,7 +95,7 @@ func CharToPlayer(c rune) (osl.Player, error) {
 	case '-':
 		return osl.WHITE, nil
 	default:
-		return 125, NewCsaIOError("not a csa PlayerCharacter " + string([]rune{c}))
+		return invalidPlayer, NewCsaIOError("not a csa PlayerCharacter " + string([]rune{c}))
 	}
 }
 

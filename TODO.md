@@ -43,8 +43,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Correct the direction for White in `osl.IsU`.
 - [x] Stop compressed board reads at the buffer boundary. A regression test covers a partial read from the first byte.
 - [x] Print the stored moves in `Store.Dump`. `Store.Add` accepts every move regardless of its mask.
-- [ ] `osl/csa/csa.go:98` — `CharToPlayer` returns magic literal `125` for
-      invalid input; use a named invalid constant.
+- [x] Use a named invalid player constant in `CharToPlayer`.
 
 ## 6. Larger refactors
 
