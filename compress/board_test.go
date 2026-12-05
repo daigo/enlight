@@ -60,7 +60,7 @@ func testCompression(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//t.Logf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {

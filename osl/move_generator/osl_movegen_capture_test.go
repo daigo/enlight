@@ -11,7 +11,7 @@ import (
 
 func TestGenerateCaptureMovesMove(t *testing.T) {
 	assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO * +HI *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 *  * +GI * +UM * -KI-FU-FU\n" +
@@ -46,7 +46,7 @@ func testFile_osl_movegen_capture(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, move := range record.Moves() {

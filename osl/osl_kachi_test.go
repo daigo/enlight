@@ -55,7 +55,7 @@ import (
 func TestKachiBlackGoodBoundary(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+HI+HI+KA+KA+OU *  *  *  * \n" +
 			"P2+FU+FU+FU+FU+FU+FU *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -78,7 +78,7 @@ func TestKachiBlackGoodBoundary(t *testing.T) {
 func TestKachiWhiteGoodBoundary(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  *  *  * +OU *  *  *  * \n" + // dummy black king, out of the way
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -100,7 +100,7 @@ func TestKachiWhiteGoodBoundary(t *testing.T) {
 func TestKachiBlackBadInsufficientPoints(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+HI+HI+KA+KA+OU *  *  *  * \n" +
 			"P2+FU+FU+FU+FU+FU+FU *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -122,7 +122,7 @@ func TestKachiBlackBadInsufficientPoints(t *testing.T) {
 func TestKachiWhiteBadInsufficientPoints(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  *  *  * +OU *  *  *  * \n" +
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -145,7 +145,7 @@ func TestKachiWhiteBadInsufficientPoints(t *testing.T) {
 func TestKachiBlackBadTooFewPieces(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+HI+HI+KA+KA+OU *  *  *  * \n" +
 			"P2+FU+FU+FU+FU+FU *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -167,7 +167,7 @@ func TestKachiBlackBadTooFewPieces(t *testing.T) {
 func TestKachiWhiteBadTooFewPieces(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  *  *  * +OU *  *  *  * \n" +
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -196,7 +196,7 @@ func TestKachiWhiteBadTooFewPieces(t *testing.T) {
 func TestKachiBlackBadInCheck(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+HI+KA+KA+OU *  *  *  * -HI\n" +
 			"P2+FU+FU+FU+FU+FU+FU *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -220,7 +220,7 @@ func TestKachiBlackBadInCheck(t *testing.T) {
 func TestKachiWhiteBadInCheck(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  *  *  * +OU *  *  *  * \n" + // dummy black king, out of the way
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -253,7 +253,7 @@ func TestKachiWhiteBadInCheck(t *testing.T) {
 func TestKachiWhiteGoodPromotedMajors(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+TO+TO * +TO+TO+OU * +TO * \n" +
 			"P2 *  *  *  *  *  *  *  * +KI\n" +
 			"P3 *  *  * +TO+NG+TO+TO+TO+NY\n" +
@@ -277,7 +277,7 @@ func TestKachiWhiteGoodPromotedMajors(t *testing.T) {
 func TestKachiBlackBadKingNotInCamp(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+HI+HI+KA+KA *  *  *  *  * \n" +
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +
@@ -299,7 +299,7 @@ func TestKachiBlackBadKingNotInCamp(t *testing.T) {
 func TestKachiWhiteBadKingNotInCamp(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  *  *  * +OU *  *  *  * \n" +
 			"P2 *  *  *  *  *  *  *  *  * \n" +
 			"P3 *  *  *  *  *  *  *  *  * \n" +

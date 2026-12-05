@@ -12,7 +12,7 @@ import (
 func TestAddEffectTestOne(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1 *  * +KA *  *  *  * -KE-KY\n" +
 			"P2-KY *  *  *  *  * -KI *  * \n" +
 			"P3 *  *  *  * +GI * -GI * -FU\n" +
@@ -37,7 +37,7 @@ func TestAddEffectTestOne(t *testing.T) {
 func TestAddEffectKnight(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO * -FU+GI-KI *  * -KY\n" +
 			"P2 *  *  *  *  *  * -OU * +TO\n" +
 			"P3 * +RY *  *  *  *  * -FU-FU\n" +
@@ -66,7 +66,7 @@ func TestAddEffectKnight(t *testing.T) {
 func TestAddEffectDrop(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO * -FU+GI-KI * -FU-KY\n" +
 				"P2 *  *  *  *  *  * -OU * +FU\n" +
 				"P3 * +RY *  *  *  *  * -KE-FU\n" +
@@ -87,7 +87,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.True(store.IsMember(osl.NewDropMove(osl.NewSquare(3, 3), osl.PAWN, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+RY *  *  *  *  * -KA-KE-KY\n" +
 				"P2 *  *  *  * +TO * -KI * -OU\n" +
 				"P3 *  * -KE *  * -KI+NK-GI * \n" +
@@ -107,7 +107,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.False(store.IsMember(osl.NewDropMove(osl.NewSquare(2, 4), osl.PAWN, osl.WHITE)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE *  *  *  * +RY * -KY\n" +
 				"P2 * -OU *  * +UM * +NK *  * \n" +
 				"P3-FU * -GI-FU-FU-FU *  * -FU\n" +
@@ -126,7 +126,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.True(store.IsMember(osl.NewDropMove(osl.NewSquare(8, 3), osl.PAWN, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU * -GI-KE-KY\n" +
 				"P2 *  *  *  *  *  * -KI *  * \n" +
 				"P3-FU *  * -FU-FU-FU *  * -FU\n" +
@@ -146,7 +146,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.True(store.IsMember(osl.NewDropMove(osl.NewSquare(5, 2), osl.ROOK, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO * -FU+GI-KI * -KE-KY\n" +
 				"P2 *  *  *  *  *  * -OU * +TO\n" +
 				"P3 * +RY *  *  *  *  * -FU-FU\n" +
@@ -199,7 +199,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.True(store.IsMember(osl.NewDropMove(osl.NewSquare(9, 2), osl.ROOK, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO * -FU+GI-KI * -FU-KY\n" +
 				"P2 *  *  *  *  *  * -OU * +TO\n" +
 				"P3 * +RY *  *  *  *  * -KE-FU\n" +
@@ -220,7 +220,7 @@ func TestAddEffectDrop(t *testing.T) {
 		assert.False(store.IsMember(osl.NewDropMove(osl.NewSquare(3, 3), osl.PAWN, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO * -FU+GI-KI * -KE-KY\n" +
 				"P2 *  *  *  *  *  * -OU * +FU\n" +
 				"P3 * +RY *  *  *  *  * -FU-FU\n" +
@@ -245,7 +245,7 @@ func TestAddEffectDrop(t *testing.T) {
 func TestAddEffectMove(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KI *  * +GI-KE-KY\n" +
 				"P2 *  *  * +RY *  * +HI *  * \n" +
 				"P3-FU * -FU *  * +FU *  *  * \n" +
@@ -280,7 +280,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(2, 8), osl.NewSquare(5, 5), osl.PBISHOP, osl.SILVER, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * +RY *  *  *  *  * \n" +
 				"P2-OU * -GI *  *  *  *  *  * \n" +
 				"P3 *  * -UM-FU-FU *  * -FU * \n" +
@@ -299,7 +299,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(5, 7), osl.NewSquare(7, 4), osl.PBISHOP, osl.PAWN, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KY+RY *  *  *  * \n" +
 				"P2 *  * -OU *  *  *  *  *  * \n" +
 				"P3 *  * -FU-KI * +TO * -FU * \n" +
@@ -318,7 +318,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(7, 6), osl.NewSquare(7, 3), osl.LANCE, osl.PAWN, true, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU * -GI-KE-KY\n" +
 				"P2 * -HI *  *  *  * -KI-KA * \n" +
 				"P3-FU * -FU-FU-FU-FU *  * -FU\n" +
@@ -337,7 +337,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(2, 4), osl.NewSquare(2, 3), osl.ROOK, osl.PTYPE_EMPTY, true, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE *  *  * -OU * -KE-KY\n" +
 				"P2 *  *  *  *  *  * -KI-KA * \n" +
 				"P3-FU * -FU-FU+HI-GI * +RY * \n" +
@@ -364,7 +364,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(4, 6), osl.NewSquare(4, 3), osl.LANCE, osl.SILVER, true, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KI * -OU+GI-KE-KY\n" +
 				"P2 *  * +RY *  *  * +HI *  * \n" +
 				"P3-FU * -FU-FU+KI+FU *  *  * \n" +
@@ -400,7 +400,7 @@ func TestAddEffectMove(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(7, 2), osl.NewSquare(4, 2), osl.PROOK, osl.PTYPE_EMPTY, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KI *  * +GI-KE-KY\n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3-FU+RY-FU *  * +FU *  *  * \n" +
@@ -437,7 +437,7 @@ func TestAddEffectMove(t *testing.T) {
 func TestAddEffectOpen(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-OU+KA *  * +RY * -KY\n" +
 				"P2 *  *  *  * -KI * +NK *  * \n" +
 				"P3-FU * -GI-FU-FU-FU *  * -FU\n" +
@@ -457,7 +457,7 @@ func TestAddEffectOpen(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(6, 1), osl.NewSquare(5, 2), osl.BISHOP, osl.GOLD, true, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI * -KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  * -KA * \n" +
 				"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -477,7 +477,7 @@ func TestAddEffectOpen(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(5, 5), osl.NewSquare(6, 3), osl.KNIGHT, osl.PAWN, true, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI * -KI-GI-KE-KY\n" +
 				"P2 * -HI *  * -FU *  * -KA * \n" +
 				"P3-FU-FU-FU-FU-OU-FU-FU-FU-FU\n" +
@@ -523,7 +523,7 @@ func TestAddEffectPinned(t *testing.T) {
 	assert := assert.New(t)
 	{
 		// actually, 98KY is not a pinned piece
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-OU *  * -KI *  *  *  * -KY\n" +
 				"P2 *  * -GI * -KI-HI *  *  * \n" +
 				"P3 * -FU *  * -FU-GI-KE * -FU\n" +
@@ -543,7 +543,7 @@ func TestAddEffectPinned(t *testing.T) {
 	}
 	{
 		// 88KY is a pinned piece
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-OU *  * -KI *  *  *  * \n" +
 				"P2 *  *  * -GI * -KI-HI *  * \n" +
 				"P3-FU * -FU *  * -FU-GI-KE * \n" +
@@ -563,7 +563,7 @@ func TestAddEffectPinned(t *testing.T) {
 	}
 	{
 		// 88KY is a pinned piece
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-OU *  * -KI *  *  *  * \n" +
 				"P2 *  *  * -GI * -KI *  *  * \n" +
 				"P3-FU * -FU *  * -FU-GI-KE * \n" +
@@ -583,7 +583,7 @@ func TestAddEffectPinned(t *testing.T) {
 	}
 	// ROOK (attack king)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  * -OU * -KY *  * \n" +
@@ -602,7 +602,7 @@ func TestAddEffectPinned(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(3, 5), osl.NewSquare(5, 5), osl.ROOK, osl.PTYPE_EMPTY, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  * -OU *  *  *  * \n" +
@@ -621,7 +621,7 @@ func TestAddEffectPinned(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(3, 5), osl.NewSquare(5, 5), osl.ROOK, osl.PTYPE_EMPTY, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  * -OU *  *  *  * \n" +
@@ -640,7 +640,7 @@ func TestAddEffectPinned(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(3, 5), osl.NewSquare(5, 5), osl.ROOK, osl.PTYPE_EMPTY, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  * -OU *  *  *  * \n" +
@@ -659,7 +659,7 @@ func TestAddEffectPinned(t *testing.T) {
 		assert.True(store.IsMember(osl.NewMove(osl.NewSquare(3, 5), osl.NewSquare(5, 5), osl.ROOK, osl.ROOK, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  *  *  *  *  * \n" +
@@ -678,7 +678,7 @@ func TestAddEffectPinned(t *testing.T) {
 		assert.False(store.IsMember(osl.NewMove(osl.NewSquare(3, 6), osl.NewSquare(3, 4), osl.ROOK, osl.PTYPE_EMPTY, false, osl.BLACK)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  *  *  * -HI *  * \n" +
@@ -699,7 +699,7 @@ func TestAddEffectPinned(t *testing.T) {
 	// ROOK (attack king)
 	{
 		//
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  * -KY *  * \n" +
 				"P3 *  *  * -OU *  *  *  *  * \n" +
@@ -793,7 +793,7 @@ func testFile_osl_movegen_addEffectToKing(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {
@@ -815,7 +815,7 @@ func testFile_osl_movegen_addEffectToKing(t *testing.B, filename string) {
 func TestAddEffectBug20110121(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE *  *  * +KA-KY *  * \n" +
 			"P2 * -HI *  * +FU * -KE *  * \n" +
 			"P3 *  * -FU-GI-FU *  * -OU-KI\n" +

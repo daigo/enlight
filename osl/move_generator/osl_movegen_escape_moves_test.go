@@ -11,7 +11,7 @@ import (
 
 func TestEscapeKingMoves(t *testing.T) {
 	assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY *  *  *  *  *  *  * +UM\n" +
 			"P2 * +KI *  * +HI *  *  * -KY\n" +
 			"P3 *  * -KE *  *  *  *  *  * \n" +
@@ -66,7 +66,7 @@ func TestEscapeMovesValid(t *testing.T) {
 	//     assert.True(moves.isMember(Move(osl.NewSquare(7,3),osl.NewSquare(7,4),PAWN,ROOK,false,WHITE)));
 
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY+RY *  * -FU-OU * -KE-KY\n" +
 				"P2 *  *  *  * +GI-GI-KI *  * \n" +
 				"P3-FU * -FU-FU *  *  *  *  * \n" +
@@ -93,7 +93,7 @@ func TestEscapeMovesValid(t *testing.T) {
 		// 開き王手になっている
 		assert.True(!store.IsMember(osl.NewMove(osl.NewSquare(5, 1), osl.NewSquare(5, 2), osl.PAWN, osl.SILVER, false, osl.WHITE)))
 	}
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY *  *  *  *  * -OU * -KY\n" +
 			"P2 * +TO *  *  * -GI-KI *  *\n" +
 			"P3 * -RY *  * +UM * -KI-FU-FU\n" +
@@ -119,7 +119,7 @@ func TestEscapeMovesValid(t *testing.T) {
 func TestEscapeMovesCapture(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY *  *  *  *  * -OU * -KY\n" +
 			"P2 * +TO *  *  * -GI-KI *  *\n" +
 			"P3 * -RY *  * +UM * -KI-FU-FU\n" +
@@ -177,7 +177,7 @@ func testFile_osl_movegen_escape_moves(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {

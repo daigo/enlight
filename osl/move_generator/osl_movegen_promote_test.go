@@ -12,7 +12,7 @@ import (
 func TestGeneratePromoteMove(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO * +HI * -KI-OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI *  *  *\n" +
 				"P3 *  * +GI * +UM * -KI-FU-FU\n" +
@@ -54,7 +54,7 @@ func testFile_osl_movegen_promote(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {

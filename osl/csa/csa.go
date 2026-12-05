@@ -1,13 +1,11 @@
 package csa
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
 	"io"
 	"log"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
@@ -260,10 +258,12 @@ func (h *header) ResultType() record.ResultType {
 	return h.resultType
 }
 
+// Deprecated: Use [GameRecord].
 type CsaFileMinimal struct {
 	RecordMinimal
 }
 
+// Deprecated: Use [ReadGameRecordFile].
 func NewCsaFileMinimalFile(filename string) (*CsaFileMinimal, error) {
 	r, err := os.Open(filename)
 	if err != nil {
@@ -275,6 +275,7 @@ func NewCsaFileMinimalFile(filename string) (*CsaFileMinimal, error) {
 	return NewCsaFileMinimal(r)
 }
 
+// Deprecated: Use [ParseGameRecord].
 func NewCsaFileMinimal(r io.Reader) (*CsaFileMinimal, error) {
 	ret := &CsaFileMinimal{}
 	if err := ret.load(r); err != nil {
@@ -284,32 +285,13 @@ func NewCsaFileMinimal(r io.Reader) (*CsaFileMinimal, error) {
 }
 
 func (this *CsaFileMinimal) load(r io.Reader) error {
-	reader := bufio.NewReader(r)
-	board_parsed := make([]bool, 9)
-	state := osl.NewNumEffectState()
-
-	for {
-		bytes, _, err := reader.ReadLine()
-		if err != nil {
-			break
-		}
-		line := string(bytes)
-		elements := strings.Split(line, ",")
-		for _, e := range elements {
-			if err := this.parseLine(state, strings.TrimSpace(e), board_parsed); err != nil {
-				return NewCsaIOError("Failed to load a position: " + line + "\n" + err.Error())
-			}
-		}
+	game, err := parseGameRecord(r, true)
+	if err != nil {
+		return err
 	}
-	for _, b := range board_parsed {
-		if !b {
-			return NewCsaIOError("incomplete position description in csaParseLine")
-		}
-	}
-	// TODO
-	// if !this.record.initial_state.IsConsistent() {
-	// 	log.Panicf("Inconsistent NumEffectState generated: %v", *this)
-	// }
+	this.initial_state = game.initialState
+	this.moves = game.Moves()
+	this.header = header{blackPlayer: game.BlackName, whitePlayer: game.WhiteName, resultType: game.resultType}
 	return nil
 }
 
@@ -344,193 +326,12 @@ func initialPosition(removals string) (*osl.NumEffectState, error) {
 	return state, nil
 }
 
-// s should be trimmed with starting and ending spaces.
-//
-func (this *CsaFileMinimal) parseLine(state *osl.NumEffectState, s string, board_parsed []bool) error {
-	if len(s) == 0 {
-		return nil
-	}
-	switch s[0] {
-	case 'P': /* 開始盤面 */
-		switch s[1] {
-		case 'I': /* 平手初期配置 */
-			start, err := initialPosition(s[2:])
-			if err != nil {
-				return err
-			}
-			*state = *start
-			for i := range board_parsed {
-				board_parsed[i] = true
-			}
-		case '+', '-': /* 先手の駒 */ /* 後手の駒 */
-			pl, _ := CharToPlayer(rune(s[1]))
-			for i := 2; i <= len(s)-4; i += 4 {
-				pos := StrToPos(s[i : i+2])
-				if s[i+2:i+2+2] == "AL" {
-					state.SetPieceAll(pl)
-				} else {
-					ptype, err := StrToPtype(s[i+2 : i+2+2])
-					if err != nil {
-						return err
-					}
-					state.SetPiece(pl, pos, ptype)
-				}
-			}
-		default:
-			if _, err := strconv.Atoi(s[1:2]); err == nil {
-				y := s[1] - '0'
-				board_parsed[y-1] = true
-				for x, i := 9, 2; i < len(s); i, x = i+3, x-1 {
-					if s[i] != '+' && s[i] != '-' && !strings.HasPrefix(s[i:], " *") {
-						fmt.Fprintf(os.Stderr, "possible typo for empty square: %s", s)
-					}
-					if s[i] != '+' && s[i] != '-' {
-						continue
-					}
-					pl, err := CharToPlayer(rune(s[i]))
-					if err != nil {
-						return err
-					}
-					pos := osl.NewSquare(x, int(y))
-					ptype, err := StrToPtype(s[i+1 : i+1+2])
-					if err != nil {
-						return err
-					}
-					state.SetPiece(pl, pos, ptype)
-				}
-			}
-		}
-	case '+', '-':
-		pl, _ := CharToPlayer(rune(s[0]))
-		if len(s) == 1 {
-			for i, b := range board_parsed {
-				if !b {
-					return NewCsaIOError(fmt.Sprintf("No row provided: P%d", i+1))
-				}
-			}
-			state.SetTurn(pl)
-			state.InitEffects()
-			this.CopyInitialState(state)
-		} else { // actual moves
-			m, err := StrToMove(s, state)
-			if err != nil || !state.IsValidMove(m, true) {
-				return NewCsaIOError("Illegal move " + m.String() + " " + s)
-				//std::cerr << "Illegal move " << m << std::endl;
-			}
-			this.AppendMove(m)
-			state.MakeMove(m)
-		}
-	case 'N':
-		if len(s) <= 2 {
-			return NewCsaIOError("Illegal player name line: " + s)
-		}
-		switch s[1] {
-		case '+':
-			if len(s) > 2 {
-				this.header.blackPlayer = s[2:]
-			}
-		case '-':
-			if len(s) > 2 {
-				this.header.whitePlayer = s[2:]
-			}
-		default:
-			return NewCsaIOError("Illegal player sign: " + s)
-		}
-	case '%':
-		switch s {
-		case "%TORYO":
-			// a player in turn resigns (loses)
-			if state.Turn().IsBlack() {
-				this.header.resultType = record.WhiteWin
-			} else {
-				this.header.resultType = record.BlackWin
-			}
-		case "%SENNICHITE":
-			this.header.resultType = record.Sennichite
-		case "%TIME_UP":
-			// a player in turn loses
-			if state.Turn().IsBlack() {
-				this.header.resultType = record.WhiteWin
-			} else {
-				this.header.resultType = record.BlackWin
-			}
-		case "%ILLEGAL_MOVE":
-			// a player in turn loses
-			if state.Turn().IsBlack() {
-				this.header.resultType = record.WhiteWin
-			} else {
-				this.header.resultType = record.BlackWin
-			}
-		case "%+ILLEGAL_ACTION":
-			// White wins
-			this.header.resultType = record.WhiteWin
-		case "%-ILLEGAL_ACTION":
-			// Black wins
-			this.header.resultType = record.BlackWin
-		case "%JISHOGI":
-			this.header.resultType = record.Jishogi
-		case "%KACHI":
-			// a player in turn wins
-			if state.Turn().IsBlack() {
-				this.header.resultType = record.BlackWin
-			} else {
-				this.header.resultType = record.WhiteWin
-			}
-		case "%CHUDAN":
-			this.header.resultType = record.Unknown
-		case "%HIKIWAKE":
-			this.header.resultType = record.Unknown
-		case "%MATTA":
-			this.header.resultType = record.Unknown
-		case "%TSUMI":
-			this.header.resultType = record.Unknown
-		case "%FUZUMI":
-			this.header.resultType = record.Unknown
-		case "%ERROR":
-			this.header.resultType = record.Unknown
-		default:
-			this.header.resultType = record.Unknown
-			return NewCsaIOError("Unsupported command " + s)
-		}
-	case '\'':
-		if !strings.HasPrefix(s, "'summary:") {
-			break
-		}
-		// Floodgate specific
-		items := strings.Split(s, ":")[1:]
-		cause := items[0]
-		black_result := strings.Split(items[1], " ")[1]
-		//white_result := strings.Split(items[2], " ")[1]
-		switch black_result {
-		case "win":
-			this.header.resultType = record.BlackWin
-		case "lose":
-			this.header.resultType = record.WhiteWin
-		case "draw":
-			switch cause {
-			case "sennichite":
-				this.header.resultType = record.Sennichite
-			case "max_moves":
-				this.header.resultType = record.Censored
-			default:
-				return NewCsaIOError("Unsupported cause " + cause)
-			}
-		default:
-			return NewCsaIOError("Unsupported result " + black_result)
-		}
-	case 'V', '$', 'T':
-		// TODO
-		break
-	default:
-		return NewCsaIOError("there remain unhandled contents")
-	}
-	return nil
-}
-
+// Deprecated: Use [GameRecord].
 type CsaString struct {
 	CsaFileMinimal
 }
 
+// Deprecated: Use [ParseGameRecordString].
 func NewCsaString(s string) (*CsaString, error) {
 	ret := new(CsaString)
 	r := strings.NewReader(s)

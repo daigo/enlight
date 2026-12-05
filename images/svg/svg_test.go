@@ -23,7 +23,7 @@ func TestHirate(t *testing.T) {
 
 func TestBoard1(t *testing.T) {
 	assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -54,7 +54,7 @@ func testFile_GenerateFromMovesAll(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	info := KifuInfo{

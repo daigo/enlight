@@ -15,7 +15,7 @@ func TestStateHasEffectFromTo(t *testing.T) {
 	assert := assert.New(t)
 
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY * +UM *  *  *  * -KE-KY\n" +
 				"P2 *  *  *  *  *  *  * -OU * \n" +
 				"P3 *  *  *  *  * -HI * -FU-FU\n" +
@@ -32,7 +32,7 @@ func TestStateHasEffectFromTo(t *testing.T) {
 		assert.True(state.HasEffectIf(osl.NewPtypeO(osl.BLACK, osl.PBISHOP), osl.NewSquare(8, 2), osl.NewSquare(3, 7)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI-KI *  *\n" +
 				"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -60,7 +60,7 @@ func TestStateHasEffectFromTo(t *testing.T) {
 }
 
 func testPosition() *osl.NumEffectState {
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE *  *  *  *  *  *  * \n" +
 			"P2 *  *  *  *  *  * -KI-OU * \n" +
 			"P3 *  * -FU *  * -KI *  *  * \n" +
@@ -104,7 +104,7 @@ func TestStatePieceHasEffectTo(t *testing.T) {
 		assert.True(!state0.HasEffectByPiece(p, osl.NewSquare(4, 4)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI-KI *  *\n" +
 				"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -203,7 +203,7 @@ func TestStateHasEffectByNotPinned(t *testing.T) {
 	assert := assert.New(t)
 
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KI * -OU * -KE-KY\n" +
 				"P2 *  *  *  *  *  * -KI *  * \n" +
 				"P3-FU *  * -FU-FU-FU * -FU-FU\n" +
@@ -258,7 +258,7 @@ func TestStateHasEffectByNotPinned(t *testing.T) {
 func TestStateCountEffect2(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE * -KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU * -FU-FU-FU-FU-FU-FU\n" +
@@ -284,7 +284,7 @@ func TestStateCountEffect2(t *testing.T) {
 func TestStateCountEffect(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE * -KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU * -FU-FU-FU-FU-FU-FU\n" +
@@ -311,7 +311,7 @@ func TestStateCountEffect(t *testing.T) {
 func TestStateCountEffectPin(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY * -KI * -KE *  *  * +RY\n" +
 			"P2 * -OU * -GI+GI *  *  *  * \n" +
 			"P3 * -GI * -KI *  *  *  *  * \n" +
@@ -331,7 +331,7 @@ func TestStateCountEffectPin(t *testing.T) {
 func TestStatePinAttacker(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY * -KI * -KE *  *  * +RY\n" +
 			"P2 * -OU * -GI+GI *  *  *  * \n" +
 			"P3 * -GI * -KI *  *  *  *  * \n" +
@@ -360,7 +360,7 @@ func TestStatePinAttacker(t *testing.T) {
 func TestStateKingCanBeCaptured(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -486,7 +486,7 @@ func TestStateKingCanBeCaptured(t *testing.T) {
 func TestStateTestSelectLong(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU * -FU-FU\n" +
@@ -528,7 +528,7 @@ func testEffectedState(t *testing.T, state *osl.NumEffectState, move osl.Move) {
 
 func TestStateEffected(t *testing.T) {
 	//assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -584,7 +584,7 @@ func TestStateEffected(t *testing.T) {
 func TestStateKingMobility(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -639,7 +639,7 @@ func TestStateKingMobility(t *testing.T) {
 func TestStateTestLongEffectOfDirection(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI-KI *  *\n" +
 				"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -676,7 +676,7 @@ func TestStateTestLongEffectOfDirection(t *testing.T) {
 		assert.Equal(osl.PIECE_EMPTY, state.FindLongAttackAt(osl.NewSquare(8, 3), osl.D))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE+GI+KA *  * +RY * -KY\n" +
 				"P2 *  * -OU * -KI * +NK *  * \n" +
 				"P3-FU * -GI-FU-FU-FU *  * -FU\n" +
@@ -700,7 +700,7 @@ func TestStateTestLongEffectOfDirection(t *testing.T) {
 func TestStateTestFindCheapThreat(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE *  *  *  *  *  * -KY\n" +
 				"P2 * -HI *  *  * -KI-OU *  * \n" +
 				"P3-FU *  * +TO+FU-KI *  *  * \n" +
@@ -761,7 +761,7 @@ func TestStateTestFindCheapThreat(t *testing.T) {
 func StateCheckShadow(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  * -KA * \n" +
 				"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -777,7 +777,7 @@ func StateCheckShadow(t *testing.T) {
 		assert.True(state.CheckShadow(osl.WHITE).None())
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  *  *  * \n" +
 				"P3-FU-FU-FU-FU+TO-FU-FU-FU-FU\n" +
@@ -802,7 +802,7 @@ func StateCheckShadow(t *testing.T) {
 func TestNumEffectStateRotate180(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY * +UM *  *  *  * -KE-KY\n" +
 				"P2 *  *  *  *  *  *  * -OU * \n" +
 				"P3 *  *  *  *  * -HI * -FU-FU\n" +
@@ -816,7 +816,7 @@ func TestNumEffectStateRotate180(t *testing.T) {
 				"P-00KE00KE00FU00FU00FU00FU\n" +
 				"+\n")
 		state := board.InitialState()
-		board2, _ := csa.NewCsaString(
+		board2, _ := csa.ParseGameRecordString(
 			"P1+RY *  *  *  *  *  * -KE-KY\n" +
 				"P2 *  * +NG *  * -GI * -OU * \n" +
 				"P3 *  * +UM *  * -FU * -KI * \n" +
@@ -850,7 +850,7 @@ func TestNumEffectStateBoard0(t *testing.T) {
 
 func TestNumEffectStateIsValid(t *testing.T) {
 	assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 			"P2 *  *  *  *  * -GI-KI *  *\n" +
 			"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -895,7 +895,7 @@ func TestNumEffectStateIsValid(t *testing.T) {
 	// promoteしている時にpromote可能か
 	assert.False(state.IsValidMove(osl.NewMove(osl.NewSquare(8, 1), osl.NewSquare(7, 1), osl.PPAWN, osl.PTYPE_EMPTY, true, osl.BLACK), false))
 
-	board2, _ := csa.NewCsaString(
+	board2, _ := csa.ParseGameRecordString(
 		"P1-KY *  *  *  *  *  * -KE-KY\n" +
 			"P2 *  *  *  *  *  * -KI * -OU\n" +
 			"P3-FU *  *  *  *  * -GI-GI * \n" +
@@ -949,7 +949,7 @@ func pieceNumConsistentBeforeCapture(t *testing.T, state *osl.NumEffectState) {
 
 func TestNumEffectStatePieceConsistent(t *testing.T) {
 	assert := assert.New(t)
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -982,7 +982,7 @@ func TestNumEffectStatePieceConsistent(t *testing.T) {
 func TestNumEffectStateCaptureBug(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -1016,7 +1016,7 @@ func TestNumEffectStateCaptureBug(t *testing.T) {
 func TestGenerateLegalMovesGenerate(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY *  * -KI *  *  * -KE-KY\n" +
 			"P2 * -OU-GI *  * -HI * -KA * \n" +
 			"P3 *  * -KE-KI-FU *  * -FU * \n" +
@@ -1050,7 +1050,7 @@ func TestGenerateLegalMovesGenerate(t *testing.T) {
 func TestGenerateLegalMovesUnique(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY-KE *  *  *  *  *  * -KY\n" +
 			"P2 * +HI-GI *  *  * -KI-GI * \n" +
 			"P3-FU+TO-OU+FU-FU-FU-KE * -FU\n" +
@@ -1073,7 +1073,7 @@ func testFile_osl_position(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {
@@ -1091,7 +1091,7 @@ func testFile_osl_position(t *testing.B, filename string) {
 func TestStateFindCheapThreatPromoted(t *testing.T) {
 	assert := assert.New(t)
 
-	board, _ := csa.NewCsaString(
+	board, _ := csa.ParseGameRecordString(
 		"P1-KY *  *  * -OU * -FU *  * \n" +
 			"P2 *  * -KI * -KI-GI-KI *  * \n" +
 			"P3-FU-FU * -FU-FU-FU *  *  * \n" +

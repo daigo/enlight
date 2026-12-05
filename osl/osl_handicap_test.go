@@ -139,7 +139,7 @@ func TestHandicapStateMatchesCsaRoundTrip(t *testing.T) {
 				return
 			}
 
-			rec, err := csa.NewCsaString(golden)
+			rec, err := csa.ParseGameRecordString(golden)
 			if !assert.NoError(err) {
 				return
 			}

@@ -12,7 +12,7 @@ import (
 func TestInaniwaWhite(t *testing.T) {
 	assert := assert.New(t)
 
-	board, err := csa.NewCsaString(
+	board, err := csa.ParseGameRecordString(
 		"N+black\n" +
 			"N-white\n" +
 			"P1 * -KE *  *  *  * -KA-KE * \n" +
@@ -38,7 +38,7 @@ func TestInaniwaWhite(t *testing.T) {
 func TestInaniwaBlack(t *testing.T) {
 	assert := assert.New(t)
 
-	board, err := csa.NewCsaString(
+	board, err := csa.ParseGameRecordString(
 		"N+black\n" +
 			"N-white\n" +
 			"P1-KY *  *  *  * -KI-OU-KE-KY\n" +

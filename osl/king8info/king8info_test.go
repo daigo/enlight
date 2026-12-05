@@ -14,7 +14,7 @@ import (
 func TestKing8InfoDropCandidate(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, err := csa.NewCsaString(
+		board, err := csa.ParseGameRecordString(
 			"P1 *  *  *  * -OU *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  * +FU *  *  *  * \n" +
@@ -39,7 +39,7 @@ func TestKing8InfoDropCandidate(t *testing.T) {
 		assert.Equal(uint(1<<osl.U), uint(white.DropCandidate()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  * -OU *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  *  *  * +FU *  *  * \n" +
@@ -63,7 +63,7 @@ func TestKing8InfoDropCandidate(t *testing.T) {
 		assert.Equal(uint(1<<osl.UL), uint(white.DropCandidate()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  * -OU *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  * +FU *  *  *  *  * \n" +
@@ -84,7 +84,7 @@ func TestKing8InfoDropCandidate(t *testing.T) {
 		assert.Equal(uint(1<<osl.UR), uint(white.DropCandidate()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  *  * \n" +
 				"P2 *  *  *  *  *  *  *  *  * \n" +
 				"P3 *  *  * +FU-OU *  *  *  * \n" +
@@ -109,7 +109,7 @@ func TestKing8InfoDropCandidate(t *testing.T) {
 func TestKing8Info(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, err := csa.NewCsaString(
+		board, err := csa.ParseGameRecordString(
 			"P1-KY-KE+GI+KA *  * +RY * -KY\n" +
 				"P2 *  * -OU * -KI * +NK *  * \n" +
 				"P3-FU * -GI-FU-FU-FU *  * -FU\n" +
@@ -129,7 +129,7 @@ func TestKing8Info(t *testing.T) {
 		assert.Equal(uint(1<<osl.D), uint(king8.Liberty()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY * -GI-KI * +HI * -KE-KY\n" +
 				"P2 *  *  *  * -OU * +NK *  * \n" +
 				"P3-FU * -FU-FU-FU-FU-FU * -FU\n" +
@@ -148,7 +148,7 @@ func TestKing8Info(t *testing.T) {
 		assert.Equal(uint(1<<osl.D), uint(king8.Liberty()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  * -KI *  *  *  * -KY\n" +
 				"P2 * +KI-GI *  *  *  *  *  * \n" +
 				"P3+GI-FU-FU *  *  *  *  * -FU\n" +
@@ -170,7 +170,7 @@ func TestKing8Info(t *testing.T) {
 		assert.Equal(uint(1<<osl.DR|1<<osl.D|1<<osl.L|1<<osl.UL|1<<osl.U|1<<osl.UR), uint(king8.Spaces()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI-KI *  *\n" +
 				"P3 * +RY *  * +UM * -KI-FU-FU\n" +
@@ -192,7 +192,7 @@ func TestKing8Info(t *testing.T) {
 		assert.Equal(uint(1<<osl.UL|1<<osl.R), uint(king8.Spaces()))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  * -KI *  *  *  * -KY\n" +
 				"P2 * +KI-GI *  *  *  *  *  * \n" +
 				"P3+GI-FU-FU *  *  *  *  * -FU\n" +

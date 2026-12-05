@@ -300,6 +300,11 @@ func ParseGameRecordString(s string) (*GameRecord, error) {
 // a move that cannot be parsed is kept as text (Move == osl.MOVE_INVALID) and
 // the replay continues best-effort so serialization stays byte-faithful.
 func ParseGameRecord(r io.Reader) (*GameRecord, error) {
+	return parseGameRecord(r, false)
+}
+
+// The minimal reader requires valid moves and accepts comma-separated commands.
+func parseGameRecord(r io.Reader, strict bool) (*GameRecord, error) {
 	gr := &GameRecord{}
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
@@ -310,34 +315,48 @@ func ParseGameRecord(r io.Reader) (*GameRecord, error) {
 	resultSeen := false
 
 	for sc.Scan() {
-		line := sc.Text()
-		if len(line) == 0 {
-			continue
+		text := sc.Text()
+		lines := []string{text}
+		if strings.Contains(text, ",") && (strict || strings.ContainsRune("PV+-T%", rune(text[0]))) {
+			lines = strings.Split(text, ",")
 		}
-		if !initialDone {
-			done, err := gr.parseHeaderLine(state, line, boardParsed)
-			if err != nil {
+		for _, line := range lines {
+			if strict {
+				line = strings.TrimSpace(line)
+			}
+			if line == "" {
+				continue
+			}
+			if !initialDone {
+				done, err := gr.parseHeaderLine(state, line, boardParsed, strict)
+				if err != nil {
+					return nil, err
+				}
+				initialDone = done
+			} else if err := gr.parseBodyLine(state, line, &resultSeen, strict); err != nil {
 				return nil, err
 			}
-			initialDone = done
-			continue
 		}
-		gr.parseBodyLine(state, line, &resultSeen)
 	}
 	if err := sc.Err(); err != nil {
 		return nil, NewCsaIOError(err.Error())
 	}
-	gr.finishResultType(state)
+	if strict && !initialDone {
+		return nil, NewCsaIOError("Incomplete initial position")
+	}
 	return gr, nil
 }
 
 // parseHeaderLine handles lines up to and including the teban line that closes
 // the initial position. It returns done == true once that teban line is seen.
-func (gr *GameRecord) parseHeaderLine(state *osl.NumEffectState, line string, boardParsed []bool) (bool, error) {
+func (gr *GameRecord) parseHeaderLine(state *osl.NumEffectState, line string, boardParsed []bool, strict bool) (bool, error) {
 	switch line[0] {
 	case 'V':
 		gr.Version = line
 	case 'N':
+		if strict && (len(line) < 3 || (line[1] != '+' && line[1] != '-')) {
+			return false, NewCsaIOError("Invalid player name: " + line)
+		}
 		if len(line) >= 2 {
 			switch line[1] {
 			case '+':
@@ -355,14 +374,27 @@ func (gr *GameRecord) parseHeaderLine(state *osl.NumEffectState, line string, bo
 		return false, parseBoardLine(state, line, boardParsed)
 	case '+', '-':
 		if len(line) == 1 {
+			if strict {
+				for _, parsed := range boardParsed {
+					if !parsed {
+						return false, NewCsaIOError("Incomplete initial position")
+					}
+				}
+			}
 			pl, _ := CharToPlayer(rune(line[0]))
 			state.SetTurn(pl)
 			state.InitEffects()
 			gr.CopyInitialState(state)
 			return true, nil
 		}
-		// A move appearing before a teban line means there was no explicit
-		// initial position; treat the record as bodyless header and re-handle.
+		if strict {
+			return false, NewCsaIOError("Move before initial position: " + line)
+		}
+	case 'T':
+	default:
+		if strict {
+			return false, NewCsaIOError("Unexpected header line: " + line)
+		}
 	}
 	return false, nil
 }
@@ -370,12 +402,15 @@ func (gr *GameRecord) parseHeaderLine(state *osl.NumEffectState, line string, bo
 // parseBoardLine applies a "P..." initial-position line to state.
 func parseBoardLine(state *osl.NumEffectState, s string, boardParsed []bool) error {
 	if len(s) < 2 {
-		return nil
+		return NewCsaIOError("Incomplete board line: " + s)
 	}
 	switch s[1] {
 	case 'I':
-		hirate := osl.HIRATE()
-		*state = *hirate
+		start, err := initialPosition(s[2:])
+		if err != nil {
+			return err
+		}
+		*state = *start
 		for i := range boardParsed {
 			boardParsed[i] = true
 		}
@@ -399,9 +434,12 @@ func parseBoardLine(state *osl.NumEffectState, s string, boardParsed []bool) err
 		}
 		y := int(s[1] - '0')
 		boardParsed[y-1] = true
-		for x, i := 9, 2; i+2 < len(s)+1 && x >= 1; i, x = i+3, x-1 {
+		for x, i := 9, 2; i < len(s) && x >= 1; i, x = i+3, x-1 {
 			if s[i] != '+' && s[i] != '-' {
 				continue
+			}
+			if i+3 > len(s) {
+				return NewCsaIOError("Incomplete piece in board row: " + s)
 			}
 			pl, err := CharToPlayer(rune(s[i]))
 			if err != nil {
@@ -418,17 +456,28 @@ func parseBoardLine(state *osl.NumEffectState, s string, boardParsed []bool) err
 }
 
 // parseBodyLine handles a line in the move section (after the initial position).
-func (gr *GameRecord) parseBodyLine(state *osl.NumEffectState, line string, resultSeen *bool) {
+func (gr *GameRecord) parseBodyLine(state *osl.NumEffectState, line string, resultSeen *bool, strict bool) error {
 	switch line[0] {
 	case '%':
 		gr.Result = line
-		gr.resultType = resultTypeFromCommand(line, state.Turn())
+		var supported bool
+		gr.resultType, supported = resultTypeFromCommand(line, state.Turn())
+		if strict && !supported {
+			return NewCsaIOError("Unsupported command " + line)
+		}
 		*resultSeen = true
 	case '\'':
 		content := line[1:]
+		if strings.HasPrefix(content, "summary:") {
+			if result, ok := resultTypeFromSummary(content); ok && (!strict || result != record.Unknown) {
+				gr.resultType = result
+			} else if strict {
+				return NewCsaIOError("Invalid summary: " + content)
+			}
+		}
 		if strings.HasPrefix(content, "$END_TIME:") {
 			gr.EndTime = content[len("$END_TIME:"):]
-			return
+			return nil
 		}
 		if *resultSeen {
 			gr.Trailer = append(gr.Trailer, content)
@@ -441,22 +490,34 @@ func (gr *GameRecord) parseBodyLine(state *osl.NumEffectState, line string, resu
 		}
 	case '+', '-':
 		if len(line) == 1 {
-			return
+			return nil
 		}
-		gr.appendMove(state, line)
+		return gr.appendMove(state, line, strict)
+	case 'V', '$':
+	default:
+		if strict {
+			return NewCsaIOError("Unexpected record line: " + line)
+		}
 	}
+	return nil
 }
 
 // appendMove parses a move token, appends it, and replays it on state.
-func (gr *GameRecord) appendMove(state *osl.NumEffectState, moveStr string) {
+func (gr *GameRecord) appendMove(state *osl.NumEffectState, moveStr string, strict bool) error {
 	entry := Entry{Kind: MoveKind, MoveStr: moveStr, Move: osl.MOVE_INVALID}
-	if m, err := StrToMove(moveStr, state); err == nil {
+	m, err := StrToMove(moveStr, state)
+	if err == nil {
 		entry.Move = m
 		if !m.IsInvalid() && state.IsValidMove(m, false) {
 			state.MakeMove(m)
+		} else if strict {
+			return NewCsaIOError("Illegal move " + moveStr)
 		}
+	} else if strict {
+		return err
 	}
 	gr.Entries = append(gr.Entries, entry)
+	return nil
 }
 
 // attachTime records a T-line's seconds onto the most recent move entry.
@@ -465,17 +526,6 @@ func (gr *GameRecord) attachTime(secs int) {
 		if gr.Entries[i].Kind == MoveKind {
 			gr.Entries[i].Seconds = secs
 			gr.Entries[i].HasTime = true
-			return
-		}
-	}
-}
-
-// finishResultType refines resultType from the '-summary trailer line when
-// present, since that line names the winner unambiguously.
-func (gr *GameRecord) finishResultType(state *osl.NumEffectState) {
-	for _, line := range gr.Trailer {
-		if rt, ok := resultTypeFromSummary(line); ok {
-			gr.resultType = rt
 			return
 		}
 	}
@@ -491,28 +541,30 @@ func splitTag(s string) (key, value string) {
 // resultTypeFromCommand maps a "%..." result line to a ResultType, using turn
 // (the side to move when the line was reached) to attribute wins, matching the
 // existing CsaFileMinimal reader.
-func resultTypeFromCommand(cmd string, turn osl.Player) record.ResultType {
+func resultTypeFromCommand(cmd string, turn osl.Player) (record.ResultType, bool) {
 	switch cmd {
 	case "%TORYO", "%TIME_UP", "%ILLEGAL_MOVE":
 		if turn.IsBlack() {
-			return record.WhiteWin
+			return record.WhiteWin, true
 		}
-		return record.BlackWin
+		return record.BlackWin, true
 	case "%KACHI":
 		if turn.IsBlack() {
-			return record.BlackWin
+			return record.BlackWin, true
 		}
-		return record.WhiteWin
+		return record.WhiteWin, true
 	case "%+ILLEGAL_ACTION":
-		return record.WhiteWin
+		return record.WhiteWin, true
 	case "%-ILLEGAL_ACTION":
-		return record.BlackWin
+		return record.BlackWin, true
 	case "%SENNICHITE":
-		return record.Sennichite
+		return record.Sennichite, true
 	case "%JISHOGI":
-		return record.Jishogi
+		return record.Jishogi, true
+	case "%CHUDAN", "%HIKIWAKE", "%MATTA", "%TSUMI", "%FUZUMI", "%ERROR":
+		return record.Unknown, true
 	default:
-		return record.Unknown
+		return record.Unknown, false
 	}
 }
 
@@ -525,11 +577,11 @@ func resultTypeFromSummary(line string) (record.ResultType, bool) {
 		return record.Unknown, false
 	}
 	items := strings.Split(line, ":")[1:]
-	if len(items) < 3 {
+	if len(items) < 2 {
 		return record.Unknown, false
 	}
 	cause := items[0]
-	blackFields := strings.Split(items[1], " ")
+	blackFields := strings.Fields(items[1])
 	if len(blackFields) < 2 {
 		return record.Unknown, false
 	}

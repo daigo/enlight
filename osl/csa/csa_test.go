@@ -27,7 +27,7 @@ func TestCsaShow(t *testing.T) {
 	assert.Equal("+7776FU-3334FU", ShowMoves(m))
 }
 
-func TestMinimalPI(t *testing.T) {
+func TestGameRecordPI(t *testing.T) {
 	for _, tc := range []struct {
 		setup string
 		want  *osl.NumEffectState
@@ -37,7 +37,7 @@ func TestMinimalPI(t *testing.T) {
 		{"PI88KA28HI", osl.HandicapState("hc2p")},
 	} {
 		t.Run(tc.setup, func(t *testing.T) {
-			r, err := NewCsaString(tc.setup + "\n+\n+7776FU\n")
+			r, err := ParseGameRecordString(tc.setup + "\n+\n+7776FU\n")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -48,16 +48,16 @@ func TestMinimalPI(t *testing.T) {
 	}
 }
 
-func TestMinimalPIInvalidRemoval(t *testing.T) {
+func TestGameRecordPIInvalidRemoval(t *testing.T) {
 	for _, setup := range []string{"PI99K", "PI00KY", "PI99FU", "PI55FU", "PI99KY99KY", "PI59OU"} {
-		_, err := NewCsaString(setup + "\n+\n")
+		_, err := ParseGameRecordString(setup + "\n+\n")
 		assert.Error(t, err, setup)
 	}
 }
 
 func TestSpeed(t *testing.T) {
 	assert := assert.New(t)
-	record, err := NewCsaString(
+	record, err := ParseGameRecordString(
 		"N+black\n" +
 			"N-white\n" +
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
@@ -107,7 +107,7 @@ func TestError(t *testing.T) {
 
 func TestResultTypeToryoBlackWin(t *testing.T) {
 	assert := assert.New(t)
-	r, err := NewCsaString(
+	r, err := ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -127,7 +127,7 @@ func TestResultTypeToryoBlackWin(t *testing.T) {
 
 func TestResultTypeToryoWhiteWin(t *testing.T) {
 	assert := assert.New(t)
-	r, err := NewCsaString(
+	r, err := ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -149,7 +149,7 @@ func TestResultTypeToryoWhiteWin(t *testing.T) {
 
 func TestResultTypeSennichite(t *testing.T) {
 	assert := assert.New(t)
-	r, err := NewCsaString(
+	r, err := ParseGameRecordString(
 		"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 			"P2 * -HI *  *  *  *  * -KA * \n" +
 			"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -173,7 +173,7 @@ func TestResultTypeSennichite(t *testing.T) {
 func TestLoadFile(t *testing.T) {
 	assert := assert.New(t)
 
-	csa, err := NewCsaFileMinimalFile("testdata/wdoor+floodgate-300-10F+gpsfish_normal_1c+gps_l+20170311150001.csa")
+	csa, err := ReadGameRecordFile("testdata/wdoor+floodgate-300-10F+gpsfish_normal_1c+gps_l+20170311150001.csa")
 	assert.NoError(err)
 	header := csa.Header()
 	assert.Equal(record.BlackWin, header.ResultType())
@@ -192,7 +192,7 @@ func TestLoadFile(t *testing.T) {
 func TestLoadFileSennichite(t *testing.T) {
 	assert := assert.New(t)
 
-	csa, err := NewCsaFileMinimalFile("testdata/wdoor+floodgate-300-10F+NUT+SM_NoBBM_NB9_2c+20170311060005.csa")
+	csa, err := ReadGameRecordFile("testdata/wdoor+floodgate-300-10F+NUT+SM_NoBBM_NB9_2c+20170311060005.csa")
 	assert.NoError(err)
 	header := csa.Header()
 	assert.Equal(record.Sennichite, header.ResultType())
@@ -212,7 +212,7 @@ func TestLoadFileSennichite(t *testing.T) {
 func TestLoadFileAbnormal(t *testing.T) {
 	assert := assert.New(t)
 
-	csa, err := NewCsaFileMinimalFile("testdata/wdoor+floodgate-300-10F+Shining_Friday_2600K+ukamuse_6700K+20170311053005.csa")
+	csa, err := ReadGameRecordFile("testdata/wdoor+floodgate-300-10F+Shining_Friday_2600K+ukamuse_6700K+20170311053005.csa")
 	assert.NoError(err)
 	header := csa.Header()
 	assert.Equal(record.WhiteWin, header.ResultType())

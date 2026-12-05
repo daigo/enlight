@@ -45,7 +45,7 @@ const midGameFixture = "P1 * -KE *  * -OU-KI-GI-KE-KY\n" +
 func TestShowStateMidGame(t *testing.T) {
 	assert := assert.New(t)
 
-	rec, err := NewCsaString(midGameFixture)
+	rec, err := ParseGameRecordString(midGameFixture)
 	assert.NoError(err)
 	state := rec.InitialState()
 	assert.Equal(midGameFixture, ShowState(&state))
@@ -76,7 +76,7 @@ func TestShowStateRoundTrip(t *testing.T) {
 	assert := assert.New(t)
 
 	for _, want := range []string{ShowState(osl.HIRATE()), midGameFixture} {
-		rec, err := NewCsaString(want)
+		rec, err := ParseGameRecordString(want)
 		assert.NoError(err)
 		state := rec.InitialState()
 		assert.Equal(want, ShowState(&state))

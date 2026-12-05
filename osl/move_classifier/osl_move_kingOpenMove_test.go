@@ -14,7 +14,7 @@ func TestKingOpenMoveIsKingOpenMove(t *testing.T) {
 
 	// 王手がかかった状態での開き王手
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+RY *  *  * -FU-OU-KE-KY\n" +
 				"P2 *  *  *  *  * +GI-KI *  *\n" +
 				"P3 * -FU *  *  *  * -KI-FU-FU\n" +
@@ -35,7 +35,7 @@ func TestKingOpenMoveIsKingOpenMove(t *testing.T) {
 		assert.True(osl.KingOpenMoveIsMember(osl.WHITE, &state, osl.PAWN, osl.NewSquare(4, 1), osl.NewSquare(4, 2)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+RY *  *  * -FU-OU-KE-KY\n" +
 				"P2 *  *  *  *  *  * -KI *  *\n" +
 				"P3 * -FU *  *  * +GI-KI-FU-FU\n" +
@@ -67,7 +67,7 @@ func TestSafeMoveIsMember(t *testing.T) {
 	assert := assert.New(t)
 
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1+NY+TO *  *  *  * -OU-KE-KY\n" +
 				"P2 *  *  *  *  * -GI-KI *  *\n" +
 				"P3 * -RY *  *  *  * -KI-FU-FU\n" +
@@ -92,7 +92,7 @@ func TestSafeMoveIsMember(t *testing.T) {
 		assert.False(osl.SafeMoveIsMember(osl.BLACK, &state, osl.PAWN, osl.NewSquare(7, 8), osl.NewSquare(7, 7)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  * -KA * \n" +
 				"P3-FU-FU-FU-FU-FU-FU-FU-FU-FU\n" +
@@ -108,7 +108,7 @@ func TestSafeMoveIsMember(t *testing.T) {
 		assert.True(osl.SafeMoveIsMember(osl.WHITE, &state, osl.PAWN, osl.NewSquare(4, 3), osl.NewSquare(4, 4)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE * -KI-OU * -GI+RY-KY\n" +
 				"P2 *  *  *  *  *  * -KI *  * \n" +
 				"P3-FU * -GI-FU-FU-FU *  * -FU\n" +
@@ -133,7 +133,7 @@ func TestSafeMoveIsMember(t *testing.T) {
 		assert.False(osl.SafeMoveIsMember(osl.WHITE, &state, osl.SILVER, osl.NewSquare(3, 1), osl.NewSquare(2, 2)))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1 *  *  *  *  *  *  *  * -KY\n" +
 				"P2 *  *  * +TO * -GI *  * -GI\n" +
 				"P3-OU+FU *  *  * -KI *  * -FU\n" +
@@ -155,7 +155,7 @@ func testFile_osl_move_kingOpenMove(t *testing.B, filename string) {
 	assert := assert.New(t)
 
 	//log.Printf("Loading... %s\n", filename)
-	record, err := csa.NewCsaFileMinimalFile(filename)
+	record, err := csa.ReadGameRecordFile(filename)
 	assert.NoError(err)
 	state := record.InitialState()
 	for _, record_move := range record.Moves() {

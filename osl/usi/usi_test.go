@@ -45,7 +45,7 @@ func TestUsiParseBoard2(t *testing.T) {
 func TestUsiParse(t *testing.T) {
 	assert := assert.New(t)
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  * -KA * \n" +
 				"P3-FU-FU-FU-FU-FU-FU * -FU-FU\n" +
@@ -65,7 +65,7 @@ func TestUsiParse(t *testing.T) {
 		assert.Equal(osl.CsaShowString(&state), osl.CsaShowString(state2))
 	}
 	{
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI-OU-KI-GI-KE-KY\n" +
 				"P2 * -HI *  *  *  *  *  *  * \n" +
 				"P3 *  *  * -FU-FU-FU-FU-FU-FU\n" +
@@ -159,7 +159,7 @@ func TestUsiShowSquare(t *testing.T) {
 	}
 	{
 		str := "sfen kng5l/ls1S2r2/pppPp2Pp/7+B1/7p1/2Pp2P2/PP3P2P/L2+n5/K1G5L b B2S2N2Pr2gp 1"
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-OU-KE-KI *  *  *  *  * -KY\n" +
 				"P2-KY-GI * +GI *  * -HI *  * \n" +
 				"P3-FU-FU-FU+FU-FU *  * +FU-FU\n" +
@@ -180,7 +180,7 @@ func TestUsiShowSquare(t *testing.T) {
 	}
 	{
 		str := "sfen lnsg4l/2k2R+P2/pppp1s2p/9/4p1P2/2P2p+n2/PP1P4P/2KSG1p2/LN1G4L w BG2Prbsnp 1"
-		board, _ := csa.NewCsaString(
+		board, _ := csa.ParseGameRecordString(
 			"P1-KY-KE-GI-KI *  *  *  * -KY\n" +
 				"P2 *  * -OU *  * +HI+TO *  * \n" +
 				"P3-FU-FU-FU-FU * -GI *  * -FU\n" +

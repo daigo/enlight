@@ -7,14 +7,12 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 - [x] Fix `Ptype.IsPiece()` to accept only piece types from `PIECE_MIN` through `PTYPE_MAX`.
       Regression tests cover the piece type range and a PSN move from an empty square.
 - [x] Fix CSA `PI` starting positions in the minimal reader. The reader now copies
-      the starting position into the caller’s state. `TestMinimalPI` covers standard and handicap positions.
+      the starting position into the caller’s state. `TestGameRecordPI` covers standard and handicap positions.
 
 ## 2. Retire the old CSA reader
 
-- [ ] Port remaining callers of `CsaFileMinimal`/`parseLine` (`osl/csa/csa.go`)
-      to `GameRecord`/`ParseGameRecord` (`osl/csa/game_record.go`), then delete
-      or thin the old path. The old reader still indexes `s[1]` for a bare `"P"` line
-      and assumes that a floodgate summary contains a result field.
+- [x] Migrate callers to `GameRecord`. The legacy constructors now use the shared parser
+      and return errors for incomplete board lines and malformed Floodgate summaries.
 
 ## 3. Repair build tooling / CI
 
