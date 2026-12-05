@@ -14,6 +14,30 @@ import (
 // compile-time check that GameRecord satisfies record.Record.
 var _ record.Record = (*GameRecord)(nil)
 
+func TestGameRecordResignationTime(t *testing.T) {
+	const moves = "+7776FU\nT2\n%TORYO\nT17\n"
+	game, err := ParseGameRecordString("PI\n+\n" + moves)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(game.Entries) == 0 || game.Entries[0].Seconds != 2 {
+		t.Errorf("expected two seconds for the pawn move, got %+v", game.Entries)
+	}
+	if got := game.String(); !strings.HasSuffix(got, moves) {
+		t.Errorf("serialized record lost the original move and resignation times:\n%s", got)
+	}
+}
+
+func TestResignationWithZeroTimeBeforeFirstMove(t *testing.T) {
+	game, err := ParseGameRecordString("PI\n+\n%TORYO\nT0\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(game.String(), "%TORYO\nT0\n") {
+		t.Error("lost explicit zero-second resignation")
+	}
+}
+
 // buildToryoRecord constructs a small, complete game exactly as the Ruby
 // server would write it: V2, N+/N-, 'Max_Moves/'Least_Time_Per_Move header
 // comments, $EVENT/$START_TIME tags, a hirate initial position, two moves with

@@ -114,6 +114,9 @@ type GameRecord struct {
 	// record has none (max-moves / illegal / oute-sennichite records omit it).
 	Result string
 
+	// ResultSeconds holds the time for the result command. A nil value means no T line followed it.
+	ResultSeconds *int
+
 	// Trailer is the "'"-prefixed block after the result — the final board dump
 	// (ShowState output) and the "'summary:" line — with leading ' stripped.
 	Trailer []string
@@ -256,6 +259,9 @@ func (r *GameRecord) Serialize(w io.Writer) error {
 	}
 	if r.Result != "" {
 		writeLine(r.Result)
+		if r.ResultSeconds != nil {
+			writeLine("T" + strconv.Itoa(*r.ResultSeconds))
+		}
 	}
 	for _, line := range r.Trailer {
 		writeLine("'" + line)
@@ -460,6 +466,7 @@ func (gr *GameRecord) parseBodyLine(state *osl.NumEffectState, line string, resu
 	switch line[0] {
 	case '%':
 		gr.Result = line
+		gr.ResultSeconds = nil
 		var supported bool
 		gr.resultType, supported = resultTypeFromCommand(line, state.Turn())
 		if strict && !supported {
@@ -486,7 +493,11 @@ func (gr *GameRecord) parseBodyLine(state *osl.NumEffectState, line string, resu
 		}
 	case 'T':
 		if secs, err := strconv.Atoi(line[1:]); err == nil {
-			gr.attachTime(secs)
+			if *resultSeen {
+				gr.ResultSeconds = &secs
+			} else {
+				gr.attachTime(secs)
+			}
 		}
 	case '+', '-':
 		if len(line) == 1 {
