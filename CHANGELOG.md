@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- Piece_is_ok rejects values outside the encoded piece range.
 - Piece_type_to_char returns K for a king and G for a gold.
 - Capturing a promoted rook now credits the rook added to hand.
 - Static exchange evaluation now tracks the occupant of the target square after each recapture and promotion.

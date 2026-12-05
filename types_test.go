@@ -44,4 +44,17 @@ func TestKingAndGoldPieceLetters(t *testing.T) {
 	}
 }
 
+func TestPieceIsOKRejectsOutOfRangeEncoding(t *testing.T) {
+	for _, piece := range []osl.PtypeO{osl.B_ROOK + 16, osl.W_PAWN - 16, osl.PTYPEO_EMPTY, osl.PTYPEO_EDGE} {
+		if Piece_is_ok(piece) {
+			t.Errorf("Piece_is_ok(%d) accepted an invalid piece", piece)
+		}
+	}
+	for _, piece := range []osl.PtypeO{osl.B_ROOK, osl.W_PAWN} {
+		if !Piece_is_ok(piece) {
+			t.Errorf("Piece_is_ok(%d) rejected a valid piece", piece)
+		}
+	}
+}
+
 /* vim: set ts=4 sw=4 ft=go : */

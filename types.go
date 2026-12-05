@@ -339,7 +339,7 @@ func Piece_type_is_ok(pt osl.Ptype) bool {
 }
 
 func Piece_is_ok(p osl.PtypeO) bool {
-	return Piece_type_is_ok(Type_of_piece(p)) && Color_is_ok(Color_of_piece(p))
+	return p.IsValid() && p.IsPiece()
 }
 
 func Piece_type_to_char(pt osl.Ptype) rune {
