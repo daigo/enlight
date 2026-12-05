@@ -13,6 +13,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- `osl.IsU` now treats increasing ranks on the same file as forward for White.
 - `SCORE_ENSURE_INTEGER_SIZE_N` now gives the minimum signed 32-bit score.
 - The Kakinoki reader now returns an error for a move number without move text or a promoted piece name missing the character after `成`.
 - `psn.StrToPos` now returns a parse error for square strings shorter or longer than two bytes.

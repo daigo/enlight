@@ -40,9 +40,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 ## 5. Small one-line fixes
 
 - [x] Set `SCORE_ENSURE_INTEGER_SIZE_N` to `math.MinInt32`.
-- [ ] `osl/osl_types.go:630-640` — `IsU` white branch is a copy of the black
-      branch; per the doc comment it should use the reversed subtraction.
-      Currently dead code, but wrong.
+- [x] Correct the direction for White in `osl.IsU`.
 - [ ] `osl/eval/eval.go:238-249` — `ProgressIndependentFeature.String()`
       drops the first letter of six names ("ISHOP_EXCHANGE_SILVER_KING", …).
 - [ ] `osl/eval/openMidEndingEval/openMidEndingEval.go:339` — logs a

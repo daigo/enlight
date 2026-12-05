@@ -635,7 +635,7 @@ func IsU(p Player, sq1, sq2 Square) bool {
 	if p.IsBlack() {
 		return ((v | (sq1.I() - sq2.I())) & 0xf0) == 0
 	} else {
-		return ((v | (sq1.I() - sq2.I())) & 0xf0) == 0
+		return ((v | (sq2.I() - sq1.I())) & 0xf0) == 0
 	}
 }
 

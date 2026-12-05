@@ -6,6 +6,22 @@ import (
 	"testing"
 )
 
+func TestIsU(t *testing.T) {
+	from := NewSquare(5, 5)
+	for _, tc := range []struct {
+		to           Square
+		black, white bool
+	}{
+		{NewSquare(5, 4), true, false},
+		{NewSquare(5, 6), false, true},
+		{from, true, true},
+		{NewSquare(4, 5), false, false},
+	} {
+		assert.Equal(t, tc.black, IsU(BLACK, from, tc.to), "Black to %v", tc.to)
+		assert.Equal(t, tc.white, IsU(WHITE, from, tc.to), "White to %v", tc.to)
+	}
+}
+
 func TestOffsetNegate(t *testing.T) {
 	assert := assert.New(t)
 
