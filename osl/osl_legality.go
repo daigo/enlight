@@ -57,11 +57,23 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 	if !this.IsValidMove(move, false) {
 		return MoveIllegal
 	}
-	// Moving an unpinned piece other than the king cannot expose a safe king.
-	// Keep drops on the simulation path so pawn-drop mate uses the resulting position.
-	if !move.IsDrop() && move.Ptype() != KING && !this.InCheckForTurn() &&
-		!this.IsPinOrOpen(this.Turn(), this.PieceAt(move.From())) {
-		return MoveLegal
+	if move.Ptype() != KING && !this.InCheckForTurn() {
+		if move.IsDrop() {
+			// Adding a piece cannot expose its own king. Only a pawn drop needs a mate test.
+			if move.Ptype() != PAWN {
+				return MoveLegal
+			}
+			opponent := this.Turn().Alt()
+			king := this.KingSquare(opponent)
+			attackedSquare := move.To().PlusOffset(this.Turn().NewOffset(U))
+			// In supplied positions the opponent can already be in check.
+			if king.IsOnBoard() && attackedSquare != king && !this.InCheck(opponent) {
+				return MoveLegal
+			}
+		} else if !this.IsPinOrOpen(this.Turn(), this.PieceAt(move.From())) {
+			// Moving an unpinned piece other than the king cannot expose a safe king.
+			return MoveLegal
+		}
 	}
 	clone := this.Copy()
 	clone.applyValidatedMove(move)

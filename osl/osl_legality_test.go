@@ -269,6 +269,7 @@ func TestUchifuzume_ou(t *testing.T) {
 		st.SetPiece(BLACK, STAND, PAWN)
 	})
 	assertUchifuzume(t, mate, NewDropMove(NewSquare(9, 2), PAWN, BLACK), true, "dragon defends the pawn")
+	assertUchifuzume(t, mate.Rotate180(), NewDropMove(NewSquare(1, 8), PAWN, WHITE), true, "white pawn checks in the opposite direction")
 
 	// King one rank off the edge can retreat: not uchifuzume.
 	backward := place(BLACK, BLACK, func(st *NumEffectState) {
@@ -424,6 +425,25 @@ func TestJudgeMove_legal(t *testing.T) {
 		st.SetPiece(BLACK, STAND, PAWN)
 	})
 	assert.Equal(MoveLegal, dropPos.JudgeMove(NewDropMove(NewSquare(5, 5), PAWN, BLACK)))
+}
+
+func TestJudgeMoveDropWhileInCheck(t *testing.T) {
+	state := place(BLACK, BLACK, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(5, 9), KING)
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+		st.SetPiece(WHITE, NewSquare(5, 1), ROOK)
+	})
+	for _, ptype := range []Ptype{GOLD, PAWN} {
+		assert.Equal(t, MoveLegal, state.JudgeMove(NewDropMove(NewSquare(5, 5), ptype, BLACK)))
+		assert.Equal(t, MoveSelfCheck, state.JudgeMove(NewDropMove(NewSquare(4, 5), ptype, BLACK)))
+	}
+}
+
+func TestJudgeMovePawnDropWithOpponentAlreadyInCheck(t *testing.T) {
+	// A supplied position can give the turn to the side already delivering mate.
+	state := matePosition()
+	state.SetTurn(BLACK)
+	assert.Equal(t, MovePawnDropCheckmate, state.JudgeMove(NewDropMove(NewSquare(5, 5), PAWN, BLACK)))
 }
 
 func TestJudgeMove_illegal(t *testing.T) {
