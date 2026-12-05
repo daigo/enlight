@@ -83,12 +83,14 @@ func (side *exchangeAttackers) next(state *NumEffectState, move Move, other *exc
 	return 0, false
 }
 
-func exchangePromotion(p Piece, target Square) int {
+func exchangeCapture(victim PtypeO, p Piece, target Square) (PtypeO, int) {
 	pt := p.PtypeO()
+	gain := victim.CaptureValue()
 	if pt.CanPromote() && (CanPromote(p.Owner(), target) || CanPromote(p.Owner(), p.Square())) {
-		return pt.Promote().PromoteValue()
+		pt = pt.Promote()
+		gain += pt.PromoteValue()
 	}
-	return 0
+	return pt, gain
 }
 
 func computeValue(P Player, state *NumEffectState, move Move, my_pieces *PieceSlice, op_pieces *PieceSlice, my_pin PieceMask, op_pin PieceMask) int {
@@ -97,21 +99,23 @@ func computeValue(P Player, state *NumEffectState, move Move, my_pieces *PieceSl
 	type round struct{ before, afterOpponent int }
 	rounds := make([]round, 0, PIECE_SIZE/2)
 	val := 0
-	// The port scores each recapture using the original moving piece.
-	capture := move.PtypeO().CaptureValue()
+	occupant := move.PtypeO()
+	var gain int
 	for {
 		p, ok := opponent.next(state, move, &mine)
 		if !ok {
 			break
 		}
 		before := val
-		val += capture + exchangePromotion(p, move.To())
+		occupant, gain = exchangeCapture(occupant, p, move.To())
+		val += gain
 		reply, ok := mine.next(state, move, &opponent)
 		if !ok {
 			break
 		}
 		rounds = append(rounds, round{before, val})
-		val += capture + exchangePromotion(reply, move.To())
+		occupant, gain = exchangeCapture(occupant, reply, move.To())
+		val += gain
 	}
 	for i := len(rounds) - 1; i >= 0; i-- {
 		r := rounds[i]

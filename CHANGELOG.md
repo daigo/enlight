@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- Static exchange evaluation now tracks the occupant of the target square after each recapture and promotion.
 - Kakinoki records report the opponent of the resigning player as the winner.
 - CSA records preserve the time spent on resignation and the time spent on the preceding move.
 - Compressed boards require two distinct king squares inside the board.
