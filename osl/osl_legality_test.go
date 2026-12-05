@@ -645,3 +645,30 @@ func TestJudgeMove_neverPanics(t *testing.T) {
 		}
 	}
 }
+
+func TestLanceMustPromoteOnLastRankAfterLongMove(t *testing.T) {
+	state := place(BLACK, WHITE, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(9, 9), KING)
+		st.SetPiece(WHITE, NewSquare(1, 1), KING)
+		st.SetPiece(BLACK, NewSquare(5, 4), LANCE)
+	})
+	for _, pos := range []*NumEffectState{state, state.Rotate180()} {
+		player := pos.Turn()
+		from := ForBlack(player, NewSquare(5, 4))
+		for _, tc := range []struct {
+			rank    int
+			promote bool
+			want    MoveJudgment
+		}{
+			{1, false, MoveIllegal},
+			{1, true, MoveLegal},
+			{2, false, MoveLegal},
+		} {
+			to := ForBlack(player, NewSquare(5, tc.rank))
+			move := NewMove(from, to, LANCE, PTYPE_EMPTY, tc.promote, player)
+			if got := pos.JudgeMove(move); got != tc.want {
+				t.Errorf("JudgeMove(%v) = %v, want %v", move, got, tc.want)
+			}
+		}
+	}
+}

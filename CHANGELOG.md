@@ -20,6 +20,8 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- Move validation now requires a lance to promote when it reaches the last rank from any distance.
+
 - `Direction.IsValid()` now rejects `INVALID_VALUE`, which lies outside the direction tables.
 - `osl.IsU` now treats increasing ranks on the same file as forward for White.
 - `SCORE_ENSURE_INTEGER_SIZE_N` now gives the minimum signed 32-bit score.

@@ -1041,7 +1041,8 @@ func (state *NumEffectState) IsValidMoveByRule(move Move, show_error bool) bool 
 			}
 		}
 		// promoteしていない時に強制promoteでないか?
-		if (!ptype.IsPromoted() && MustPromote(turn, old_ptypeo.GetPtype(), from)) && !move.IsPromotion() {
+		// A piece must have a future move from its destination.
+		if !CanDropTo(turn, ptype, to) {
 			if show_error {
 				fmt.Fprintln(os.Stderr, " must promote to this position : ", move)
 			}
