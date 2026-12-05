@@ -56,11 +56,7 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 			if move.Ptype() != PAWN {
 				return MoveLegal
 			}
-			opponent := this.Turn().Alt()
-			king := this.KingSquare(opponent)
-			attackedSquare := move.To().PlusOffset(this.Turn().NewOffset(U))
-			// In supplied positions the opponent can already be in check.
-			if king.IsOnBoard() && attackedSquare != king && !this.InCheck(opponent) {
+			if !this.pawnDropNeedsMateTest(move.To()) {
 				return MoveLegal
 			}
 		} else {
@@ -126,6 +122,15 @@ func (this *NumEffectState) IsCheckmate() bool {
 	return true
 }
 
+// A pawn attacks only the square ahead. Supplied positions can already have
+// the opponent in check, so evaluate those drops on the resulting board.
+func (this *NumEffectState) pawnDropNeedsMateTest(to Square) bool {
+	player := this.Turn()
+	opponent := player.Alt()
+	king := this.KingSquare(opponent)
+	return !king.IsOnBoard() || to.PlusOffset(player.NewOffset(U)) == king || this.InCheck(opponent)
+}
+
 // IsPawnDropCheckmate reports whether move is a pawn drop that checkmates the opponent
 // (uchifuzume). It is callable standalone; JudgeMove applies the identical test. Any move
 // that is not a legal pawn drop yields false, and the predicate never panics on arbitrary
@@ -137,7 +142,7 @@ func (this *NumEffectState) IsPawnDropCheckmate(move Move) bool {
 	if !move.IsDrop() || move.Ptype() != PAWN {
 		return false
 	}
-	if !this.validMoveForTurn(move) {
+	if !this.validMoveForTurn(move) || !this.pawnDropNeedsMateTest(move.To()) {
 		return false
 	}
 	clone := this.Copy()

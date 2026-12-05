@@ -443,7 +443,9 @@ func TestJudgeMovePawnDropWithOpponentAlreadyInCheck(t *testing.T) {
 	// A supplied position can give the turn to the side already delivering mate.
 	state := matePosition()
 	state.SetTurn(BLACK)
-	assert.Equal(t, MovePawnDropCheckmate, state.JudgeMove(NewDropMove(NewSquare(5, 5), PAWN, BLACK)))
+	drop := NewDropMove(NewSquare(5, 5), PAWN, BLACK)
+	assert.Equal(t, MovePawnDropCheckmate, state.JudgeMove(drop))
+	assert.True(t, state.IsPawnDropCheckmate(drop))
 }
 
 func TestJudgeMove_illegal(t *testing.T) {
