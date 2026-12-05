@@ -6,9 +6,11 @@ package osl
  * 5x3が盤上におさまるように中心を調整
  */
 
-var centers [SQUARE_SIZE]Square
+// Build the centers during variable initialization because the shared 5x3 mask table reads them.
+var centers = newCenterTable()
 
-func init() {
+func newCenterTable() [SQUARE_SIZE]Square {
+	var centers [SQUARE_SIZE]Square
 	for i := range centers {
 		centers[i] = STAND
 	}
@@ -18,6 +20,7 @@ func init() {
 			centers[src.I()] = adjustCenterNaive(src)
 		}
 	}
+	return centers
 }
 
 func AdjustCenter(src Square) Square {
