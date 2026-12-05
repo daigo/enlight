@@ -2,6 +2,21 @@
 
 [![CI](https://github.com/daigo/enlight/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/daigo/enlight/actions/workflows/ci.yml?query=branch%3Amaster)
 
+## Build
+
+Use Go 1.27, Git, and Make on a 64-bit system. For a native build, leave
+`GOARCH` at its default. On 64-bit x86, the default `GOAMD64=v1` is sufficient.
+
+From the repository root, run:
+
+```sh
+make build
+```
+
+Go installs `enlight` in `GOBIN`. If `go env GOBIN` is empty, Go uses the
+`bin` directory under `go env GOPATH`. With the installation directory on
+your `PATH`, run `enlight -version` to print the build time and Git commit.
+
 ## Testing
 
 Set `ENLIGHT_DATA_DIR` to the directory that contains your CSA game records.
