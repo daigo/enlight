@@ -1,7 +1,6 @@
 package misc
 
 import (
-	"os"
 	"time"
 	"unicode/utf8"
 )
@@ -132,27 +131,6 @@ func FillUint8(slice []uint8, v uint8) {
 // extern const std::string engine_name();
 // extern const std::string engine_authors();
 
-/**
- * Returns a path for the root directory of this process where other files
- * such as an eval file will be looked up and loaded.
- *
- * The following items are used as a precednece order:
- *   1. GPSFISH64_HOME environment variable
- *      To allow an old 32-bit version to coexist and work on the same PC
- *   2. GPSFISH_HOME environment variable
- *   3. otherwise, the current directory
- */
-func Gpsfish_home() string {
-	home := "."
-	if os.Getenv("GPSFISH64_HOME") != "" {
-		home = os.Getenv("GPSFISH64_HOME")
-	} else if os.Getenv("GPSFISH_HOME") != "" {
-		home = os.Getenv("GPSFISH_HOME")
-	}
-	return home
-}
-
-// extern const std::string gpsfish_home();
 // extern int get_system_time();
 // extern int cpu_count();
 // extern int input_available();

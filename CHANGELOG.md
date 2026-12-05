@@ -11,9 +11,13 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 - CI shows statement coverage in the workflow summary and provides the HTML coverage report for download.
 - `enlight -version` prints the build time and full Git commit hash supplied by `make build`. Missing values appear as `unknown`.
 
+### Removed
+
+- Removed `osl/eval` and its subpackages, including the OSL weight reader.
+- Removed `misc.Gpsfish_home`, `osl.Algebraic`, `osl.QuadInt`, and `osl.QuadIntPair`.
+
 ### Fixed
 
-- `ProgressIndependentFeature.String()` now returns the full name of each evaluator feature constant.
 - `Direction.IsValid()` now rejects `INVALID_VALUE`, which lies outside the direction tables.
 - `osl.IsU` now treats increasing ranks on the same file as forward for White.
 - `SCORE_ENSURE_INTEGER_SIZE_N` now gives the minimum signed 32-bit score.

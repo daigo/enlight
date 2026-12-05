@@ -41,10 +41,6 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 - [x] Set `SCORE_ENSURE_INTEGER_SIZE_N` to `math.MinInt32`.
 - [x] Correct the direction for White in `osl.IsU`.
-- [x] Restore the missing first letter in six labels from `ProgressIndependentFeature.String()`.
-- [ ] `osl/eval/openMidEndingEval/openMidEndingEval.go:339` — logs a
-      guaranteed-nil `err` in the `!reader.HasNext()` branch; report the real
-      cause (empty/short weight file).
 - [ ] `compress/board.go:159` — `for nbits > 0 && i >= 0` with `i` unsigned:
       the guard is vacuously true and `i` can wrap. Restructure the loop.
 - [ ] `osl/osl_movegen_store.go:28-33` — `Store.Dump` ranges over
@@ -53,11 +49,8 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [ ] `osl/csa/csa.go:98` — `CharToPlayer` returns magic literal `125` for
       invalid input; use a named invalid constant.
 
-## 6. Larger refactors (after evaluator tests exist)
+## 6. Larger refactors
 
-- [ ] **Add evaluator tests first**: `osl/eval` and all six subpackages have
-      zero coverage. A golden-value test (fixed position → expected eval with
-      a small checked-in weight file) would protect everything below.
 - [ ] Split `osl/osl_position.go` (3,032 lines, ~8 concerns). `BoardMask` +
       the four `BoardMaskTable*` builders (~lines 277–678) and the SEE code
       move cleanly to their own files.
@@ -71,12 +64,9 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
       use an options struct or split entry points.
 - [ ] Collapse `BlackWhite{Int,Dir,Bool,Uint,String}` (osl_types.go:142-184)
       into one generic `func BlackWhite[T any](p Player, b, w T) T`.
-- [ ] Rename one of the two unrelated "int readers":
-      `osl/eval/feature/int_reader.go` (fixed weight-table holder) vs
-      `osl/eval/openMidEndingEval/intreader.go` (streaming binary reader).
 - [ ] Rename `this` receivers to short idiomatic names (mechanical, big diff —
       dedicated commit).
-- [ ] Delete dead code: `Algebraic` interface (quadint.go:9-18), `dirToOffset81`,
+- [ ] Delete dead code: `dirToOffset81`,
       `Piece.IsOnBoardNotPromoted`, typo'd zero-ref exports `UnpromoteSalfe`
       (osl_types.go:813) and `IsCaptureOrPrmotion` (:2134), the commented-out
       C++ `FixedCapacityVector` block (osl_types.go:1632-1886), root

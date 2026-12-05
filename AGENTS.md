@@ -1,6 +1,6 @@
 # Enlight repository guide
 
-Enlight is a Go port of Stockfish for shogi (Japanese chess). It uses a Go port of the Osaka Shogi Library (OSL) for board state, move generation, and evaluation.
+Enlight is a Go port of Stockfish for shogi (Japanese chess). It uses a Go port of the Osaka Shogi Library (OSL) for board state and move generation.
 
 ## Build and test
 
@@ -32,7 +32,6 @@ For benchmarks that call `test.RunEach`, set `ENLIGHT_DATA_DIR` to the directory
 | Board state and moves | `osl/osl_types.go` defines pieces, players, squares, and moves. Add operations on these types as methods. Start in `osl/osl_position.go` for board state and attack counts, or `osl/osl_movegen.go` for move generation. |
 | Shogi rules | `osl/osl_legality.go` handles legal moves, checkmate, and illegal pawn-drop mate. `osl/osl_position_history.go` handles repetition and perpetual check. `osl/osl_handicap.go` defines handicap starting positions. |
 | Notation and records | `osl/usi` uses `osl/psn` for move coordinates. `osl/csa` reads and writes CSA game records. See `osl/kanji` for Japanese notation and `osl/record/kakinoki` for Kakinoki records. |
-| Evaluation | `osl/eval/openMidEndingEval` evaluates positions across game phases. `osl/eval/newProgress` tracks game progress. When changing weight readers or feature tables, preserve the file layout and the order of values. |
 | Other packages | `compress` packs board positions. `inaniwa` detects the Inaniwa opening. `misc` contains shared helpers. |
 
 The repository uses standard Go tests and Ginkgo v2 with Gomega. For a new Ginkgo spec, use `github.com/onsi/ginkgo/v2`. Make sure that the package has a `*_suite_test.go` file that calls `RunSpecs`. Tests for specific OSL features also live in `osl/move_generator`, `osl/move_classifier`, `osl/king8info`, and `osl/numEffectState`.
