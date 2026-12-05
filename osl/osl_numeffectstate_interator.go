@@ -64,6 +64,8 @@ func (this *IM64) Next() (int, bool) {
 		return int(math.MaxInt64), false
 	}
 	ret := this.mask.Bsf()
+	// Clear the lowest set bit. Go recognizes this as BLSR on GOAMD64=v3.
+	// A Ryzen 9 benchmark showed no measurable gain for this iterator at v3.
 	this.mask &= (this.mask - 1)
 	return ret, true
 }

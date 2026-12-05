@@ -801,25 +801,29 @@ func (this *NumEffectState) CanDropPawnTo(player Player, x int) bool {
 }
 
 func (this *NumEffectState) SetPiece(player Player, pos Square, ptype Ptype) {
-	for num := uint(0); num < PIECE_SIZE; num++ {
-		if !this.used_mask.Test(num) &&
-			PTYPES[num] == ptype.Unpromote() &&
-			(ptype != KING || num == KING.IndexMin()+player.I()) {
-			this.used_mask.Set(num)
-			p := NewPiece(player, ptype, int(num), pos)
-			this.SetPieceOf(num, p)
-			if pos.IsPieceStand() {
-				this.stand_mask[player.I()].Set(num)
-			} else {
-				this.SetBoard(pos, p)
-				if ptype == PAWN {
-					this.setPawn(player, pos)
-				}
-			}
-			return
+	var available PieceMask
+	if ptype.IsValid() {
+		available = ptype.Unpromote().PieceMask() &^ this.used_mask
+		if ptype == KING {
+			available &= NewPieceMask(player.KingIndex())
 		}
 	}
-	log.Panicf("Maybe too many pieces: %v, %v, %v: ", ptype, pos, player)
+	if available.None() {
+		log.Panicf("Maybe too many pieces: %v, %v, %v: ", ptype, pos, player)
+	}
+	// Choosing the lowest free slot preserves the original piece numbering.
+	num := uint(available.Bsf())
+	this.used_mask.Set(num)
+	p := NewPiece(player, ptype, int(num), pos)
+	this.SetPieceOf(num, p)
+	if pos.IsPieceStand() {
+		this.stand_mask[player.I()].Set(num)
+	} else {
+		this.SetBoard(pos, p)
+		if ptype == PAWN {
+			this.setPawn(player, pos)
+		}
+	}
 }
 
 // Set all the remaining pieces on player's stand
