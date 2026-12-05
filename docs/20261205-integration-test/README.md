@@ -1,47 +1,45 @@
-# Regression test harness for move legality and game results
+# Run the Floodgate replay test
 
-The goal is to design and implement a harness that replays Floodgate games in Enlight and compares its rulings with the game records.
-Timing and race conditions are outside the scope of this test.
+The harness replays local CSA game records and compares Enlight’s rulings with Floodgate’s rulings. Run the commands from the root of the Enlight Git checkout. Use Go 1.27 on a 64-bit system.
 
-Download a full year of game records, such as `wdoor2025.7z`, from the
-[shogi-server kifu archive release](https://github.com/shogi-server/shogi-server/releases/tag/2026-04-10).
-Replay separate games concurrently to reduce elapsed time. Within each game, replay the moves in their recorded order.
+## Try the included records
 
-A game passes when Enlight meets each applicable condition.
-
-- Enlight accepts every move that the server accepted as legal.
-- If the record identifies a move as illegal, Enlight rejects that move.
-- If a legal move produces a draw, Enlight accepts the move and recognizes the draw at that position.
-- If the game ends in a draw solely because it reaches the server's move limit, skip the comparison of the final result.
-  The move-legality checks still apply.
-
-## Markdown report
-
-After each run, write a Markdown report. Identify the archive and the Enlight revision used for the run.
-Include the elapsed time and the number of games that passed, failed, or could not be replayed.
-
-For each finding, include the record path within the archive so a developer can replay the game.
-For a ruling mismatch, give the move number, the move as recorded, the expected ruling, and the actual ruling.
-If the harness cannot read or replay a record, include the error and the point where replay stopped, if known.
-
-## Run the harness
-
-Download the archive from the release linked above. Extract it into an empty directory with 7-Zip.
-
-```sh
-7z x wdoor2025.7z -o/tmp/floodgate-2025
-```
-
-From the Enlight checkout, build the command with Git revision information. Point it at the extraction directory to preserve archive-relative paths in the report.
+Build the harness with Git revision information. Run it on the sample records in the repository.
 
 ```sh
 go build -buildvcs=true -o /tmp/floodgate-replay ./cmd/floodgate-replay
-/tmp/floodgate-replay -dir /tmp/floodgate-2025 -archive wdoor2025.7z -report floodgate-report.md
+/tmp/floodgate-replay -dir osl/csa/testdata/records -archive "repository samples" -report /tmp/floodgate-samples.md
 ```
 
-Use `-workers N` to set the number of concurrent games. The default is Go's current processor limit.
-The harness skips records with no recorded moves. A recorded rejected attempt counts as a move.
-The command exits with status 0 when all records pass or are skipped, 1 when the report contains findings, and 2 for a setup or output error.
-Move 0 in the report means that replay stopped before the first move.
+## Replay a full year
 
-The [2025 replay report](report.md) lists the findings from the full archive.
+1. Download `wdoor2025.7z` to your Downloads directory. [Floodgate archive release](https://github.com/shogi-server/shogi-server/releases/tag/2026-04-10)
+2. Use 7-Zip to extract the records into a new directory. If you already extracted the archive, use that directory in step 3.
+
+   ```sh
+   7z x "$HOME/Downloads/wdoor2025.7z" -o/tmp/floodgate-2025
+   ```
+
+3. Run the binary from the previous section.
+
+   ```sh
+   /tmp/floodgate-replay -dir /tmp/floodgate-2025 -archive wdoor2025.7z -report /tmp/floodgate-report.md
+   ```
+
+The harness searches `-dir` and its subdirectories for CSA files. The `-archive` value labels the report. Use the extraction directory as `-dir` so that report paths match paths inside the archive.
+
+Games run concurrently. To limit concurrency, add a flag such as `-workers 4`. By default, the harness uses Go’s current processor limit.
+
+## Read the result
+
+Open the Markdown file at the path given by `-report`. It lists the archive, Enlight revision, elapsed time, and counts for each outcome. [Example report for 2025](report.md)
+
+| Exit status | Meaning |
+| --- | --- |
+| 0 | Every record passed or contained no moves. |
+| 1 | Enlight disagreed with a ruling, or the harness could not replay a record. |
+| 2 | The command encountered a setup or output error. |
+
+The harness replays moves in order. It tests each accepted move and each recorded rejected attempt. For a repetition draw, Enlight must recognize the draw on the recorded move. For a move-limit draw, the harness tests move legality and skips the final result comparison. It skips records with no moves. Timing and race conditions are outside the scope of the test.
+
+For each mismatch, the report gives the record path, move number, recorded move, expected ruling, and actual ruling. For a replay error, it gives the error and the stopping point when known. Move 0 means that replay stopped before the first move.

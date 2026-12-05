@@ -3,60 +3,32 @@
 This document provides a high-level view of the changes to the Enlight by release.
 For a detailed view of what has changed, refer to the [commit history](https://github.com/daigo/enlight/commits/master) on Gitlab.
 
-## Unreleased
+## v2.3.0 (2026-12-05)
 
 ### Added
 
-- Benchmarks can read CSA game records from the directory specified by `ENLIGHT_DATA_DIR`.
-- CI shows statement coverage in the workflow summary and provides the HTML coverage report for download.
-- `enlight -version` prints the build time and full Git commit hash supplied by `make build`. Missing values appear as `unknown`.
-
-### Removed
-
-- Removed the unused `enlight.Position` and `enlight.StateInfo` types. Use `osl.NumEffectState` to track a board and apply moves.
-- Removed `osl/eval` and its subpackages, including the OSL weight reader.
-- Removed `misc.Gpsfish_home`, `osl.Algebraic`, `osl.QuadInt`, and `osl.QuadIntPair`.
-- Removed five helpers from `misc`: `BoolToUint64`, `IntToBool`, `MaxUInt`, `FillInt`, and `FillUint8`.
+- `enlight -version` shows the build time and Git revision.
+- `floodgate-replay` compares Enlight’s move rulings with local Floodgate records and writes a report. [Run instructions](docs/20261205-integration-test/README.md)
+- CSA benchmarks can read game records from `ENLIGHT_DATA_DIR`.
 
 ### Fixed
 
-- Piece_is_ok rejects values outside the encoded piece range.
-- Piece_type_to_char returns K for a king and G for a gold.
-- Capturing a promoted rook now credits the rook added to hand.
-- Static exchange evaluation now tracks the occupant of the target square after each recapture and promotion.
-- Kakinoki records report the opponent of the resigning player as the winner.
-- CSA records preserve the time spent on resignation and the time spent on the preceding move.
-- Compressed boards require two distinct king squares inside the board.
-- NumEffectState.Equal compares the pieces each player holds in hand.
-- IsPawnDropCheckmate returns false when the drop leaves the moving king in check.
-- NumberOfLegalMoves includes legal replies that decline promotion.
-- The USI reader returns a parse error when either king is missing from the board.
-- `usi.StrToMoves` now returns an error with the move number and text for an illegal move.
-- The USI position reader now rejects moves that leave the moving king in check.
-- Move validation now requires a lance to promote when it reaches the last rank from any distance.
-
-- `Direction.IsValid()` now rejects `INVALID_VALUE`, which lies outside the direction tables.
-- `osl.IsU` now treats increasing ranks on the same file as forward for White.
-- `SCORE_ENSURE_INTEGER_SIZE_N` now gives the minimum signed 32-bit score.
-- The Kakinoki reader now returns an error for a move number without move text or a promoted piece name missing the character after `成`.
-- `psn.StrToPos` now returns a parse error for square strings shorter or longer than two bytes.
-- `Ptype.IsPiece()` now rejects empty squares, board edges, and undefined piece types. The PSN parser now rejects moves from empty squares.
-- The CSA game-record reader now applies handicap removals and reads Floodgate results in games without a result command.
-- The legacy CSA reader now returns errors for bare `P` lines and malformed Floodgate summaries.
+- Move validation handles mandatory lance promotion and pawn drops that leave the moving king in check. Legal reply counts include moves that decline promotion.
+- Capture evaluation accounts for promotions and recaptures. Position comparisons include both players’ pieces in hand.
+- USI rejects positions with a missing king and moves that leave the king in check. Errors from `usi.StrToMoves` identify the illegal move.
+- CSA records apply handicap removals, recognize Floodgate result summaries, and preserve resignation times. Kakinoki records identify the correct winner after resignation.
+- Record readers reject malformed CSA, Kakinoki, and PSN input. Compressed boards reject invalid king positions.
+- Piece notation uses `K` for kings and `G` for golds.
 
 ### Changed
 
-- Added capture, promotion, and check generation benchmarks using recorded positions. A shared generic iterator increased promotion generation time by 13% on the benchmark host.
-- Added a benchmark for copying handicap keys. The proposed `slices.Clone` increased copy time by 9% on the benchmark host.
-- CSA initialization sorts the seven hand pieces by name without allocating. The printed order stays the same.
-- Board bounds, move generation, and USI parsing use built-in `min` and `max`. The existing integer and duration helpers remain available.
-- Inaniwa detection uses the shared player selector. The two-player benchmark showed no measurable slowdown.
-- Use `osl.BlackWhite` in place of `BlackWhiteInt`, `BlackWhiteDir`, `BlackWhiteBool`, `BlackWhiteUint`, and `BlackWhiteString`. For untyped integer constants that must return `uint`, use `osl.BlackWhite[uint]`.
+- Use `osl.BlackWhite` in place of the type-specific player selectors. Use `csa.GameRecord` in place of the deprecated `CsaFileMinimal` and `CsaString` readers.
+- CI reports lint findings on changed lines and provides a downloadable coverage report.
 
-- Static exchange evaluation now scans the remaining attackers once per turn and continues until a side runs out of eligible captures.
-- `make fullcoverage.html` now uses Go's coverage tool and the combined profile from Ginkgo. It no longer requires `gover`.
-- `make lint` now runs golangci-lint and saves the output in `lint.log`. CI reports lint findings on changed lines.
-- The legacy CSA readers now use the shared `GameRecord` parser. `CsaFileMinimal` and `CsaString` are deprecated. [Commit 8aaa7c5](https://github.com/daigo/enlight/commit/8aaa7c5c374dc7f55acc469e7d4ba18ed72b40a3)
+### Removed
+
+- The `enlight.Position` and `enlight.StateInfo` types were removed. Use `osl.NumEffectState` for board state and moves.
+- Removed `osl/eval` and its weight reader, along with unused types and helpers in `osl` and `misc`.
 
 ## v2.2.0 (2026-12-05)
 
