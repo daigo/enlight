@@ -263,7 +263,7 @@ func ParseMoves(line string, state *osl.NumEffectState) ([]osl.Move, error) {
 			return nil, err
 		}
 		moves = append(moves, m)
-		if !m.IsNormal() || !state_copy.IsValidMove(m, true) {
+		if !state_copy.IsLegalMove(m) {
 			return nil, osl.NewParseError("invalid move " + word)
 		}
 		state_copy.MakeMove(m)
