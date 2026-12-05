@@ -3,7 +3,7 @@ package osl
 // One-call move legality, checkmate, and uchifuzume (pawn-drop-mate) judgments.
 //
 // These wrap the existing lower-level primitives (IsValidMove / IsValidMoveByRule /
-// IsAlmostValidMove, InCheck, NumberOfLegalMoves) into a single verdict that is safe to
+// IsAlmostValidMove, InCheck, King8Info) into a single verdict that is safe to
 // call on an arbitrary candidate move coming from a network client: JudgeMove never
 // panics, no matter how malformed the move value is.
 //
@@ -80,17 +80,37 @@ func (this *NumEffectState) IsLegalMove(move Move) bool {
 }
 
 // IsCheckmate reports whether the side to move is checkmated: in check with no legal reply.
-//
-// It must gate on InCheckForTurn before NumberOfLegalMoves, because NumberOfLegalMoves is a
-// band-aid that returns MaxInt32 (and no moves) when the side to move is not in check.
 func (this *NumEffectState) IsCheckmate() bool {
-	if !this.InCheckForTurn() {
+	player := this.Turn()
+	var checker Piece
+	if !this.FindCheckPiece(player, &checker) || this.King8Info(player).Liberty() != 0 {
 		return false
 	}
-	// TODO: Stop the escape search at the first legal reply to avoid collecting every move.
-	// Benchmark checked positions with zero, one, and many legal replies.
-	n, _ := NumberOfLegalMoves(*this)
-	return n == 0
+	// Only a king move can escape double check. All king moves are ruled out above.
+	if checker == PIECE_EMPTY {
+		return true
+	}
+	target := checker.Square()
+	if this.HasEnoughEffect(player, target) {
+		return false
+	}
+	// A knight jumps directly to the king, so its check cannot be blocked.
+	if checker.Ptype() == KNIGHT {
+		return true
+	}
+	king := this.KingSquare(player)
+	step := Board_Table.GetShortOffsetSquare(king, target)
+	for pos := king.PlusOffset(step); pos != target; pos = pos.PlusOffset(step) {
+		if this.HasEnoughEffect(player, pos) {
+			return false
+		}
+		for _, ptype := range BasicNonKings {
+			if this.canDropToBlock(player, ptype, pos) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // IsPawnDropCheckmate reports whether move is a pawn drop that checkmates the opponent

@@ -1163,6 +1163,8 @@ func (this *NumEffectState) Init() {
 	}
 }
 
+// Rotate180 and effect initialization scan all 40 slots. In a rotation benchmark,
+// iterating set bits saved about 3% with four pieces but cost about 3% at the standard start.
 func (this *NumEffectState) Rotate180() *NumEffectState {
 	ret := NewNumEffectState()
 	for i := uint(0); i < PIECE_SIZE; i++ {

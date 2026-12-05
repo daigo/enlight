@@ -74,6 +74,12 @@ func judgeRecord(t *testing.T, path string) string {
 			t.Fatalf("move %d %s judged %v, want MoveLegal", i+1, ShowMove(move), j)
 		}
 		state.MakeMove(move)
+		if state.InCheckForTurn() {
+			replies, _ := osl.NumberOfLegalMoves(state)
+			if state.IsCheckmate() != (replies == 0) {
+				t.Fatalf("after move %d %s, checkmate verdict disagrees with %d replies", i+1, ShowMove(move), replies)
+			}
+		}
 
 		// Repetition must fire on exactly the last move of a (oute_)sennichite
 		// record and never otherwise.

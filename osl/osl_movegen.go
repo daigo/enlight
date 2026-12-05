@@ -584,11 +584,17 @@ func EscapeKing_generate(P Player, state *NumEffectState, action Action) {
 		Capture_escapeByCapture(false, P, state, pos, action)
 		// drop pieces to block
 		for _, T := range BasicNonKings {
-			if state.HasPieceOnStand(P, T) && (T != PAWN || !state.IsPawnMaskSet(P, pos.X())) && CanDropTo(P, T, pos) {
+			if state.canDropToBlock(P, T, pos) {
 				action.Add(NewDropMove(pos, T, P), MOVEMASK_DROP)
 			}
 		}
 	}
+}
+
+func (state *NumEffectState) canDropToBlock(player Player, ptype Ptype, pos Square) bool {
+	return state.HasPieceOnStand(player, ptype) &&
+		(ptype != PAWN || !state.IsPawnMaskSet(player, pos.X())) &&
+		CanDropTo(player, ptype, pos)
 }
 
 /**
@@ -1112,9 +1118,8 @@ func AddEffectToKing_generate(P Player, state *NumEffectState, target Square, ac
 	AddEffectToKing_generateHasPawnCheckmate(P, state, target, action, &dummy)
 }
 
-// NumberOfLegalMoves is a band-aid function counting legal moves; if a
-// state is not in check, it returns infinity and empty moves; otherwise, it returns an
-// exact number and moves.
+// NumberOfLegalMoves collects every distinct reply because callers also use the move list.
+// Outside check it returns the historical sentinel math.MaxInt32 and an empty list.
 func NumberOfLegalMoves(state NumEffectState) (uint, []Move) {
 	if !state.InCheckForTurn() {
 		return uint(math.MaxInt32), make([]Move, 0)

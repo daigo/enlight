@@ -114,25 +114,43 @@ func place(turn, filler Player, setup func(st *NumEffectState)) *NumEffectState 
 // IsCheckmate
 // ---------------------------------------------------------------------------
 
+func matePosition() *NumEffectState {
+	return place(WHITE, BLACK, func(st *NumEffectState) {
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+		st.SetPiece(BLACK, NewSquare(7, 1), KING)
+		st.SetPiece(BLACK, NewSquare(8, 2), GOLD)
+	})
+}
+
+func oneKingEscapePosition() *NumEffectState {
+	return place(WHITE, BLACK, func(st *NumEffectState) {
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+		st.SetPiece(BLACK, NewSquare(7, 1), KING)
+		st.SetPiece(BLACK, NewSquare(8, 3), KNIGHT)
+	})
+}
+
+func dropBlocksPosition() *NumEffectState {
+	return place(WHITE, BLACK, func(st *NumEffectState) {
+		st.SetPiece(WHITE, NewSquare(1, 1), KING)
+		st.SetPiece(BLACK, NewSquare(1, 9), ROOK)
+		st.SetPiece(BLACK, NewSquare(3, 2), GOLD)
+		st.SetPiece(BLACK, NewSquare(9, 9), KING)
+		st.SetPiece(WHITE, STAND, GOLD)
+	})
+}
+
 func TestIsCheckmate(t *testing.T) {
 	assert := assert.New(t)
 
 	// True mate: Ruby Test_checkmate#test_ki position. Black gold at 8b mates the
 	// white king in the corner (king cannot capture — gold is defended by the black
 	// king — and both flight squares are covered).
-	mate := place(WHITE, BLACK, func(st *NumEffectState) {
-		st.SetPiece(WHITE, NewSquare(9, 1), KING)
-		st.SetPiece(BLACK, NewSquare(7, 1), KING)
-		st.SetPiece(BLACK, NewSquare(8, 2), GOLD)
-	})
+	mate := matePosition()
 	assert.True(mate.IsCheckmate(), "gold delivers checkmate")
 
 	// In check but with an escape: knight checks the corner king, which escapes to 9b.
-	escape := place(WHITE, BLACK, func(st *NumEffectState) {
-		st.SetPiece(WHITE, NewSquare(9, 1), KING)
-		st.SetPiece(BLACK, NewSquare(7, 1), KING)
-		st.SetPiece(BLACK, NewSquare(8, 3), KNIGHT)
-	})
+	escape := oneKingEscapePosition()
 	assert.True(escape.InCheckForTurn(), "knight gives check")
 	assert.False(escape.IsCheckmate(), "king can escape to 9b")
 
@@ -147,18 +165,69 @@ func TestIsCheckmate(t *testing.T) {
 
 	// In check, blockable: a rook checks down the file; the only resolution is to drop
 	// the gold in hand as a shield (all king flights are covered by the black gold at 3b).
-	blockable := place(WHITE, BLACK, func(st *NumEffectState) {
-		st.SetPiece(WHITE, NewSquare(1, 1), KING)
-		st.SetPiece(BLACK, NewSquare(1, 9), ROOK)
-		st.SetPiece(BLACK, NewSquare(3, 2), GOLD)
-		st.SetPiece(BLACK, NewSquare(9, 9), KING)
-		st.SetPiece(WHITE, STAND, GOLD)
-	})
+	blockable := dropBlocksPosition()
 	assert.True(blockable.InCheckForTurn(), "rook gives check")
 	assert.False(blockable.IsCheckmate(), "white can interpose the gold")
 
-	// Not in check: gates the NumberOfLegalMoves MaxInt32 quirk.
+	// The starting position is not in check.
 	assert.False(HIRATE().IsCheckmate(), "hirate is not checkmate")
+}
+
+func TestCheckmateWithNoKingFlight(t *testing.T) {
+	// The black gold covers both squares off the first file. The rook covers the file.
+	for _, tc := range []struct {
+		name  string
+		setup func(*NumEffectState)
+		mate  bool
+	}{
+		{"board piece can block", func(st *NumEffectState) {
+			st.SetPiece(WHITE, NewSquare(2, 6), GOLD)
+		}, false},
+		{"board piece can capture checker", func(st *NumEffectState) {
+			st.SetPiece(WHITE, NewSquare(2, 9), GOLD)
+		}, false},
+		{"double check prevents a drop", func(st *NumEffectState) {
+			st.SetPiece(BLACK, NewSquare(2, 3), KNIGHT)
+			st.SetPiece(WHITE, STAND, GOLD)
+		}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			state := place(WHITE, BLACK, func(st *NumEffectState) {
+				st.SetPiece(WHITE, NewSquare(1, 1), KING)
+				st.SetPiece(BLACK, NewSquare(9, 9), KING)
+				st.SetPiece(BLACK, NewSquare(3, 2), GOLD)
+				st.SetPiece(BLACK, NewSquare(1, 9), ROOK)
+				tc.setup(st)
+			})
+			assert.Zero(t, state.King8Info(WHITE).Liberty())
+			count, _ := NumberOfLegalMoves(*state)
+			assert.Equal(t, tc.mate, count == 0)
+			assert.Equal(t, tc.mate, state.IsCheckmate())
+		})
+	}
+}
+
+func BenchmarkIsCheckmate(b *testing.B) {
+	for _, tc := range []struct {
+		name    string
+		state   *NumEffectState
+		replies uint
+	}{
+		{"zero", matePosition(), 0},
+		{"one", oneKingEscapePosition(), 1},
+		{"seven", dropBlocksPosition(), 7},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			count, _ := NumberOfLegalMoves(*tc.state)
+			if count != tc.replies || tc.state.IsCheckmate() != (count == 0) {
+				b.Fatalf("unexpected checkmate fixture with %d replies", count)
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				tc.state.IsCheckmate()
+			}
+		})
+	}
 }
 
 // ---------------------------------------------------------------------------
