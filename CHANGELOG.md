@@ -30,6 +30,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Changed
 
+- Added a benchmark for copying handicap keys. The proposed `slices.Clone` increased copy time by 9% on the benchmark host.
 - CSA initialization sorts the seven hand pieces by name without allocating. The printed order stays the same.
 - Board bounds, move generation, and USI parsing use built-in `min` and `max`. The existing integer and duration helpers remain available.
 - Inaniwa detection uses the shared player selector. The two-player benchmark showed no measurable slowdown.

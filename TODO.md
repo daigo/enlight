@@ -74,7 +74,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Use `osl.BlackWhite` for both Inaniwa rank selections. Keep the exported conditional helpers for general callers. `BenchmarkIsInaniwa` took 55.1 ns for both players before and after, with zero allocations.
 - [x] Use built-in `min` and `max` at integer call sites. Keep all four exported helpers as wrappers. The 5×5 mask table benchmark took 5.530 µs before and 5.539 µs after, with one allocation each.
 - [x] Use `slices.SortFunc` for CSA hand order. Sorting seven pieces took 49.2 ns and zero allocations, down from 89.4 ns and three allocations.
-- [ ] Use `slices.Clone` in `HandicapKeys` in `osl/osl_handicap.go`. Each caller needs an independent copy in the documented order.
+- [x] Keep the explicit copy in `HandicapKeys`. Returning the nine-key slice took 38.9 ns with `make` and `copy`, versus 42.5 ns with `slices.Clone`. Both allocated 144 bytes once.
 - [ ] Evaluate a shared `iter.Seq[T]` for piece-mask traversal in `osl/osl_numeffectstate_interator.go`.
       The three iterators visit the same bits and return a piece number, piece, or square.
       Preserve ascending bit order and each existing `Next` method's end value. Benchmark move generation before adopting it.

@@ -166,3 +166,11 @@ func TestHandicapStateMatchesCsaRoundTrip(t *testing.T) {
 }
 
 /* vim: set ts=4 sw=4 ft=go : */
+
+var benchmarkKeys []string
+
+func BenchmarkHandicapKeys(b *testing.B) {
+	for b.Loop() {
+		benchmarkKeys = osl.HandicapKeys()
+	}
+}
