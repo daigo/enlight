@@ -225,7 +225,7 @@ func (player Player) String() string {
 
 const (
 	DIRECTION_MIN         Direction = 0
-	DIRECTION_MAX         Direction = 24
+	DIRECTION_MAX         Direction = LONG_R
 	SHORT8_MAX            Direction = 7
 	SHORT__MAX            Direction = 9
 	LONG__MIN             Direction = 16

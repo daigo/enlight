@@ -22,6 +22,13 @@ func TestIsU(t *testing.T) {
 	}
 }
 
+func TestDirectionValidityBounds(t *testing.T) {
+	assert.True(t, UL.IsValid())
+	assert.True(t, LONG_R.IsValid())
+	assert.False(t, INVALID_VALUE.IsValid())
+	assert.False(t, (INVALID_VALUE + 1).IsValid())
+}
+
 func TestOffsetNegate(t *testing.T) {
 	assert := assert.New(t)
 
