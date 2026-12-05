@@ -37,8 +37,10 @@ func StrToMoves(usi_moves []string, state osl.NumEffectState) ([]osl.Move, error
 	for i, s := range usi_moves {
 		move, err := StrToMove(s, &state)
 		if err != nil {
-			return make([]osl.Move, 0),
-				fmt.Errorf("[ERROR] Failed to parse move: %s in %s", s, usi_moves)
+			return []osl.Move{}, fmt.Errorf("move %d %q: %w", i+1, s, err)
+		}
+		if !move.IsPass() && !state.IsLegalMove(move) {
+			return []osl.Move{}, fmt.Errorf("move %d %q is illegal", i+1, s)
 		}
 		moves[i] = move
 		state.MakeMove(move)

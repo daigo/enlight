@@ -134,6 +134,9 @@ func StrToMove(str string, s *osl.NumEffectState) (osl.Move, error) {
 	if !ptype.IsPiece() {
 		return osl.MOVE_INVALID, osl.NewParseError("No piece on square: " + str)
 	}
+	if captured == osl.KING || (promotion && !ptype.CanPromote()) {
+		return osl.MOVE_INVALID, osl.NewParseError("Invalid move: " + str)
+	}
 	return osl.NewMove(from, to, ptype, captured, promotion, s.Turn()), nil
 }
 
