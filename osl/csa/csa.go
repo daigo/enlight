@@ -211,25 +211,25 @@ type header struct {
 	resultType  record.ResultType
 }
 
-func (this *RecordMinimal) CopyInitialState(state *osl.NumEffectState) {
-	this.initial_state = new(osl.NumEffectState)
-	*this.initial_state = *state
+func (record *RecordMinimal) CopyInitialState(state *osl.NumEffectState) {
+	record.initial_state = new(osl.NumEffectState)
+	*record.initial_state = *state
 }
 
-func (this *RecordMinimal) InitialState() osl.NumEffectState {
-	return *this.initial_state
+func (record *RecordMinimal) InitialState() osl.NumEffectState {
+	return *record.initial_state
 }
 
-func (this *RecordMinimal) Header() record.Header {
-	return &this.header
+func (record *RecordMinimal) Header() record.Header {
+	return &record.header
 }
 
-func (this *RecordMinimal) AppendMove(m osl.Move) {
-	this.moves = append(this.moves, m)
+func (record *RecordMinimal) AppendMove(m osl.Move) {
+	record.moves = append(record.moves, m)
 }
 
-func (this *RecordMinimal) Moves() []osl.Move {
-	return osl.CopyMoves(this.moves)
+func (record *RecordMinimal) Moves() []osl.Move {
+	return osl.CopyMoves(record.moves)
 }
 
 func (h *header) BlackPlayer() string {
@@ -286,14 +286,14 @@ func NewCsaFileMinimal(r io.Reader) (*CsaFileMinimal, error) {
 	return ret, nil
 }
 
-func (this *CsaFileMinimal) load(r io.Reader) error {
+func (file *CsaFileMinimal) load(r io.Reader) error {
 	game, err := parseGameRecord(r, true)
 	if err != nil {
 		return err
 	}
-	this.initial_state = game.initialState
-	this.moves = game.Moves()
-	this.header = header{blackPlayer: game.BlackName, whitePlayer: game.WhiteName, resultType: game.resultType}
+	file.initial_state = game.initialState
+	file.moves = game.Moves()
+	file.header = header{blackPlayer: game.BlackName, whitePlayer: game.WhiteName, resultType: game.resultType}
 	return nil
 }
 

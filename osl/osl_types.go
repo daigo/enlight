@@ -1565,9 +1565,9 @@ func PlusPieceMask(a, b PieceMask) PieceMask {
 	return PieceMask(a.V() + b.V())
 }
 
-func (this *PieceMask) Plus(rhs PieceMask) *PieceMask {
-	*this = PlusPieceMask(*this, rhs)
-	return this
+func (pm *PieceMask) Plus(rhs PieceMask) *PieceMask {
+	*pm = PlusPieceMask(*pm, rhs)
+	return pm
 }
 
 func MinusPieceMask(a, b PieceMask) PieceMask {
@@ -1577,15 +1577,15 @@ func MinusPieceMask(a, b PieceMask) PieceMask {
 	return PieceMask(a.V() - b.V())
 }
 
-func (this *PieceMask) Minus(rhs PieceMask) *PieceMask {
-	*this = MinusPieceMask(*this, rhs)
-	return this
+func (pm *PieceMask) Minus(rhs PieceMask) *PieceMask {
+	*pm = MinusPieceMask(*pm, rhs)
+	return pm
 }
 
 // |=
-func (this *PieceMask) OrSet(rhs PieceMask) *PieceMask {
-	*this = PieceMask(this.V() | rhs.V())
-	return this
+func (pm *PieceMask) OrSet(rhs PieceMask) *PieceMask {
+	*pm = PieceMask(pm.V() | rhs.V())
+	return pm
 }
 
 func (pm PieceMask) String() string {
@@ -2326,31 +2326,31 @@ func MakePieceSlice() *PieceSlice {
 	return &tmp
 }
 
-func (this PieceSlice) Len() int {
-	return len(this)
+func (pieces PieceSlice) Len() int {
+	return len(pieces)
 }
 
-func (this PieceSlice) Swap(i, j int) {
-	this[i], this[j] = this[j], this[i]
+func (pieces PieceSlice) Swap(i, j int) {
+	pieces[i], pieces[j] = pieces[j], pieces[i]
 }
 
-func (this PieceSlice) Less(i, j int) bool {
-	return this[i].V() < this[j].V()
+func (pieces PieceSlice) Less(i, j int) bool {
+	return pieces[i].V() < pieces[j].V()
 }
 
-func (this *PieceSlice) PushBack(p Piece) {
-	*this = append(*this, p)
+func (pieces *PieceSlice) PushBack(p Piece) {
+	*pieces = append(*pieces, p)
 }
 
-func (this *PieceSlice) PushBackSlice(s []Piece) {
-	*this = append(*this, s...)
+func (pieces *PieceSlice) PushBackSlice(s []Piece) {
+	*pieces = append(*pieces, s...)
 }
 
-func (this *PieceSlice) PopBack() {
-	if this.Len() == 0 {
+func (pieces *PieceSlice) PopBack() {
+	if pieces.Len() == 0 {
 		return
 	}
-	*this = (*this)[:this.Len()-1]
+	*pieces = (*pieces)[:pieces.Len()-1]
 }
 
 /* vim: set ts=4 sw=4 ft=go : */

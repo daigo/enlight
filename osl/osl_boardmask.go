@@ -13,18 +13,18 @@ type BoardMask [2]uint64
 
 // Naturally support ==
 
-func (this *BoardMask) Clear() {
-	for i := range this {
-		this[i] = 0
+func (bm *BoardMask) Clear() {
+	for i := range bm {
+		bm[i] = 0
 	}
 }
 
-func (this *BoardMask) Copy() *BoardMask {
-	return &BoardMask{this[0], this[1]}
+func (bm *BoardMask) Copy() *BoardMask {
+	return &BoardMask{bm[0], bm[1]}
 }
 
-func (this *BoardMask) Equal(rhs *BoardMask) bool {
-	return *this == *rhs
+func (bm *BoardMask) Equal(rhs *BoardMask) bool {
+	return *bm == *rhs
 }
 
 // Naturally suppot ==
@@ -59,133 +59,133 @@ func (this *BoardMask) Equal(rhs *BoardMask) bool {
 // #endif
 //     }
 
-func (this *BoardMask) Invalidate() {
-	this[1] = math.MaxUint64 //0xFFFF...
+func (bm *BoardMask) Invalidate() {
+	bm[1] = math.MaxUint64 //0xFFFF...
 }
 
-func (this *BoardMask) IsInvalid() bool {
-	return this[1] == math.MaxUint64
+func (bm *BoardMask) IsInvalid() bool {
+	return bm[1] == math.MaxUint64
 }
 
-func (this *BoardMask) Set(i uint) {
+func (bm *BoardMask) Set(i uint) {
 	if !toSquare(i).IsOnBoard() {
 		log.Panicf("Invalid arguemnt i: %d", i)
 	}
 	j := i >> 6
-	this[j] |= 1 << (i & 63)
+	bm[j] |= 1 << (i & 63)
 }
 
-func (this *BoardMask) SetSquare(sq Square) {
+func (bm *BoardMask) SetSquare(sq Square) {
 	if !(Board_Mask_Table[sq.I()].TestSquare(sq)) {
 		log.Panicf("Invalid argument sq: %v", sq)
 	}
-	this.Or(&Board_Mask_Table[sq.I()])
+	bm.Or(&Board_Mask_Table[sq.I()])
 }
 
-func (this *BoardMask) Reset(i uint) {
+func (bm *BoardMask) Reset(i uint) {
 	if i >= 82 {
 		log.Panicf("Invalid argument i: %d", i)
 	}
 	j := i >> 6
-	this[j] &^= 1 << (i & 63)
+	bm[j] &^= 1 << (i & 63)
 }
 
-func (this *BoardMask) ResetSquare(sq Square) {
-	this.AndNot(&Board_Mask_Table[sq.I()])
+func (bm *BoardMask) ResetSquare(sq Square) {
+	bm.AndNot(&Board_Mask_Table[sq.I()])
 }
 
-func (this *BoardMask) Test(i uint) bool {
+func (bm *BoardMask) Test(i uint) bool {
 	if i >= 82 {
 		log.Panicf("Invalid argument i: %d", i)
 	}
 	j := i >> 6
-	return (this[j] & (1 << (i & 63))) != 0
+	return (bm[j] & (1 << (i & 63))) != 0
 }
 
-func (this *BoardMask) TestSquare(pos Square) bool {
-	return this.Test(indexSquare(pos))
+func (bm *BoardMask) TestSquare(pos Square) bool {
+	return bm.Test(indexSquare(pos))
 }
 
-func (this *BoardMask) AnyInRange(mask *BoardMask) bool {
+func (bm *BoardMask) AnyInRange(mask *BoardMask) bool {
 	// #if defined(OSL_USE_SSE41)
 	//       return !_mm_test_all_zeros(v128,mask.v128);
 	// #else
-	return (this[0]&mask[0]) != 0 || (this[1]&mask[1]) != 0
+	return (bm[0]&mask[0]) != 0 || (bm[1]&mask[1]) != 0
 }
 
-func (this *BoardMask) Slli(n uint) {
+func (bm *BoardMask) Slli(n uint) {
 	// #ifdef OSL_USE_SSE
 	//       v128 = _mm_slli_si128(v128, n);
 	// #else
 	if n > 63 {
 		log.Panicf("Invalid argument n: %d", n)
 	}
-	c0 := this[0]
-	this[0] = (c0 << n)
-	this[1] = (c0 >> (64 - n)) | (this[1] << n)
+	c0 := bm[0]
+	bm[0] = (c0 << n)
+	bm[1] = (c0 >> (64 - n)) | (bm[1] << n)
 }
 
-func (this *BoardMask) Srli(n uint) {
+func (bm *BoardMask) Srli(n uint) {
 	// #ifdef OSL_USE_SSE
 	//       v128 = _mm_srli_si128(v128, n);
 	// #else
 	if n > 63 {
 		log.Panicf("Invalid argument n: %d", n)
 	}
-	c1 := this[1]
-	this[1] = c1 >> n
-	this[0] = (this[0] >> n) | (c1 << (64 - n))
+	c1 := bm[1]
+	bm[1] = c1 >> n
+	bm[0] = (bm[0] >> n) | (c1 << (64 - n))
 }
 
 /*
  * *this = ~mask & *this
  */
-func (this *BoardMask) AndNot(mask *BoardMask) {
+func (bm *BoardMask) AndNot(mask *BoardMask) {
 	// #ifdef OSL_USE_SSE
 	//       v128 = _mm_andnot_si128(mask.v128, v128);
 	// #else
 
-	this[0] &^= mask[0]
-	this[1] &^= mask[1]
+	bm[0] &^= mask[0]
+	bm[1] &^= mask[1]
 }
 
-func (this *BoardMask) Or(mask *BoardMask) *BoardMask {
+func (bm *BoardMask) Or(mask *BoardMask) *BoardMask {
 	// #ifdef OSL_USE_SSE
 	//       v128 = _mm_or_si128(v128, mask.v128);
 	// #else
-	this[0] |= mask[0]
-	this[1] |= mask[1]
-	return this
+	bm[0] |= mask[0]
+	bm[1] |= mask[1]
+	return bm
 }
 
-func (this *BoardMask) And(mask *BoardMask) *BoardMask {
+func (bm *BoardMask) And(mask *BoardMask) *BoardMask {
 	// #if defined(OSL_USE_SSE)
 	//     result.v128 = _mm_and_si128(l.v128, r.v128);
 	// #else
-	this[0] &= mask[0]
-	this[1] &= mask[1]
-	return this
+	bm[0] &= mask[0]
+	bm[1] &= mask[1]
+	return bm
 }
 
-func (this *BoardMask) Any() bool {
-	if this.IsInvalid() {
-		log.Panicf("Invalid state: %v", *this)
+func (bm *BoardMask) Any() bool {
+	if bm.IsInvalid() {
+		log.Panicf("Invalid state: %v", *bm)
 	}
 	// #if defined(OSL_USE_SSE41)
 	//       return !_mm_test_all_zeros(v128, v128);
 	// #else
-	return this[0] != 0 || this[1] != 0
+	return bm[0] != 0 || bm[1] != 0
 }
 
-func (this *BoardMask) TakeOneBit() Square {
-	if this.IsInvalid() || !this.Any() {
-		log.Panicf("Invalid state: %v", *this)
+func (bm *BoardMask) TakeOneBit() Square {
+	if bm.IsInvalid() || !bm.Any() {
+		log.Panicf("Invalid state: %v", *bm)
 	}
-	if this[0] != 0 {
-		return toSquare(uint(TakeOneBit64(&this[0])))
+	if bm[0] != 0 {
+		return toSquare(uint(TakeOneBit64(&bm[0])))
 	}
 
-	return toSquare(uint(TakeOneBit64(&this[1])) + 64)
+	return toSquare(uint(TakeOneBit64(&bm[1])) + 64)
 }
 
 func (bm *BoardMask) Each(f func(target Square)) {
@@ -224,8 +224,8 @@ func toSquare(n uint) Square {
 	return Melt(int(n))
 }
 
-func (this *BoardMask) String() string {
-	return fmt.Sprintf("{%d,%d}", this[0], this[1])
+func (bm *BoardMask) String() string {
+	return fmt.Sprintf("{%d,%d}", bm[0], bm[1])
 }
 
 // NewOr returns a pointer of a new value of l OR r.
@@ -279,8 +279,8 @@ func NewBoardMaskTable5x5() *BoardMaskTable5x5 {
 }
 
 /** p中心の5x5 の範囲のbitを立てたもの, centeringなし*/
-func (this *BoardMaskTable5x5) Mask(p Square) *BoardMask {
-	return &this.data[p.I()]
+func (table *BoardMaskTable5x5) Mask(p Square) *BoardMask {
+	return &table.data[p.I()]
 }
 
 var Board_Mask_Table5x5 = NewBoardMaskTable5x5()
@@ -311,8 +311,8 @@ func NewBoardMaskTable3x3() *BoardMaskTable3x3 {
 	return ret
 }
 
-func (this *BoardMaskTable3x3) Mask(p Square) *BoardMask {
-	return &this.data[p.I()]
+func (table *BoardMaskTable3x3) Mask(p Square) *BoardMask {
+	return &table.data[p.I()]
 }
 
 var Board_Mask_Table3x3 = NewBoardMaskTable3x3()
@@ -344,8 +344,8 @@ func NewBoardMaskTable5x3Center() *BoardMaskTable5x3Center {
 	return ret
 }
 
-func (this *BoardMaskTable5x3Center) Mask(p Square) *BoardMask {
-	return &this.data[p.I()]
+func (table *BoardMaskTable5x3Center) Mask(p Square) *BoardMask {
+	return &table.data[p.I()]
 }
 
 var Board_Mask_Table5x3Center = NewBoardMaskTable5x3Center()
@@ -380,9 +380,9 @@ func NewBoardMaskTableDir() *BoardMaskTableDir {
 	return ret
 }
 
-func (this *BoardMaskTableDir) Mask(sq Square, d Direction) *BoardMask {
+func (table *BoardMaskTableDir) Mask(sq Square, d Direction) *BoardMask {
 	sq.AssertIsOnBoard()
-	return &this.data[sq.I()][d.I()]
+	return &table.data[sq.I()][d.I()]
 }
 
 var Board_Mask_Table_Dir = NewBoardMaskTableDir()
@@ -403,8 +403,8 @@ func NewPromotion37Mask() *Promotion37Mask {
 	return ret
 }
 
-func (this *Promotion37Mask) Mask(p Player) *BoardMask {
-	return &this.data[p.I()]
+func (mask *Promotion37Mask) Mask(p Player) *BoardMask {
+	return &mask.data[p.I()]
 }
 
 var Promotion37_Mask = NewPromotion37Mask()

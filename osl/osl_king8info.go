@@ -70,8 +70,8 @@ func NewKing8Info(Defense Player, state *NumEffectState) King8Info {
 	return King8Info(canMoveMask)
 }
 
-func (this King8Info) V() uint64 {
-	return uint64(this)
+func (ki King8Info) V() uint64 {
+	return uint64(ki)
 }
 
 func (ki King8Info) DropCandidate() uint8 {

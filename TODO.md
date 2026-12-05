@@ -56,8 +56,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Group the shared on-board move generator arguments and direction settings.
       Keep the exported move generation functions compatible with existing callers.
 - [x] Replace the five type-specific player selectors with `BlackWhite[T any]`.
-- [ ] Rename `this` receivers to short idiomatic names (mechanical, big diff —
-      dedicated commit).
+- [x] Rename `this` receivers to short Go names that match their types.
 - [ ] Delete dead code: `dirToOffset81`,
       `Piece.IsOnBoardNotPromoted`, typo'd zero-ref exports `UnpromoteSalfe`
       (osl_types.go:813) and `IsCaptureOrPrmotion` (:2134), the commented-out

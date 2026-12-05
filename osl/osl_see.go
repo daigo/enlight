@@ -144,11 +144,11 @@ func seeInternal(P Player, state *NumEffectState, move Move, my_pin PieceMask, o
 	return val + computeValue(P, state, move, my_pieces, op_pieces, my_pin, op_pin)
 }
 
-func (this *NumEffectState) See(move Move) int {
+func (state *NumEffectState) See(move Move) int {
 	if move.Player().IsBlack() {
-		return seeInternal(BLACK, this, move, this.Pin(BLACK), this.Pin(WHITE))
+		return seeInternal(BLACK, state, move, state.Pin(BLACK), state.Pin(WHITE))
 	} else {
-		return -seeInternal(WHITE, this, move, this.Pin(WHITE), this.Pin(BLACK))
+		return -seeInternal(WHITE, state, move, state.Pin(WHITE), state.Pin(BLACK))
 	}
 }
 

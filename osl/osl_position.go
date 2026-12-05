@@ -47,13 +47,13 @@ func PlayerEffect(pl Player) NumBitmapEffect {
 	return ret
 }
 
-func (this *NumBitmapEffect) OpEqual(OP NumBitmapEffectOp, rhs *NumBitmapEffect) *NumBitmapEffect {
+func (effect *NumBitmapEffect) OpEqual(OP NumBitmapEffectOp, rhs *NumBitmapEffect) *NumBitmapEffect {
 	if OP == NumBitmapEffectAdd {
-		this.pm += rhs.pm
+		effect.pm += rhs.pm
 	} else {
-		this.pm -= rhs.pm
+		effect.pm -= rhs.pm
 	}
-	return this
+	return effect
 }
 
 func MakeLongEffect(pl Player, num uint) NumBitmapEffect {
@@ -67,19 +67,19 @@ func MakeLongEffect(pl Player, num uint) NumBitmapEffect {
 	return effect
 }
 
-func (this *NumBitmapEffect) CountEffect(pl Player) uint64 {
+func (effect *NumBitmapEffect) CountEffect(pl Player) uint64 {
 	shift := 48 + (8 & uint(pl))
-	return (this.pm >> shift).V() & 0xff
+	return (effect.pm >> shift).V() & 0xff
 }
 
-func (this *NumBitmapEffect) Plus(rhs *NumBitmapEffect) *NumBitmapEffect {
-	this.pm.Plus(rhs.pm)
-	return this
+func (effect *NumBitmapEffect) Plus(rhs *NumBitmapEffect) *NumBitmapEffect {
+	effect.pm.Plus(rhs.pm)
+	return effect
 }
 
-func (this *NumBitmapEffect) Minus(rhs *NumBitmapEffect) *NumBitmapEffect {
-	this.pm.Minus(rhs.pm)
-	return this
+func (effect *NumBitmapEffect) Minus(rhs *NumBitmapEffect) *NumBitmapEffect {
+	effect.pm.Minus(rhs.pm)
+	return effect
 }
 
 // namespace osl
@@ -94,18 +94,18 @@ func (this *NumBitmapEffect) Minus(rhs *NumBitmapEffect) *NumBitmapEffect {
 
 type MobilityContent [4]uint8
 
-func (this *MobilityContent) Clear() {
-	for i := range this {
-		this[i] = 0
+func (mobility *MobilityContent) Clear() {
+	for i := range mobility {
+		mobility[i] = 0
 	}
 }
 
-func (this MobilityContent) Get(d Direction) Square {
-	return Square(this[int(d)>>1])
+func (mobility MobilityContent) Get(d Direction) Square {
+	return Square(mobility[int(d)>>1])
 }
 
-func (this *MobilityContent) Set(d Direction, pos Square) {
-	this[int(d)>>1] = uint8(pos)
+func (mobility *MobilityContent) Set(d Direction, pos Square) {
+	mobility[int(d)>>1] = uint8(pos)
 }
 
 /**
@@ -114,14 +114,14 @@ func (this *MobilityContent) Set(d Direction, pos Square) {
 
 type MobilityTable [8]MobilityContent
 
-func (this *MobilityTable) Get(d Direction, num uint) Square {
+func (table *MobilityTable) Get(d Direction, num uint) Square {
 	if !d.IsShort8() {
 		log.Panicf("Invalid argument d: %v", d)
 	}
 	if !(32 <= num && num < 40) {
 		log.Panicf("Invalid argument num: %d", num)
 	}
-	return this[num-32].Get(d)
+	return table[num-32].Get(d)
 }
 
 //   class MobilityTable
@@ -130,14 +130,14 @@ func (this *MobilityTable) Get(d Direction, num uint) Square {
 //   public:
 //     MobilityTable(){}
 
-func (this *MobilityTable) Set(d Direction, num uint, pos Square) {
+func (table *MobilityTable) Set(d Direction, num uint, pos Square) {
 	if !d.IsShort8() {
 		log.Panicf("Invalid argument d: %v", d)
 	}
 	if !(32 <= num && num < 40) {
 		log.Panicf("Invalid argument num: %d", num)
 	}
-	this[num-32].Set(d, pos)
+	table[num-32].Set(d, pos)
 }
 
 func (mt1 *MobilityTable) Equal(mt2 *MobilityTable) bool {
@@ -200,34 +200,34 @@ func NewEffectedNum() *EffectedNum {
 	return ret
 }
 
-func (this *EffectedNum) Clear() {
-	for i := range this.b8 {
-		this.b8[i] = uint8(EMPTY_NUM)
+func (effects *EffectedNum) Clear() {
+	for i := range effects.b8 {
+		effects.b8[i] = uint8(EMPTY_NUM)
 	}
 }
 
-func (this *EffectedNum) At(d Direction) uint8 {
+func (effects *EffectedNum) At(d Direction) uint8 {
 	if !d.IsShort8() {
 		log.Panicf("Invalid argument d: %v", d)
 	}
-	return this.b8[d.I()]
+	return effects.b8[d.I()]
 }
 
-func (this *EffectedNum) Set(d Direction, v uint8) {
+func (effects *EffectedNum) Set(d Direction, v uint8) {
 	if !d.IsShort8() {
 		log.Panicf("Invalid argument d: %v", d)
 	}
-	this.b8[d.I()] = v
+	effects.b8[d.I()] = v
 }
 
-func (this *EffectedNum) String() string {
+func (effects *EffectedNum) String() string {
 	var buf bytes.Buffer
 	buf.WriteString("[")
 	for i := 0; i < 7; i++ {
-		buf.WriteString(strconv.Itoa(int(this.At(Direction(i)))))
+		buf.WriteString(strconv.Itoa(int(effects.At(Direction(i)))))
 		buf.WriteString(",")
 	}
-	buf.WriteString(strconv.Itoa(int(this.At(Direction(7)))))
+	buf.WriteString(strconv.Itoa(int(effects.At(Direction(7)))))
 	buf.WriteString("]")
 	return buf.String()
 }
@@ -242,18 +242,18 @@ func NewEffectedNumTable() *EffectedNumTable {
 	return ret
 }
 
-func (this *EffectedNumTable) Clear() {
-	for i := range this.contents {
-		this.contents[i].Clear()
+func (et *EffectedNumTable) Clear() {
+	for i := range et.contents {
+		et.contents[i].Clear()
 	}
 }
 
-func (this *EffectedNumTable) At(i uint) *EffectedNum {
-	return &this.contents[i]
+func (et *EffectedNumTable) At(i uint) *EffectedNum {
+	return &et.contents[i]
 }
 
-func (this *EffectedNumTable) Set(i uint, v *EffectedNum) {
-	this.contents[i] = *v
+func (et *EffectedNumTable) Set(i uint, v *EffectedNum) {
+	et.contents[i] = *v
 }
 
 // Should be OK: == for EffectedNumTable
@@ -324,7 +324,7 @@ func (et1 *NumSimpleEffectTable) Equal(et2 *NumSimpleEffectTable) bool {
 //      */
 
 //     template<NumBitmapEffect::Op OP,bool UC>
-func (this *NumSimpleEffectTable) DoEffectShort(OP NumBitmapEffectOp, UC bool,
+func (et *NumSimpleEffectTable) DoEffectShort(OP NumBitmapEffectOp, UC bool,
 	P Player, T Ptype, Dir Direction, state *NumEffectState, pos Square, num uint) {
 	if HasMove(T, Dir) {
 		var target = pos.PlusOffset(P.NewOffset(Dir))
@@ -333,18 +333,18 @@ func (this *NumSimpleEffectTable) DoEffectShort(OP NumBitmapEffectOp, UC bool,
 			return
 		}
 		e := MakeEffect(P, num)
-		this.effects[target.I()].OpEqual(OP, &e)
+		et.effects[target.I()].OpEqual(OP, &e)
 		if UC {
-			this.changed_effects.SetSquare(target)
+			et.changed_effects.SetSquare(target)
 			if !IsEmptyNum(num1) {
 				if OP == NumBitmapEffectAdd {
-					this.Effected_mask[P.I()].Set(num1)
+					et.Effected_mask[P.I()].Set(num1)
 				} else { // OP==Sub
-					if this.effects[target.I()].CountEffect(P) == 0 {
-						this.Effected_mask[P.I()].Reset(num1)
+					if et.effects[target.I()].CountEffect(P) == 0 {
+						et.Effected_mask[P.I()].Reset(num1)
 					}
 				}
-				this.Effected_changed_mask[P.I()].Set(num1)
+				et.Effected_changed_mask[P.I()].Set(num1)
 			}
 		}
 	}
@@ -360,7 +360,7 @@ func (this *NumSimpleEffectTable) DoEffectShort(OP NumBitmapEffectOp, UC bool,
  * @param pos - 駒の位置
  * @param num - 駒番号
  */
-func (this *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
+func (et *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
 	P Player, T Ptype, Dir Direction, state *NumEffectState, pos Square, num uint) {
 	d := P.LongDirFor(Dir)
 	if HasMove(T, d) {
@@ -371,7 +371,7 @@ func (this *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
 		var effect = MakeLongEffect(P, num)
 		SD := Dir.LongToShort()
 		if OP == NumBitmapEffectSub {
-			var ePos = this.mobilityTable.Get(Dir.LongToShort(), num)
+			var ePos = et.mobilityTable.Get(Dir.LongToShort(), num)
 			var count int
 			if SD == D || SD == DL || SD == DR {
 				count = ePos.Y() - pos.Y()
@@ -388,28 +388,28 @@ func (this *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
 			if UC {
 				for i := 1; i < count; i++ {
 					pos = pos.PlusOffset(offset)
-					this.effects[pos.I()].OpEqual(OP, &effect)
-					this.changed_effects.SetSquare(pos)
+					et.effects[pos.I()].OpEqual(OP, &effect)
+					et.changed_effects.SetSquare(pos)
 				}
-				this.mobilityTable.Set(Dir.LongToShort(), num, STAND)
+				et.mobilityTable.Set(Dir.LongToShort(), num, STAND)
 				num1 := state.PieceAt(ePos).Number()
 				if !IsEdgeNum(num1) {
-					this.effectedNumTable.At(num1).Set(SD, EMPTY_NUM)
-					this.effects[ePos.I()].OpEqual(OP, &effect)
-					this.Effected_changed_mask[P.I()].Set(num1)
-					this.changed_effects.SetSquare(ePos)
-					if this.effects[ePos.I()].CountEffect(P) == 0 {
-						this.Effected_mask[P.I()].Reset(num1)
+					et.effectedNumTable.At(num1).Set(SD, EMPTY_NUM)
+					et.effects[ePos.I()].OpEqual(OP, &effect)
+					et.Effected_changed_mask[P.I()].Set(num1)
+					et.changed_effects.SetSquare(ePos)
+					if et.effects[ePos.I()].CountEffect(P) == 0 {
+						et.Effected_mask[P.I()].Reset(num1)
 					}
 				}
 			} else {
 				for i := 0; i < count; i++ {
 					pos = pos.PlusOffset(offset)
-					this.effects[pos.I()].OpEqual(OP, &effect)
+					et.effects[pos.I()].OpEqual(OP, &effect)
 				}
 				num1 := state.PieceAt(ePos).Number()
 				if !IsEdgeNum(num1) {
-					this.effectedNumTable.At(num1).Set(SD, EMPTY_NUM)
+					et.effectedNumTable.At(num1).Set(SD, EMPTY_NUM)
 				}
 			}
 		} else { // OP==Add
@@ -418,23 +418,23 @@ func (this *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
 				num1 := state.PieceAt(pos).Number()
 				if IsEdgeNum(num1) {
 					if UC {
-						this.mobilityTable.Set(Dir.LongToShort(), num, pos)
+						et.mobilityTable.Set(Dir.LongToShort(), num, pos)
 					}
 					break
 				}
 				if UC {
-					this.changed_effects.SetSquare(pos)
+					et.changed_effects.SetSquare(pos)
 				}
-				this.effects[pos.I()].OpEqual(OP, &effect)
+				et.effects[pos.I()].OpEqual(OP, &effect)
 				// effect内にemptyを含むようにしたら短くなる
 				if !IsEmptyNum(num1) {
-					this.effectedNumTable.At(num1).Set(SD, uint8(num))
+					et.effectedNumTable.At(num1).Set(SD, uint8(num))
 					if UC {
-						this.mobilityTable.Set(Dir.LongToShort(), num, pos)
-						this.effectedNumTable.At(num1).Set(SD, uint8(num))
-						this.changed_effects.SetSquare(pos)
-						this.Effected_mask[P.I()].Set(num1)
-						this.Effected_changed_mask[P.I()].Set(num1)
+						et.mobilityTable.Set(Dir.LongToShort(), num, pos)
+						et.effectedNumTable.At(num1).Set(SD, uint8(num))
+						et.changed_effects.SetSquare(pos)
+						et.Effected_mask[P.I()].Set(num1)
+						et.Effected_changed_mask[P.I()].Set(num1)
 					}
 					break
 				}
@@ -452,20 +452,20 @@ func (this *NumSimpleEffectTable) DoEffectLong(OP NumBitmapEffectOp, UC bool,
  * @param pos - 駒の位置
  * @param num - 駒番号
  */
-func (this *NumSimpleEffectTable) DoEffectBy(OP NumBitmapEffectOp, UC bool,
+func (et *NumSimpleEffectTable) DoEffectBy(OP NumBitmapEffectOp, UC bool,
 	P Player, T Ptype, state *NumEffectState, pos Square, num uint) {
 	if UC {
 		if T == LANCE || T == BISHOP || T == PBISHOP || T == ROOK || T == PROOK {
-			this.SetChangedPieces(MakeLongEffect(P, num).pm)
+			et.SetChangedPieces(MakeLongEffect(P, num).pm)
 		} else {
-			this.SetChangedPieces(MakeEffect(P, num).pm)
+			et.SetChangedPieces(MakeEffect(P, num).pm)
 		}
 	}
 	for _, d := range SHORT_DIRECTIONS {
-		this.DoEffectShort(OP, UC, P, T, d, state, pos, num)
+		et.DoEffectShort(OP, UC, P, T, d, state, pos, num)
 	}
 	for _, d := range LONG_DIRECTIONS {
-		this.DoEffectLong(OP, UC, P, T, d, state, pos, num)
+		et.DoEffectLong(OP, UC, P, T, d, state, pos, num)
 	}
 }
 
@@ -477,9 +477,9 @@ func (this *NumSimpleEffectTable) DoEffectBy(OP NumBitmapEffectOp, UC bool,
  * @param pos - 駒の位置
  * @param num - 駒番号
  */
-func (this *NumSimpleEffectTable) DoEffect(OP NumBitmapEffectOp, UC bool,
+func (et *NumSimpleEffectTable) DoEffect(OP NumBitmapEffectOp, UC bool,
 	state *NumEffectState, ptypeo PtypeO, pos Square, num uint) {
-	this.DoEffectBy(OP, UC, ptypeo.GetOwner(), ptypeo.GetPtype(), state, pos, num)
+	et.DoEffectBy(OP, UC, ptypeo.GetOwner(), ptypeo.GetPtype(), state, pos, num)
 }
 
 /**
@@ -488,28 +488,28 @@ func (this *NumSimpleEffectTable) DoEffect(OP NumBitmapEffectOp, UC bool,
  * @param state - 盤面(動かした後)
  * @param p - 駒
  */
-func (this *NumSimpleEffectTable) DoEffectPiece(OP NumBitmapEffectOp, UC bool, state *NumEffectState, p Piece) {
-	this.DoEffect(OP, UC, state, p.PtypeO(), p.Square(), p.Number())
+func (et *NumSimpleEffectTable) DoEffectPiece(OP NumBitmapEffectOp, UC bool, state *NumEffectState, p Piece) {
+	et.DoEffect(OP, UC, state, p.PtypeO(), p.Square(), p.Number())
 }
 
 /**
  * 盤面のデータを元に初期化する.
  * @param state - 盤面
  */
-func (this *NumSimpleEffectTable) Init(state *NumEffectState) {
-	for i := range this.effects {
-		this.effects[i] = NewNumBitmapEffect()
+func (et *NumSimpleEffectTable) Init(state *NumEffectState) {
+	for i := range et.effects {
+		et.effects[i] = NewNumBitmapEffect()
 	}
-	this.Effected_changed_mask = [2]PieceMask{}
-	this.Effected_mask = [2]PieceMask{}
-	this.effectedNumTable.Clear()
+	et.Effected_changed_mask = [2]PieceMask{}
+	et.Effected_mask = [2]PieceMask{}
+	et.effectedNumTable.Clear()
 	for num := uint(0); num < 40; num++ {
 		if !state.UsedMask().Test(num) {
 			continue
 		}
 		if state.PieceOf(num).IsOnBoard() {
 			p := state.PieceOf(num)
-			this.DoEffectPiece(NumBitmapEffectAdd, true, state, p)
+			et.DoEffectPiece(NumBitmapEffectAdd, true, state, p)
 		}
 	}
 }
@@ -518,12 +518,12 @@ func (this *NumSimpleEffectTable) Init(state *NumEffectState) {
  * ある位置の利きデータを取り出す.
  * @param pos - 位置
  */
-func (this *NumSimpleEffectTable) EffectSetAt(pos Square) NumBitmapEffect {
-	return this.effects[pos.I()]
+func (et *NumSimpleEffectTable) EffectSetAt(pos Square) NumBitmapEffect {
+	return et.effects[pos.I()]
 }
 
-func (this *NumSimpleEffectTable) EffectMask(pos Square) PieceMask {
-	return this.effects[pos.I()].pm
+func (et *NumSimpleEffectTable) EffectMask(pos Square) PieceMask {
+	return et.effects[pos.I()].pm
 }
 
 /**
@@ -532,10 +532,10 @@ func (this *NumSimpleEffectTable) EffectMask(pos Square) PieceMask {
  * @param state - 局面の状態 posに駒を置く前でも後でもよい
  * @param pos - 変化する位置
  */
-func (this *NumSimpleEffectTable) DoBlockAt(OP NumBitmapEffectOp, UC bool,
+func (et *NumSimpleEffectTable) DoBlockAt(OP NumBitmapEffectOp, UC bool,
 	state *NumEffectState, pos Square, piece_num uint) {
 	if UC {
-		this.SetChangedPieces(this.effects[pos.I()].pm)
+		et.SetChangedPieces(et.effects[pos.I()].pm)
 	}
 	mask1 := state.LongEffectSquare(pos)
 	for mask1.Any() {
@@ -552,31 +552,31 @@ func (this *NumSimpleEffectTable) DoBlockAt(OP NumBitmapEffectOp, UC bool,
 		var offset0 Offset
 		d := Board_Table.GetShort8Offset(BLACK, pos1, pos, &offset0)
 		if OP == NumBitmapEffectSub {
-			endSquare := this.mobilityTable.Get(d, num)
+			endSquare := et.mobilityTable.Get(d, num)
 			var effect = MakeLongEffect(pl1, num)
 			pos2 := pos.PlusOffset(offset0)
 			for ; pos2 != endSquare; pos2 = pos2.PlusOffset(offset0) {
 				if UC {
-					this.changed_effects.SetSquare(pos2)
+					et.changed_effects.SetSquare(pos2)
 				}
-				this.effects[pos2.I()].OpEqual(OP, &effect)
+				et.effects[pos2.I()].OpEqual(OP, &effect)
 			}
-			this.effects[pos2.I()].OpEqual(OP, &effect)
+			et.effects[pos2.I()].OpEqual(OP, &effect)
 			num1 := state.PieceAt(endSquare).Number()
 			if !IsEdgeNum(num1) {
-				this.effectedNumTable.At(num1).Set(d, EMPTY_NUM)
+				et.effectedNumTable.At(num1).Set(d, EMPTY_NUM)
 				if UC {
-					this.changed_effects.SetSquare(pos2)
-					if this.effects[endSquare.I()].CountEffect(pl1) == 0 {
-						this.Effected_mask[pl1.I()].Reset(num1)
+					et.changed_effects.SetSquare(pos2)
+					if et.effects[endSquare.I()].CountEffect(pl1) == 0 {
+						et.Effected_mask[pl1.I()].Reset(num1)
 					}
-					this.Effected_changed_mask[pl1.I()].Set(num1)
-					this.mobilityTable.Set(d, num, pos)
+					et.Effected_changed_mask[pl1.I()].Set(num1)
+					et.mobilityTable.Set(d, num, pos)
 				}
 			} else {
-				this.mobilityTable.Set(d, num, pos)
+				et.mobilityTable.Set(d, num, pos)
 			}
-			this.effectedNumTable.At(piece_num).Set(d, uint8(num))
+			et.effectedNumTable.At(piece_num).Set(d, uint8(num))
 		} else {
 			var effect = MakeLongEffect(pl1, num)
 			pos2 := pos.PlusOffset(offset0)
@@ -584,63 +584,63 @@ func (this *NumSimpleEffectTable) DoBlockAt(OP NumBitmapEffectOp, UC bool,
 				num1 := state.PieceAt(pos2).Number()
 				if !IsEmptyNum(num1) {
 					if UC {
-						this.mobilityTable.Set(d, num, pos2)
+						et.mobilityTable.Set(d, num, pos2)
 						if !IsEdgeNum(num1) {
-							this.effectedNumTable.At(num1).Set(d, uint8(num))
-							this.effects[pos2.I()].OpEqual(OP, &effect)
-							this.changed_effects.SetSquare(pos2)
-							this.Effected_mask[pl1.I()].Set(num1)
-							this.Effected_changed_mask[pl1.I()].Set(num1)
+							et.effectedNumTable.At(num1).Set(d, uint8(num))
+							et.effects[pos2.I()].OpEqual(OP, &effect)
+							et.changed_effects.SetSquare(pos2)
+							et.Effected_mask[pl1.I()].Set(num1)
+							et.Effected_changed_mask[pl1.I()].Set(num1)
 						}
 					} else if !IsEdgeNum(num1) {
-						this.effectedNumTable.At(num1).Set(d, uint8(num))
-						this.effects[pos2.I()].OpEqual(OP, &effect)
+						et.effectedNumTable.At(num1).Set(d, uint8(num))
+						et.effects[pos2.I()].OpEqual(OP, &effect)
 					}
 					break
 				}
 				if UC {
-					this.changed_effects.SetSquare(pos2)
+					et.changed_effects.SetSquare(pos2)
 				}
-				this.effects[pos2.I()].OpEqual(OP, &effect)
+				et.effects[pos2.I()].OpEqual(OP, &effect)
 				pos2 = pos2.PlusOffset(offset0)
 			}
 		}
 	} // for
 }
 
-func (this *NumSimpleEffectTable) ChangedEffects() BoardMask {
-	return this.changed_effects
+func (et *NumSimpleEffectTable) ChangedEffects() BoardMask {
+	return et.changed_effects
 }
 
-func (this *NumSimpleEffectTable) ChangedSquare() BoardMask {
-	return this.Changed_square
+func (et *NumSimpleEffectTable) ChangedSquare() BoardMask {
+	return et.Changed_square
 }
 
-func (this *NumSimpleEffectTable) ChangedPieces() NumBitmapEffect {
-	return this.changed_effect_pieces
+func (et *NumSimpleEffectTable) ChangedPieces() NumBitmapEffect {
+	return et.changed_effect_pieces
 }
 
-func (this *NumSimpleEffectTable) EffectedMask(pl Player) PieceMask {
-	return this.Effected_mask[pl.I()]
+func (et *NumSimpleEffectTable) EffectedMask(pl Player) PieceMask {
+	return et.Effected_mask[pl.I()]
 }
 
-func (this *NumSimpleEffectTable) EffectedChanged(pl Player) PieceMask {
-	return this.Effected_changed_mask[pl.I()]
+func (et *NumSimpleEffectTable) EffectedChanged(pl Player) PieceMask {
+	return et.Effected_changed_mask[pl.I()]
 }
 
-func (this *NumSimpleEffectTable) SetChangedPieces(mask PieceMask) {
-	this.changed_effect_pieces.pm.OrSet(mask)
+func (et *NumSimpleEffectTable) SetChangedPieces(mask PieceMask) {
+	et.changed_effect_pieces.pm.OrSet(mask)
 }
 
-func (this *NumSimpleEffectTable) ClearChangedEffects() {
-	this.changed_effects.Clear()
-	this.Changed_square.Clear()
-	this.changed_effect_pieces.pm.ResetAll()
+func (et *NumSimpleEffectTable) ClearChangedEffects() {
+	et.changed_effects.Clear()
+	et.Changed_square.Clear()
+	et.changed_effect_pieces.pm.ResetAll()
 }
 
-func (this *NumSimpleEffectTable) ClearEffectedChanged() {
-	this.Effected_changed_mask[0].ResetAll()
-	this.Effected_changed_mask[1].ResetAll()
+func (et *NumSimpleEffectTable) ClearEffectedChanged() {
+	et.Effected_changed_mask[0].ResetAll()
+	et.Effected_changed_mask[1].ResetAll()
 }
 
 /**
@@ -711,78 +711,78 @@ func CsaShowString(state *NumEffectState) string {
 	return buf.String()
 }
 
-func (this *NumEffectState) PieceOf(num uint) Piece {
-	return this.pieces[num]
+func (state *NumEffectState) PieceOf(num uint) Piece {
+	return state.pieces[num]
 }
 
-func (this *NumEffectState) SetPieceOf(num uint, p Piece) {
-	this.pieces[num] = p
+func (state *NumEffectState) SetPieceOf(num uint, p Piece) {
+	state.pieces[num] = p
 }
 
-func (this *NumEffectState) KingPiece(p Player) Piece {
-	return this.PieceOf(p.KingIndex())
+func (state *NumEffectState) KingPiece(p Player) Piece {
+	return state.PieceOf(p.KingIndex())
 }
 
-func (this *NumEffectState) KingSquare(player Player) Square {
-	return this.KingPiece(player).Square()
+func (state *NumEffectState) KingSquare(player Player) Square {
+	return state.KingPiece(player).Square()
 }
 
-func (this *NumEffectState) IsOnBoard(num uint) bool {
-	piece := this.PieceOf(num)
+func (state *NumEffectState) IsOnBoard(num uint) bool {
+	piece := state.PieceOf(num)
 	return piece.IsOnBoard()
 }
 
-func (this *NumEffectState) IsOffBoard(num uint) bool {
-	return this.StandMask(BLACK).Test(num) || this.StandMask(WHITE).Test(num)
+func (state *NumEffectState) IsOffBoard(num uint) bool {
+	return state.StandMask(BLACK).Test(num) || state.StandMask(WHITE).Test(num)
 }
 
 /**
  * returns nth piece of unpromote(PTYPE)
  * depends on piece numbers
  */
-func (this *NumEffectState) Nth(ptype Ptype, n uint) Piece {
+func (state *NumEffectState) Nth(ptype Ptype, n uint) Piece {
 	if !(0 <= n && int(n) < int(ptype.IndexLimit())-int(ptype.IndexMin())) {
 		log.Panicf("Invalid argument ptype, n: %v %d", ptype, n)
 	}
-	return this.PieceOf(ptype.IndexMin() + n)
+	return state.PieceOf(ptype.IndexMin() + n)
 }
 
-func (this *NumEffectState) SetBoard(sq Square, piece Piece) {
-	this.board[sq.I()] = piece
+func (state *NumEffectState) SetBoard(sq Square, piece Piece) {
+	state.board[sq.I()] = piece
 }
 
-func (this *NumEffectState) StandMask(p Player) PieceMask {
-	return this.stand_mask[p.I()]
+func (state *NumEffectState) StandMask(p Player) PieceMask {
+	return state.stand_mask[p.I()]
 }
 
-func (this *NumEffectState) UsedMask() *PieceMask {
-	return &this.used_mask
+func (state *NumEffectState) UsedMask() *PieceMask {
+	return &state.used_mask
 }
 
 // protected:
 
-func (this *NumEffectState) clearPawn(pl Player, sq Square) {
-	this.pawnPos[pl.I()][sq.X()] = uint8(STAND)
+func (state *NumEffectState) clearPawn(pl Player, sq Square) {
+	state.pawnPos[pl.I()][sq.X()] = uint8(STAND)
 }
 
-func (this *NumEffectState) setPawn(pl Player, sq Square) {
-	this.pawnPos[pl.I()][sq.X()] = uint8(sq)
+func (state *NumEffectState) setPawn(pl Player, sq Square) {
+	state.pawnPos[pl.I()][sq.X()] = uint8(sq)
 }
 
 //   public:
 
 // Check if there is a pawn on a column x
-func (this *NumEffectState) IsPawnMaskSet(player Player, x int) bool {
-	return this.pawnPos[player.I()][x] != uint8(STAND)
+func (state *NumEffectState) IsPawnMaskSet(player Player, x int) bool {
+	return state.pawnPos[player.I()][x] != uint8(STAND)
 }
 
-func (this *NumEffectState) PawnSquare(c Player, x int) Square {
-	return Square(this.pawnPos[c.I()][x])
+func (state *NumEffectState) PawnSquare(c Player, x int) Square {
+	return Square(state.pawnPos[c.I()][x])
 }
 
 // Find a pawn placed on a column x and return its Y
-func (this *NumEffectState) PawnY(p Player, x int) int {
-	sq := this.PawnSquare(p, x)
+func (state *NumEffectState) PawnY(p Player, x int) int {
+	sq := state.PawnSquare(p, x)
 	if sq == STAND {
 		return 0
 	}
@@ -791,19 +791,19 @@ func (this *NumEffectState) PawnY(p Player, x int) int {
 }
 
 // Find a pawn placed on a column x same as sq and return its Y
-func (this *NumEffectState) PawnYAtSquare(p Player, sq Square) int {
-	return this.PawnY(p, sq.X())
+func (state *NumEffectState) PawnYAtSquare(p Player, sq Square) int {
+	return state.PawnY(p, sq.X())
 }
 
 /** xの筋に歩を打てる */
-func (this *NumEffectState) CanDropPawnTo(player Player, x int) bool {
-	return this.HasPieceOnStand(player, PAWN) && !this.IsPawnMaskSet(player, x)
+func (state *NumEffectState) CanDropPawnTo(player Player, x int) bool {
+	return state.HasPieceOnStand(player, PAWN) && !state.IsPawnMaskSet(player, x)
 }
 
-func (this *NumEffectState) SetPiece(player Player, pos Square, ptype Ptype) {
+func (state *NumEffectState) SetPiece(player Player, pos Square, ptype Ptype) {
 	var available PieceMask
 	if ptype.IsValid() {
-		available = ptype.Unpromote().PieceMask() &^ this.used_mask
+		available = ptype.Unpromote().PieceMask() &^ state.used_mask
 		if ptype == KING {
 			available &= NewPieceMask(player.KingIndex())
 		}
@@ -813,24 +813,24 @@ func (this *NumEffectState) SetPiece(player Player, pos Square, ptype Ptype) {
 	}
 	// Choosing the lowest free slot preserves the original piece numbering.
 	num := uint(available.Bsf())
-	this.used_mask.Set(num)
+	state.used_mask.Set(num)
 	p := NewPiece(player, ptype, int(num), pos)
-	this.SetPieceOf(num, p)
+	state.SetPieceOf(num, p)
 	if pos.IsPieceStand() {
-		this.stand_mask[player.I()].Set(num)
+		state.stand_mask[player.I()].Set(num)
 	} else {
-		this.SetBoard(pos, p)
+		state.SetBoard(pos, p)
 		if ptype == PAWN {
-			this.setPawn(player, pos)
+			state.setPawn(player, pos)
 		}
 	}
 }
 
 // Set all the remaining pieces on player's stand
-func (this *NumEffectState) SetPieceAll(player Player) {
+func (state *NumEffectState) SetPieceAll(player Player) {
 	for num := uint(0); num < PIECE_SIZE; num++ {
-		if !this.used_mask.Test(num) {
-			this.SetPiece(player, STAND, PTYPES[num])
+		if !state.used_mask.Test(num) {
+			state.SetPiece(player, STAND, PTYPES[num])
 		}
 	}
 }
@@ -841,8 +841,8 @@ func (this *NumEffectState) SetPieceAll(player Player) {
  *
  * It was also know as operator[]
  */
-func (this *NumEffectState) PieceAt(sq Square) Piece {
-	return this.board[sq.I()]
+func (state *NumEffectState) PieceAt(sq Square) Piece {
+	return state.board[sq.I()]
 }
 
 //
@@ -856,38 +856,38 @@ func (this *NumEffectState) PieceAt(sq Square) Piece {
 /**
  * 持駒の枚数を数える
  */
-func (this *NumEffectState) CountPiecesOnStand(pl Player, ptype Ptype) int {
+func (state *NumEffectState) CountPiecesOnStand(pl Player, ptype Ptype) int {
 	if ptype.IsPromoted() {
 		log.Panicf("Invalid argument ptype: %v", ptype)
 	}
-	return int(this.stand_count[pl.I()][ptype-BASIC_MIN])
+	return int(state.stand_count[pl.I()][ptype-BASIC_MIN])
 }
 
-func (this *NumEffectState) HasPieceOnStand(player Player, ptype Ptype) bool {
-	return this.CountPiecesOnStand(player, ptype) != 0
+func (state *NumEffectState) HasPieceOnStand(player Player, ptype Ptype) bool {
+	return state.CountPiecesOnStand(player, ptype) != 0
 }
 
 // private:
 
-func (this *NumEffectState) countPiecesOnStandBit(pl Player, ptype Ptype) int {
-	return (this.StandMask(pl) & ptype.PieceMask()).CountBit()
+func (state *NumEffectState) countPiecesOnStandBit(pl Player, ptype Ptype) int {
+	return (state.StandMask(pl) & ptype.PieceMask()).CountBit()
 }
 
 //   public:
 
-func (this *NumEffectState) SetTurn(player Player) {
-	this.player_to_move = player
+func (state *NumEffectState) SetTurn(player Player) {
+	state.player_to_move = player
 }
 
-func (this *NumEffectState) Turn() Player {
-	return this.player_to_move
+func (state *NumEffectState) Turn() Player {
+	return state.player_to_move
 }
 
 /**
  * 手番を変更する
  */
-func (this *NumEffectState) ChangeTurn() {
-	this.player_to_move = this.player_to_move.Alt()
+func (state *NumEffectState) ChangeTurn() {
+	state.player_to_move = state.player_to_move.Alt()
 }
 
 /**
@@ -896,28 +896,28 @@ func (this *NumEffectState) ChangeTurn() {
  * 玉の素抜きや王手を防いでいるか，
  * 千日手，打歩詰かどうかは検査しない．
  */
-func (this *NumEffectState) IsValidMove(move Move, show_error bool) bool {
-	if this.Turn() != move.Player() {
+func (state *NumEffectState) IsValidMove(move Move, show_error bool) bool {
+	if state.Turn() != move.Player() {
 		if show_error {
 			fmt.Fprintln(os.Stderr, "invalid player move : ", move)
-			fmt.Fprintln(os.Stderr, *this)
+			fmt.Fprintln(os.Stderr, *state)
 		}
 		return false
 	}
-	if !this.IsValidMoveByRule(move, show_error) || !move.IsValid() {
+	if !state.IsValidMoveByRule(move, show_error) || !move.IsValid() {
 		return false
 	}
-	return this.validMoveOnBoard(move, show_error)
+	return state.validMoveOnBoard(move, show_error)
 }
 
 //   protected:
 
-func (this *NumEffectState) isAlmostValidDrop(move Move, show_error bool) bool {
+func (state *NumEffectState) isAlmostValidDrop(move Move, show_error bool) bool {
 	if !move.From().IsPieceStand() {
 		log.Panicf("Invalid move: %v", move)
 	}
 	to := move.To()
-	to_piece := this.PieceAt(to)
+	to_piece := state.PieceAt(to)
 	ptype := move.Ptype()
 	pl := move.Player()
 	// check if the target square is empty
@@ -928,14 +928,14 @@ func (this *NumEffectState) isAlmostValidDrop(move Move, show_error bool) bool {
 		return false
 	}
 	// player in turn has a ptype piece on one's piecestand
-	if !this.HasPieceOnStand(pl, ptype) {
+	if !state.HasPieceOnStand(pl, ptype) {
 		if show_error {
 			fmt.Fprintln(os.Stderr, pl, " don't have : ", ptype)
 		}
 		return false
 	}
 	// check double pawn
-	if ptype == PAWN && this.IsPawnMaskSet(pl, to.X()) {
+	if ptype == PAWN && state.IsPawnMaskSet(pl, to.X()) {
 		if show_error {
 			fmt.Fprintln(os.Stderr, " Double Pawn : ", move)
 		}
@@ -944,12 +944,12 @@ func (this *NumEffectState) isAlmostValidDrop(move Move, show_error bool) bool {
 	return true
 }
 
-func (this *NumEffectState) testValidityOtherThanEffect(move Move, show_error bool) bool {
+func (state *NumEffectState) testValidityOtherThanEffect(move Move, show_error bool) bool {
 	from, to := move.FromTo()
-	from_piece := this.PieceAt(from)
-	to_piece := this.PieceAt(to)
+	from_piece := state.PieceAt(from)
+	to_piece := state.PieceAt(to)
 	// from square is occupied by a piece of the turn
-	if from_piece.IsEmpty() || (from_piece.Owner() != this.Turn()) {
+	if from_piece.IsEmpty() || (from_piece.Owner() != state.Turn()) {
 		if show_error {
 			fmt.Fprintln(os.Stderr, " No such piece0 : ", move)
 		}
@@ -962,7 +962,7 @@ func (this *NumEffectState) testValidityOtherThanEffect(move Move, show_error bo
 		return false
 	}
 	// to square is occupied by the opponent's piece or empty
-	if !to_piece.IsEmpty() && to_piece.Owner() == this.Turn() {
+	if !to_piece.IsEmpty() && to_piece.Owner() == state.Turn() {
 		if show_error {
 			fmt.Fprintln(os.Stderr, " No move on  : ", move)
 		}
@@ -972,7 +972,7 @@ func (this *NumEffectState) testValidityOtherThanEffect(move Move, show_error bo
 	if to_piece.Ptype() != move.CapturePtype() {
 		if show_error {
 			fmt.Fprintln(os.Stderr, " Not such capture : ", move)
-			fmt.Fprintln(os.Stderr, *this)
+			fmt.Fprintln(os.Stderr, *state)
 		}
 		return false
 	}
@@ -985,7 +985,7 @@ func (this *NumEffectState) testValidityOtherThanEffect(move Move, show_error bo
  * 盤面以外の部分の反則のチェック
  *
  */
-func (this *NumEffectState) IsValidMoveByRule(move Move, show_error bool) bool {
+func (state *NumEffectState) IsValidMoveByRule(move Move, show_error bool) bool {
 	if !move.IsNormal() {
 		log.Panicf("Invalid move: %d", move)
 	}
@@ -1057,7 +1057,7 @@ func (this *NumEffectState) IsValidMoveByRule(move Move, show_error bool) bool {
  * checks if the squares between 'from' and 'to' are empties.
  * precondition : if a queen is on 'from' square, it can attack 'to' square
  */
-func (this *NumEffectState) IsEmptyBetween(from Square, to Square) bool {
+func (state *NumEffectState) IsEmptyBetween(from Square, to Square) bool {
 	from.AssertIsOnBoard()
 	to.AssertIsOnBoard()
 	d := Board_Table.GetShort8(BLACK, from, to)
@@ -1067,7 +1067,7 @@ func (this *NumEffectState) IsEmptyBetween(from Square, to Square) bool {
 	var mask = Board_Mask_Table_Dir.Mask(from, d).NewAnd(
 		Board_Mask_Table_Dir.Mask(to, d.Rotate180Short()))
 	mask1 := mask.Copy()
-	mask1.AndNot(&this.Piece_mask)
+	mask1.AndNot(&state.Piece_mask)
 	return mask.Equal(mask1)
 }
 
@@ -1097,9 +1097,9 @@ func NewNumEffectStateFromMoves(moves []Move) *NumEffectState {
 	return ret
 }
 
-func (this *NumEffectState) Copy() *NumEffectState {
+func (state *NumEffectState) Copy() *NumEffectState {
 	new_state := new(NumEffectState)
-	*new_state = *this
+	*new_state = *state
 	return new_state
 
 }
@@ -1146,35 +1146,35 @@ func HIRATE() *NumEffectState {
 }
 
 /** 盤面が空の状態に初期化 */
-func (this *NumEffectState) Init() {
-	this.player_to_move = BLACK
+func (state *NumEffectState) Init() {
+	state.player_to_move = BLACK
 	for ipos := 0; ipos < SQUARE_SIZE; ipos++ {
-		this.SetBoard(Square(ipos), PIECE_EDGE)
+		state.SetBoard(Square(ipos), PIECE_EDGE)
 	}
 	for y := 1; y <= 9; y++ {
 		for x := 9; x > 0; x-- {
-			this.SetBoard(NewSquare(x, y), PIECE_EMPTY)
+			state.SetBoard(NewSquare(x, y), PIECE_EMPTY)
 		}
 	}
 	// stand_cout is set zero automatically
-	this.used_mask.ResetAll()
+	state.used_mask.ResetAll()
 	for num := uint(0); num < PIECE_SIZE; num++ {
-		this.pieces[num] = PIECE_EDGE
+		state.pieces[num] = PIECE_EDGE
 	}
 }
 
 // Rotate180 and effect initialization scan all 40 slots. In a rotation benchmark,
 // iterating set bits saved about 3% with four pieces but cost about 3% at the standard start.
-func (this *NumEffectState) Rotate180() *NumEffectState {
+func (state *NumEffectState) Rotate180() *NumEffectState {
 	ret := NewNumEffectState()
 	for i := uint(0); i < PIECE_SIZE; i++ {
-		if !this.UsedMask().Test(i) {
+		if !state.UsedMask().Test(i) {
 			continue
 		}
-		p := this.PieceOf(i)
+		p := state.PieceOf(i)
 		ret.SetPiece(p.Owner().Alt(), p.Square().Rotate180Safe(), p.Ptype())
 	}
-	ret.SetTurn(this.Turn().Alt())
+	ret.SetTurn(state.Turn().Alt())
 	ret.InitEffects()
 	return ret
 }
@@ -1224,63 +1224,63 @@ func (st1 *NumEffectState) Equal(st2 *NumEffectState) bool {
 	return true
 }
 
-func (this *NumEffectState) InitPawnPos() {
+func (state *NumEffectState) InitPawnPos() {
 	for _, ptype := range PieceStandOrder {
 		for _, p := range COLORS {
-			this.stand_count[p.I()][ptype-BASIC_MIN] = int8(this.countPiecesOnStandBit(p, ptype))
+			state.stand_count[p.I()][ptype-BASIC_MIN] = int8(state.countPiecesOnStandBit(p, ptype))
 		}
 	}
 
-	this.pawnPos = [2][16]uint8{}
+	state.pawnPos = [2][16]uint8{}
 	for num := PAWN.IndexMin(); num < PAWN.IndexLimit(); num++ {
-		if !this.used_mask.Test(num) {
+		if !state.used_mask.Test(num) {
 			continue // skip pieces not placed anywhere (partial positions)
 		}
-		p := this.PieceOf(num)
+		p := state.PieceOf(num)
 		player := p.Owner()
 		pos := p.Square()
 		if !pos.IsPieceStand() && !p.IsPromoted() {
-			if this.IsPawnMaskSet(player, pos.X()) {
+			if state.IsPawnMaskSet(player, pos.X()) {
 				log.Panic("2FU!")
 			}
-			this.setPawn(player, pos)
+			state.setPawn(player, pos)
 		}
 	}
 }
 
-func (this *NumEffectState) InitEffects() {
-	this.InitPawnPos()
-	this.Effects.Init(this)
-	this.promoted.ResetAll()
+func (state *NumEffectState) InitEffects() {
+	state.InitPawnPos()
+	state.Effects.Init(state)
+	state.promoted.ResetAll()
 	for _, p := range COLORS {
-		this.Pieces_onboard[p.I()].ResetAll()
-		this.Effects.Effected_mask[p.I()].ResetAll()
-		this.Effects.Effected_changed_mask[p.I()].ResetAll()
+		state.Pieces_onboard[p.I()].ResetAll()
+		state.Effects.Effected_mask[p.I()].ResetAll()
+		state.Effects.Effected_changed_mask[p.I()].ResetAll()
 	}
-	this.Piece_mask.Clear()
+	state.Piece_mask.Clear()
 	for num := uint(0); num < PIECE_SIZE; num++ {
-		if !this.used_mask.Test(num) {
+		if !state.used_mask.Test(num) {
 			continue
 		}
-		p := this.PieceOf(num)
+		p := state.PieceOf(num)
 		if p.IsOnBoard() {
-			this.Piece_mask.SetSquare(p.Square())
-			this.Pieces_onboard[p.Owner().I()].Set(num)
+			state.Piece_mask.SetSquare(p.Square())
+			state.Pieces_onboard[p.Owner().I()].Set(num)
 			if p.IsPromoted() {
-				this.promoted.Set(num)
+				state.promoted.Set(num)
 			}
 			for _, pl := range COLORS {
-				if this.HasEffect(pl, p.Square()) {
-					this.Effects.Effected_mask[pl.I()].Set(num)
-					this.Effects.Effected_changed_mask[pl.I()].Set(num)
+				if state.HasEffect(pl, p.Square()) {
+					state.Effects.Effected_mask[pl.I()].Set(num)
+					state.Effects.Effected_changed_mask[pl.I()].Set(num)
 				}
 			}
 		}
 	}
 	for _, p := range COLORS {
-		this.makePinOpen(p)
-		if this.KingSquare(p).IsOnBoard() {
-			this.King8infos[p.I()] = NewKing8Info(p, this)
+		state.makePinOpen(p)
+		if state.KingSquare(p).IsOnBoard() {
+			state.King8infos[p.I()] = NewKing8Info(p, state)
 		}
 	}
 }
@@ -1289,190 +1289,190 @@ func (this *NumEffectState) InitEffects() {
 // 1. 盤面全体の情報
 // ----------------------------------------------------------------------
 
-func (this *NumEffectState) PiecesOnBoard(p Player) PieceMask {
-	return this.Pieces_onboard[p.I()]
+func (state *NumEffectState) PiecesOnBoard(p Player) PieceMask {
+	return state.Pieces_onboard[p.I()]
 }
 
-func (this *NumEffectState) PiecesOnBoardPtype(p Player, ptype Ptype) PieceMask {
-	return this.PiecesOnBoard(p) & ptype.PieceMask()
+func (state *NumEffectState) PiecesOnBoardPtype(p Player, ptype Ptype) PieceMask {
+	return state.PiecesOnBoard(p) & ptype.PieceMask()
 }
 
-func (this *NumEffectState) PiecesOnBoardStrict(p Player, ptype Ptype) PieceMask {
-	promoted := this.promoted
+func (state *NumEffectState) PiecesOnBoardStrict(p Player, ptype Ptype) PieceMask {
+	promoted := state.promoted
 	if !ptype.IsPromoted() {
 		promoted = ^promoted
 	}
-	return this.PiecesOnBoardPtype(p, ptype) & promoted
+	return state.PiecesOnBoardPtype(p, ptype) & promoted
 }
 
-func (this *NumEffectState) PromotedPieces() PieceMask {
-	return this.promoted
+func (state *NumEffectState) PromotedPieces() PieceMask {
+	return state.promoted
 }
 
-func (this *NumEffectState) Pin(king Player) PieceMask {
-	return this.Pin_or_open[king.I()] & this.PiecesOnBoard(king)
+func (state *NumEffectState) Pin(king Player) PieceMask {
+	return state.Pin_or_open[king.I()] & state.PiecesOnBoard(king)
 }
 
 /** if an attacker piece moves, it may be an open check */
-func (this *NumEffectState) CheckShadow(attack Player) PieceMask {
-	return this.Pin_or_open[attack.Alt().I()] & this.PiecesOnBoard(attack)
+func (state *NumEffectState) CheckShadow(attack Player) PieceMask {
+	return state.Pin_or_open[attack.Alt().I()] & state.PiecesOnBoard(attack)
 }
 
-func (this *NumEffectState) PinOrOpen(king Player) PieceMask {
-	return this.Pin_or_open[king.I()]
+func (state *NumEffectState) PinOrOpen(king Player) PieceMask {
+	return state.Pin_or_open[king.I()]
 }
 
-func (this *NumEffectState) IsPinOrOpenNum(king Player, num uint) bool {
-	return this.PinOrOpen(king).Test(num)
+func (state *NumEffectState) IsPinOrOpenNum(king Player, num uint) bool {
+	return state.PinOrOpen(king).Test(num)
 }
 
-func (this *NumEffectState) IsPinOrOpen(king Player, p Piece) bool {
-	return this.IsPinOrOpenNum(king, p.Number())
+func (state *NumEffectState) IsPinOrOpen(king Player, p Piece) bool {
+	return state.IsPinOrOpenNum(king, p.Number())
 }
 
-func (this *NumEffectState) King8Info(king Player) King8Info {
-	return this.King8infos[king.I()]
+func (state *NumEffectState) King8Info(king Player) King8Info {
+	return state.King8infos[king.I()]
 }
 
 /** P's king is attacked */
-func (this *NumEffectState) InCheck(P Player) bool {
-	king := this.KingSquare(P)
+func (state *NumEffectState) InCheck(P Player) bool {
+	king := state.KingSquare(P)
 	//#ifdef ALLOW_KING_ABSENCE
 	//      if (isPieceStand(king))
 	//	return false;
 	//#endif
-	return this.HasEffect(P.Alt(), king)
+	return state.HasEffect(P.Alt(), king)
 }
 
 /** king of th player in turn is attacked */
-func (this *NumEffectState) InCheckForTurn() bool {
-	return this.InCheck(this.Turn())
+func (state *NumEffectState) InCheckForTurn() bool {
+	return state.InCheck(state.Turn())
 }
 
-func (this *NumEffectState) LongEffectNumTable() *EffectedNumTable {
-	return &this.Effects.effectedNumTable
+func (state *NumEffectState) LongEffectNumTable() *EffectedNumTable {
+	return &state.Effects.effectedNumTable
 }
 
 /** pl からの利きが(1つ以上)ある駒一覧 */
-func (this *NumEffectState) EffectedMask(pl Player) PieceMask {
-	return this.Effects.Effected_mask[pl.I()]
+func (state *NumEffectState) EffectedMask(pl Player) PieceMask {
+	return state.Effects.Effected_mask[pl.I()]
 }
 
 /** 前の指手でeffectedMask(pl)が変化したか.
  * 取られた駒は現在の実装ではリストされないようだ.
  */
-func (this *NumEffectState) EffectedChanged(pl Player) PieceMask {
-	return this.Effects.Effected_changed_mask[pl.I()]
+func (state *NumEffectState) EffectedChanged(pl Player) PieceMask {
+	return state.Effects.Effected_changed_mask[pl.I()]
 }
 
-func (this *NumEffectState) AttackedMask(pl Player) PieceMask {
-	return this.EffectedMask(pl.Alt()) & this.PiecesOnBoard(pl)
+func (state *NumEffectState) AttackedMask(pl Player) PieceMask {
+	return state.EffectedMask(pl.Alt()) & state.PiecesOnBoard(pl)
 }
 
-func (this *NumEffectState) AttackedNotPawnKing(pl Player) PieceMask {
-	return this.AttackedMask(pl) & ^(KING.PieceMask() | (^this.PromotedPieces().SelectPtype(PAWN)))
+func (state *NumEffectState) AttackedNotPawnKing(pl Player) PieceMask {
+	return state.AttackedMask(pl) & ^(KING.PieceMask() | (^state.PromotedPieces().SelectPtype(PAWN)))
 }
 
-func (this *NumEffectState) ChangedEffects() BoardMask {
-	return this.Effects.ChangedEffects()
+func (state *NumEffectState) ChangedEffects() BoardMask {
+	return state.Effects.ChangedEffects()
 }
 
-func (this *NumEffectState) ChangedSquare() BoardMask {
-	return this.Effects.ChangedSquare()
+func (state *NumEffectState) ChangedSquare() BoardMask {
+	return state.Effects.ChangedSquare()
 }
 
-func (this *NumEffectState) ChangedPieces() NumBitmapEffect {
-	return this.Effects.ChangedPieces()
+func (state *NumEffectState) ChangedPieces() NumBitmapEffect {
+	return state.Effects.ChangedPieces()
 }
 
-func (this *NumEffectState) LongEffectChanged(ptype Ptype) bool {
-	return ((this.ChangedPieces().pm >> 8) & ptype.PieceMask()).Any()
+func (state *NumEffectState) LongEffectChanged(ptype Ptype) bool {
+	return ((state.ChangedPieces().pm >> 8) & ptype.PieceMask()).Any()
 }
 
-func (this *NumEffectState) EffectChanged(ptype Ptype) bool {
-	return (this.ChangedPieces().pm & ptype.PieceMask()).Any()
+func (state *NumEffectState) EffectChanged(ptype Ptype) bool {
+	return (state.ChangedPieces().pm & ptype.PieceMask()).Any()
 }
 
 // ----------------------------------------------------------------------
 // 2. 駒に関する情報
 // ----------------------------------------------------------------------
 
-func (this *NumEffectState) MobilityOfNum(d Direction, num uint) Square {
-	return this.Effects.mobilityTable.Get(d, num)
+func (state *NumEffectState) MobilityOfNum(d Direction, num uint) Square {
+	return state.Effects.mobilityTable.Get(d, num)
 }
 
-func (this *NumEffectState) MobilityOf(d Direction, p Piece) Square {
-	return this.MobilityOfNum(d, p.Number())
+func (state *NumEffectState) MobilityOf(d Direction, p Piece) Square {
+	return state.MobilityOfNum(d, p.Number())
 }
 
-func (this *NumEffectState) LanceMobility(P Player, pos Square, num uint) int {
+func (state *NumEffectState) LanceMobility(P Player, pos Square, num uint) int {
 	d := P.ShortDirFor(U)
-	pos1 := this.MobilityOfNum(d, num)
+	pos1 := state.MobilityOfNum(d, num)
 	if P.IsBlack() {
 		return pos.Y() - pos1.Y()
 	}
 
 	ret := pos1.Y() - pos.Y()
-	if !CanMoveOn(P, this.PieceAt(pos1)) {
+	if !CanMoveOn(P, state.PieceAt(pos1)) {
 		ret--
 	}
 	return ret
 }
 
-func (this *NumEffectState) RookMobilityVertical(P Player, num uint) int {
-	posU := this.MobilityOfNum(U, num)
-	posD := this.MobilityOfNum(D, num)
+func (state *NumEffectState) RookMobilityVertical(P Player, num uint) int {
+	posU := state.MobilityOfNum(U, num)
+	posD := state.MobilityOfNum(D, num)
 	ret := posD.Y() - posU.Y()
-	if !CanMoveOn(P, this.PieceAt(posU)) {
+	if !CanMoveOn(P, state.PieceAt(posU)) {
 		ret--
 	}
-	if !CanMoveOn(P, this.PieceAt(posD)) {
+	if !CanMoveOn(P, state.PieceAt(posD)) {
 		ret--
 	}
 	return ret
 }
 
-func (this *NumEffectState) RookMobilityHorizontal(P Player, num uint) int {
-	posR := this.MobilityOfNum(R, num)
-	posL := this.MobilityOfNum(L, num)
+func (state *NumEffectState) RookMobilityHorizontal(P Player, num uint) int {
+	posR := state.MobilityOfNum(R, num)
+	posL := state.MobilityOfNum(L, num)
 	ret := posL.X() - posR.X()
-	if !CanMoveOn(P, this.PieceAt(posR)) {
+	if !CanMoveOn(P, state.PieceAt(posR)) {
 		ret--
 	}
-	if !CanMoveOn(P, this.PieceAt(posL)) {
+	if !CanMoveOn(P, state.PieceAt(posL)) {
 		ret--
 	}
 	return ret
 }
 
-func (this *NumEffectState) BishopMobilityULDR(P Player, num uint) int {
-	posUL := this.MobilityOfNum(UL, num)
-	posDR := this.MobilityOfNum(DR, num)
+func (state *NumEffectState) BishopMobilityULDR(P Player, num uint) int {
+	posUL := state.MobilityOfNum(UL, num)
+	posDR := state.MobilityOfNum(DR, num)
 	ret := posDR.Y() - posUL.Y() - 2
-	if CanMoveOn(P, this.PieceAt(posUL)) {
+	if CanMoveOn(P, state.PieceAt(posUL)) {
 		ret++
 	}
-	if CanMoveOn(P, this.PieceAt(posDR)) {
+	if CanMoveOn(P, state.PieceAt(posDR)) {
 		ret++
 	}
 	return ret
 }
 
-func (this *NumEffectState) BishopMobilityURDL(P Player, num uint) int {
-	posUR := this.MobilityOfNum(UR, num)
-	posDL := this.MobilityOfNum(DL, num)
+func (state *NumEffectState) BishopMobilityURDL(P Player, num uint) int {
+	posUR := state.MobilityOfNum(UR, num)
+	posDL := state.MobilityOfNum(DL, num)
 	ret := posDL.Y() - posUR.Y() - 2
-	if CanMoveOn(P, this.PieceAt(posUR)) {
+	if CanMoveOn(P, state.PieceAt(posUR)) {
 		ret++
 	}
-	if CanMoveOn(P, this.PieceAt(posDL)) {
+	if CanMoveOn(P, state.PieceAt(posDL)) {
 		ret++
 	}
 	return ret
 }
 
-func (this *NumEffectState) KingMobilityAbs(p Player, d Direction) Square {
-	return Square(this.King_mobility[p.I()][d.I()])
+func (state *NumEffectState) KingMobilityAbs(p Player, d Direction) Square {
+	return Square(state.King_mobility[p.I()][d.I()])
 }
 
 /**
@@ -1480,41 +1480,41 @@ func (this *NumEffectState) KingMobilityAbs(p Player, d Direction) Square {
  * @param p 注目する玉のプレイヤ
  * @param d piece からみた向き
  */
-func (this *NumEffectState) KingMobilityOfPlayer(p Player, d Direction) Square {
+func (state *NumEffectState) KingMobilityOfPlayer(p Player, d Direction) Square {
 	if p.IsBlack() {
 		d = d.Rotate180Short()
 	}
-	return this.KingMobilityAbs(p, d)
+	return state.KingMobilityAbs(p, d)
 }
 
 /**
  * pinされた駒がPのKingから見てどの方向か?
  * Pから見たdirectionを返す
  */
-func (this *NumEffectState) PinnedDirPlayerPiece(P Player, p Piece) Direction {
+func (state *NumEffectState) PinnedDirPlayerPiece(P Player, p Piece) Direction {
 	if p.Owner() != P {
 		log.Panicf("Owner mismatch %v %v", p, P)
 	}
-	if !this.IsPinOrOpen(P, p) {
+	if !state.IsPinOrOpen(P, p) {
 		log.Panicf("is not pin or open %v %v", P, p)
 	}
-	king := this.KingSquare(P)
+	king := state.KingSquare(P)
 	return Board_Table.GetShort8(P, p.Square(), king)
 }
 
-func (this *NumEffectState) PinnedDir(p Piece) Direction {
-	return this.PinnedDirPlayerPiece(p.Owner(), p)
+func (state *NumEffectState) PinnedDir(p Piece) Direction {
+	return state.PinnedDirPlayerPiece(p.Owner(), p)
 }
 
 /**
  * pinされた駒pがtoに動けるか?
  * pinに関係がなければtoへ動けるという前提
  */
-func (this *NumEffectState) PinnedCanMoveTo(P Player, p Piece, to Square) bool {
+func (state *NumEffectState) PinnedCanMoveTo(P Player, p Piece, to Square) bool {
 	if p.Owner() != P {
 		log.Panicf("Owner mismatch: %v %v", P, p)
 	}
-	d := this.PinnedDirPlayerPiece(P, p)
+	d := state.PinnedDirPlayerPiece(P, p)
 	from := p.Square()
 	return d.PrimDir() == Board_Table.GetShort8Unsafe(P, from, to).PrimDir()
 }
@@ -1522,51 +1522,51 @@ func (this *NumEffectState) PinnedCanMoveTo(P Player, p Piece, to Square) bool {
 /**
  * Pのpinされた駒から，そのpinの原因となっている長い利きを持つ駒を得る．
  */
-func (this *NumEffectState) PinAttacker(pinned Piece) Piece {
+func (state *NumEffectState) PinAttacker(pinned Piece) Piece {
 	P := pinned.Owner()
-	if !this.IsPinOrOpen(P, pinned) {
+	if !state.IsPinOrOpen(P, pinned) {
 		log.Panicf("Illegal argument: %v", pinned)
 	}
-	d := this.PinnedDirPlayerPiece(P, pinned)
+	d := state.PinnedDirPlayerPiece(P, pinned)
 	d = P.ShortDirFor(d)
-	attacker_num := this.LongEffectNumTable().At(pinned.Number()).At(d)
-	return this.PieceOf(uint(attacker_num))
+	attacker_num := state.LongEffectNumTable().At(pinned.Number()).At(d)
+	return state.PieceOf(uint(attacker_num))
 }
 
 // ----------------------------------------------------------------------
 // 2.2 Iterators
 // ----------------------------------------------------------------------
 
-func (this *NumEffectState) AllPiece(pm PieceMask) *PM64 {
-	return NewPM64(this, pm)
+func (state *NumEffectState) AllPiece(pm PieceMask) *PM64 {
+	return NewPM64(state, pm)
 }
 
-func (this *NumEffectState) AllPieceStrict(pl Player, p Ptype) *PM64 {
-	return this.AllPiece(this.PiecesOnBoardStrict(pl, p))
+func (state *NumEffectState) AllPieceStrict(pl Player, p Ptype) *PM64 {
+	return state.AllPiece(state.PiecesOnBoardStrict(pl, p))
 }
 
-func (this *NumEffectState) AllNum(pm PieceMask) *IM64 {
+func (state *NumEffectState) AllNum(pm PieceMask) *IM64 {
 	return NewIM64(pm)
 }
 
-func (this *NumEffectState) AllNumPlayerPtype(pl Player, pt Ptype) *IM64 {
-	return this.AllNum(this.PiecesOnBoardPtype(pl, pt))
+func (state *NumEffectState) AllNumPlayerPtype(pl Player, pt Ptype) *IM64 {
+	return state.AllNum(state.PiecesOnBoardPtype(pl, pt))
 }
 
-func (this *NumEffectState) AllNumStrict(pl Player, pt Ptype) *IM64 {
-	return this.AllNum(this.PiecesOnBoardStrict(pl, pt))
+func (state *NumEffectState) AllNumStrict(pl Player, pt Ptype) *IM64 {
+	return state.AllNum(state.PiecesOnBoardStrict(pl, pt))
 }
 
-func (this *NumEffectState) AllSquare(mask PieceMask) *SM64 {
-	return NewSM64(this, mask)
+func (state *NumEffectState) AllSquare(mask PieceMask) *SM64 {
+	return NewSM64(state, mask)
 }
 
-func (this *NumEffectState) AllSquarePlayerPtype(pl Player, pt Ptype) *SM64 {
-	return this.AllSquare(this.PiecesOnBoardPtype(pl, pt))
+func (state *NumEffectState) AllSquarePlayerPtype(pl Player, pt Ptype) *SM64 {
+	return state.AllSquare(state.PiecesOnBoardPtype(pl, pt))
 }
 
-func (this *NumEffectState) AllSquareStrict(pl Player, pt Ptype) *SM64 {
-	return this.AllSquare(this.PiecesOnBoardStrict(pl, pt))
+func (state *NumEffectState) AllSquareStrict(pl Player, pt Ptype) *SM64 {
+	return state.AllSquare(state.PiecesOnBoardStrict(pl, pt))
 }
 
 // ----------------------------------------------------------------------
@@ -1577,9 +1577,9 @@ func (this *NumEffectState) AllSquareStrict(pl Player, pt Ptype) *SM64 {
  * 利きの数を数える.
  * targetが盤をはみ出してはいけない
  */
-func (this *NumEffectState) CountEffect(player Player, target Square) uint64 {
+func (state *NumEffectState) CountEffect(player Player, target Square) uint64 {
 	target.AssertIsOnBoard()
-	numBitMapEffect := this.Effects.EffectSetAt(target)
+	numBitMapEffect := state.Effects.EffectSetAt(target)
 	return numBitMapEffect.CountEffect(player)
 }
 
@@ -1587,89 +1587,89 @@ func (this *NumEffectState) CountEffect(player Player, target Square) uint64 {
 // 3.1 集合を返す
 // ----------------------------------------------------------------------
 
-func (this *NumEffectState) EffectSquare(target Square) PieceMask {
-	return this.Effects.EffectMask(target)
+func (state *NumEffectState) EffectSquare(target Square) PieceMask {
+	return state.Effects.EffectMask(target)
 }
 
-func (this *NumEffectState) EffectSquarePtype(target Square, ptype Ptype) PieceMask {
-	return this.EffectSquare(target) & ptype.PieceMask()
+func (state *NumEffectState) EffectSquarePtype(target Square, ptype Ptype) PieceMask {
+	return state.EffectSquare(target) & ptype.PieceMask()
 }
 
-func (this *NumEffectState) EffectStrictSquarePtype(target Square, ptype Ptype) PieceMask {
-	promoted := this.promoted
+func (state *NumEffectState) EffectStrictSquarePtype(target Square, ptype Ptype) PieceMask {
+	promoted := state.promoted
 	if !ptype.IsPromoted() {
 		promoted = ^promoted
 	}
-	return this.EffectSquarePtype(target, ptype) & promoted
+	return state.EffectSquarePtype(target, ptype) & promoted
 }
 
-func (this *NumEffectState) EffectPlayerSquare(pl Player, target Square) PieceMask {
-	return this.EffectSquare(target) & this.PiecesOnBoard(pl)
+func (state *NumEffectState) EffectPlayerSquare(pl Player, target Square) PieceMask {
+	return state.EffectSquare(target) & state.PiecesOnBoard(pl)
 }
 
-func (this *NumEffectState) EffectPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
-	return this.EffectPlayerSquare(pl, target) & ptype.PieceMask()
+func (state *NumEffectState) EffectPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
+	return state.EffectPlayerSquare(pl, target) & ptype.PieceMask()
 }
 
-func (this *NumEffectState) EffectStrictPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
-	promoted := this.promoted
+func (state *NumEffectState) EffectStrictPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
+	promoted := state.promoted
 	if !ptype.IsPromoted() {
 		promoted = ^promoted
 	}
-	return this.EffectPlayerSquarePtype(pl, target, ptype) & promoted
+	return state.EffectPlayerSquarePtype(pl, target, ptype) & promoted
 }
 
-func (this *NumEffectState) EffectPiece(p Piece) PieceMask {
-	return this.EffectSquare(p.Square())
+func (state *NumEffectState) EffectPiece(p Piece) PieceMask {
+	return state.EffectSquare(p.Square())
 }
 
-func (this *NumEffectState) EffectPlayerPiece(pl Player, p Piece) PieceMask {
-	return this.EffectPlayerSquare(pl, p.Square())
+func (state *NumEffectState) EffectPlayerPiece(pl Player, p Piece) PieceMask {
+	return state.EffectPlayerSquare(pl, p.Square())
 }
 
-func (this *NumEffectState) LongEffectSquare(target Square) PieceMask {
-	return (this.EffectSquare(target) >> 8) & LongMask()
+func (state *NumEffectState) LongEffectSquare(target Square) PieceMask {
+	return (state.EffectSquare(target) >> 8) & LongMask()
 }
 
-func (this *NumEffectState) LongEffectPlayerSquare(pl Player, target Square) PieceMask {
-	return this.LongEffectSquare(target) & this.PiecesOnBoard(pl)
+func (state *NumEffectState) LongEffectPlayerSquare(pl Player, target Square) PieceMask {
+	return state.LongEffectSquare(target) & state.PiecesOnBoard(pl)
 }
 
-func (this *NumEffectState) LongEffectSquarePtype(target Square, ptype Ptype) PieceMask {
-	return (this.EffectSquare(target) >> 8) & ptype.PieceMask()
+func (state *NumEffectState) LongEffectSquarePtype(target Square, ptype Ptype) PieceMask {
+	return (state.EffectSquare(target) >> 8) & ptype.PieceMask()
 }
 
-func (this *NumEffectState) LongEffectPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
-	return this.LongEffectSquarePtype(target, ptype) & this.PiecesOnBoard(pl)
+func (state *NumEffectState) LongEffectPlayerSquarePtype(pl Player, target Square, ptype Ptype) PieceMask {
+	return state.LongEffectSquarePtype(target, ptype) & state.PiecesOnBoard(pl)
 }
 
 // ----------------------------------------------------------------------
 // 3.2 returns bool
 // ----------------------------------------------------------------------
 
-func (this *NumEffectState) HasEffect(player Player, target Square) bool {
-	return this.CountEffect(player, target) != 0
+func (state *NumEffectState) HasEffect(player Player, target Square) bool {
+	return state.CountEffect(player, target) != 0
 }
 
 /**
  * player "P" has long effect at position "to" by "ptype" (or promoted(ptype)) pieces.
  */
-func (this *NumEffectState) HasLongEffect(P Player, to Square, ptype Ptype) bool {
-	return this.LongEffectPlayerSquarePtype(P, to, ptype).Any()
+func (state *NumEffectState) HasLongEffect(P Player, to Square, ptype Ptype) bool {
+	return state.LongEffectPlayerSquarePtype(P, to, ptype).Any()
 }
 
 /**
  * player "P" has effect at position "to" by "ptype" (or promoted(ptype)) pieces.
  */
-func (this *NumEffectState) HasEffectPlayerSquarePtype(attack Player, target Square, ptype Ptype) bool {
-	return this.EffectPlayerSquarePtype(attack, target, ptype).Any()
+func (state *NumEffectState) HasEffectPlayerSquarePtype(attack Player, target Square, ptype Ptype) bool {
+	return state.EffectPlayerSquarePtype(attack, target, ptype).Any()
 }
 
 /**
  * target に ptype の利きがあるか? 成不成を区別
  */
-func (this *NumEffectState) HasEffectStrict(attack Player, target Square, PTYPE Ptype) bool {
-	return this.EffectStrictPlayerSquarePtype(attack, target, PTYPE).Any()
+func (state *NumEffectState) HasEffectStrict(attack Player, target Square, PTYPE Ptype) bool {
+	return state.EffectStrictPlayerSquarePtype(attack, target, PTYPE).Any()
 }
 
 /**
@@ -1678,18 +1678,18 @@ func (this *NumEffectState) HasEffectStrict(attack Player, target Square, PTYPE 
  * @param piece 攻撃側の駒
  * @param target 対象のマス
  */
-func (this *NumEffectState) HasEffectNotBy(player Player, piece Piece, target Square) bool {
-	return (this.EffectPlayerSquare(player, target) & ^NewPieceMask(piece.Number())).Any()
+func (state *NumEffectState) HasEffectNotBy(player Player, piece Piece, target Square) bool {
+	return (state.EffectPlayerSquare(player, target) & ^NewPieceMask(piece.Number())).Any()
 }
 
 /**
  * has effect by a non-king piece that is not pinned
  * or has effect by pinned piece but the piece can move to 'pos'
  */
-func (this *NumEffectState) HasEnoughEffect(P Player, pos Square) bool {
-	var pinned = this.Pin(P)
+func (state *NumEffectState) HasEnoughEffect(P Player, pos Square) bool {
+	var pinned = state.Pin(P)
 	pos.AssertIsOnBoard()
-	mask := this.EffectPlayerSquare(P, pos) & ^(KING.PieceMask())
+	mask := state.EffectPlayerSquare(P, pos) & ^(KING.PieceMask())
 	if !mask.Any() {
 		return false
 	}
@@ -1699,7 +1699,7 @@ func (this *NumEffectState) HasEnoughEffect(P Player, pos Square) bool {
 	mask &= pinned
 	for mask.Any() {
 		num := mask.TakeOneBit()
-		if this.PinnedCanMoveTo(P, this.PieceOf(uint(num)), pos) {
+		if state.PinnedCanMoveTo(P, state.PieceOf(uint(num)), pos) {
 			return true
 		}
 	}
@@ -1709,22 +1709,22 @@ func (this *NumEffectState) HasEnoughEffect(P Player, pos Square) bool {
 /**
  * if alt(P) drops a piece on pos, P can take back the piece.
  */
-func (this *NumEffectState) CanTakeBack(P Player, pos Square) bool {
-	if !this.HasEffect(P, pos) {
+func (state *NumEffectState) CanTakeBack(P Player, pos Square) bool {
+	if !state.HasEffect(P, pos) {
 		return false
 	}
-	if this.HasEnoughEffect(P, pos) {
+	if state.HasEnoughEffect(P, pos) {
 		return true
 	}
-	return this.HasEffectPlayerSquarePtype(P, pos, KING) && !this.HasEffect(P.Alt(), pos)
+	return state.HasEffectPlayerSquarePtype(P, pos, KING) && !state.HasEffect(P.Alt(), pos)
 }
 
 /**
  * pinされている駒以外からの利きがある.
  */
-func (this *NumEffectState) HasEffectByNotPinned(pl Player, target Square) bool {
+func (state *NumEffectState) HasEffectByNotPinned(pl Player, target Square) bool {
 	target.AssertIsOnBoard()
-	return (this.EffectPlayerSquare(pl, target) & ^this.PinOrOpen(pl)).Any()
+	return (state.EffectPlayerSquare(pl, target) & ^state.PinOrOpen(pl)).Any()
 }
 
 /**
@@ -1733,26 +1733,26 @@ func (this *NumEffectState) HasEffectByNotPinned(pl Player, target Square) bool 
  * @param player 攻撃側
  * @param target 対象のマス
  */
-func (this *NumEffectState) HasMultipleEffectAt(player Player, target Square) bool {
-	return this.CountEffect(player, target) > 1
+func (state *NumEffectState) HasMultipleEffectAt(player Player, target Square) bool {
+	return state.CountEffect(player, target) > 1
 }
 
 /**
  * 駒attack が target に利きを持つか (旧hasEffectToと統合)
  * @param target 対象のマス
  */
-func (this *NumEffectState) HasEffectByPiece(attack Piece, target Square) bool {
+func (state *NumEffectState) HasEffectByPiece(attack Piece, target Square) bool {
 	if !attack.IsPiece() {
 		log.Panicf("attack is not a piece %v", attack)
 	}
 	target.AssertIsOnBoard()
-	return this.EffectSquare(target).Test(attack.Number())
+	return state.EffectSquare(target).Test(attack.Number())
 }
 
-func (this *NumEffectState) HasLongEffectByPiece(attack Piece, target Square) bool {
+func (state *NumEffectState) HasLongEffectByPiece(attack Piece, target Square) bool {
 	attack.AssertIsPiece()
 	target.AssertIsOnBoard()
-	return this.LongEffectSquare(target).Test(attack.Number())
+	return state.LongEffectSquare(target).Test(attack.Number())
 }
 
 /**
@@ -1762,7 +1762,7 @@ func (this *NumEffectState) HasLongEffectByPiece(attack Piece, target Square) bo
  * 盤上の駒を動かす事を検討しているときはに，
  * 自分自身の陰に入って利かないと見なされることがある
  */
-func (this *NumEffectState) HasEffectIf(ptypeo PtypeO, attacker Square, target Square) bool {
+func (state *NumEffectState) HasEffectIf(ptypeo PtypeO, attacker Square, target Square) bool {
 	var e = GetEffectSquare(ptypeo, attacker, target)
 	if !e.HasEffect() {
 		return false
@@ -1773,17 +1773,17 @@ func (this *NumEffectState) HasEffectIf(ptypeo PtypeO, attacker Square, target S
 	if Board_Table.GetShortOffsetSquare(attacker, target) != e.Offset() {
 		log.Panicf("offset mismatch: %v", e)
 	}
-	return this.IsEmptyBetween(attacker, target)
+	return state.IsEmptyBetween(attacker, target)
 }
 
-func (this *NumEffectState) HasAdditionalEffect(attack Player, target Square) bool {
-	var direct = this.EffectPlayerSquare(attack, target) & ^(^this.PromotedPieces() & KNIGHT.PieceMask())
+func (state *NumEffectState) HasAdditionalEffect(attack Player, target Square) bool {
+	var direct = state.EffectPlayerSquare(attack, target) & ^(^state.PromotedPieces() & KNIGHT.PieceMask())
 	for direct.Any() {
 		num := uint(direct.TakeOneBit())
-		var pos = this.PieceOf(uint(num)).Square()
+		var pos = state.PieceOf(uint(num)).Square()
 		var d = Board_Table.GetShort8(BLACK, pos, target)
-		num1 := uint(this.LongEffectNumTable().At(num).At(d))
-		if !IsEmptyNum(num1) && this.PieceOf(num1).Owner() == attack {
+		num1 := uint(state.LongEffectNumTable().At(num).At(d))
+		if !IsEmptyNum(num1) && state.PieceOf(num1).Owner() == attack {
 			return true
 		}
 	}
@@ -1799,38 +1799,38 @@ func (this *NumEffectState) HasAdditionalEffect(attack Player, target Square) bo
  * pieceのd方向から長い利きがある場合にその駒を返す。
  * @param d piece からみた向き
  */
-func (this *NumEffectState) FindLongAttackAtInt(owner Player, piece uint, d Direction) Piece {
-	if !this.PieceOf(piece).IsOnBoardByOwner(owner) {
+func (state *NumEffectState) FindLongAttackAtInt(owner Player, piece uint, d Direction) Piece {
+	if !state.PieceOf(piece).IsOnBoardByOwner(owner) {
 		log.Panicf("Invalid argument: %v, %v, %v", owner, piece, d)
 	}
 	if owner == BLACK {
 		d = d.Rotate180Short()
 	}
-	num := this.Effects.effectedNumTable.At(piece).At(d)
+	num := state.Effects.effectedNumTable.At(piece).At(d)
 	if int(num) == EMPTY_NUM {
 		return PIECE_EMPTY
 	}
-	return this.PieceOf(uint(num))
+	return state.PieceOf(uint(num))
 }
 
-func (this *NumEffectState) FindLongAttackAt(square Square, d Direction) Piece {
-	return this.FindLongAttack(this.PieceAt(square), d)
+func (state *NumEffectState) FindLongAttackAt(square Square, d Direction) Piece {
+	return state.FindLongAttack(state.PieceAt(square), d)
 }
 
-func (this *NumEffectState) FindLongAttack(piece Piece, d Direction) Piece {
+func (state *NumEffectState) FindLongAttack(piece Piece, d Direction) Piece {
 	piece.AssertIsPiece()
 	owner := piece.Owner()
-	return this.FindLongAttackAtInt(owner, piece.Number(), d)
+	return state.FindLongAttackAtInt(owner, piece.Number(), d)
 }
 
 /**
  * 利きの中から安そうな駒を選ぶ
  */
-func (this *NumEffectState) SelectCheapPiece(e PieceMask) Piece {
+func (state *NumEffectState) SelectCheapPiece(e PieceMask) Piece {
 	cheap := PIECE_EMPTY
 	effect1 := e
 	v := 16
-	it := this.AllPiece(effect1)
+	it := state.AllPiece(effect1)
 	for {
 		p, ok := it.Next()
 		if !ok {
@@ -1850,8 +1850,8 @@ func (this *NumEffectState) SelectCheapPiece(e PieceMask) Piece {
  * @param square - 調査する場所
  * @return 利きを付けている中で安そうな駒 (複数の場合でもEMPTYにはしない)
  */
-func (this *NumEffectState) FindCheapAttack(P Player, square Square) Piece {
-	return this.SelectCheapPiece(this.EffectPlayerSquare(P, square))
+func (state *NumEffectState) FindCheapAttack(P Player, square Square) Piece {
+	return state.SelectCheapPiece(state.EffectPlayerSquare(P, square))
 }
 
 /**
@@ -1859,14 +1859,14 @@ func (this *NumEffectState) FindCheapAttack(P Player, square Square) Piece {
  * @param square - 調査する場所
  * @return 利きを付けている中で安そうな駒 (複数の場合でもEMPTYにはしない)
  */
-func (this *NumEffectState) FindCheapAttackNotBy(P Player, square Square, ignore PieceMask) Piece {
-	return this.SelectCheapPiece(this.EffectPlayerSquare(P, square) & ^ignore)
+func (state *NumEffectState) FindCheapAttackNotBy(P Player, square Square, ignore PieceMask) Piece {
+	return state.SelectCheapPiece(state.EffectPlayerSquare(P, square) & ^ignore)
 }
 
-func (this *NumEffectState) FindAttackNotBy(P Player, square Square, ignore PieceMask) Piece {
-	pm := this.EffectPlayerSquare(P, square) & ^ignore
+func (state *NumEffectState) FindAttackNotBy(P Player, square Square, ignore PieceMask) Piece {
+	pm := state.EffectPlayerSquare(P, square) & ^ignore
 	if pm.Any() {
-		return this.PieceOf(uint(pm.Bsf()))
+		return state.PieceOf(uint(pm.Bsf()))
 	}
 
 	return PIECE_EMPTY
@@ -1880,16 +1880,16 @@ func (this *NumEffectState) FindAttackNotBy(P Player, square Square, ignore Piec
  * 複数の駒による王手の場合はPiece_EMPTYを入れる
  * @param P(template) 玉
  */
-func (this *NumEffectState) FindCheckPiece(P Player, attack_piece *Piece) bool {
-	return this.HasEffectPlayerSquarePiece(P.Alt(), this.KingSquare(P), attack_piece)
+func (state *NumEffectState) FindCheckPiece(P Player, attack_piece *Piece) bool {
+	return state.HasEffectPlayerSquarePiece(P.Alt(), state.KingSquare(P), attack_piece)
 }
 
-func (this *NumEffectState) HasEffectPlayerSquarePiece(P Player, target Square, attackerPiece *Piece) bool {
-	c := this.CountEffect(P, target)
+func (state *NumEffectState) HasEffectPlayerSquarePiece(P Player, target Square, attackerPiece *Piece) bool {
+	c := state.CountEffect(P, target)
 	if c == 0 {
 		return false
 	} else if c == 1 {
-		*attackerPiece = this.PieceOf(uint(this.EffectPlayerSquare(P, target).Bsf()))
+		*attackerPiece = state.PieceOf(uint(state.EffectPlayerSquare(P, target).Bsf()))
 	} else {
 		*attackerPiece = PIECE_EMPTY
 	}
@@ -1899,11 +1899,11 @@ func (this *NumEffectState) HasEffectPlayerSquarePiece(P Player, target Square, 
 /**
 * can declare win
  */
-func (this *NumEffectState) CanDeclareWin() bool {
-	Turn := this.Turn()
-	myKingSquare := this.KingSquare(Turn)
+func (state *NumEffectState) CanDeclareWin() bool {
+	Turn := state.Turn()
+	myKingSquare := state.KingSquare(Turn)
 	// not in check
-	if this.HasEffect(Turn.Alt(), myKingSquare) {
+	if state.HasEffect(Turn.Alt(), myKingSquare) {
 		return false
 	}
 	// check if my king is in the opponent's camp
@@ -1924,7 +1924,7 @@ func (this *NumEffectState) CanDeclareWin() bool {
 	onEnemyCamp := -1
 	for i := enemyCampMin; i <= enemyCampMax; i++ {
 		for j := 1; j <= 9; j++ {
-			pieceOnEnemyCamp := this.PieceAt(NewSquare(j, i))
+			pieceOnEnemyCamp := state.PieceAt(NewSquare(j, i))
 			if pieceOnEnemyCamp.IsOnBoardByOwner(Turn) {
 				countPiece++
 				if pieceOnEnemyCamp.Ptype().IsMajor() {
@@ -1938,13 +1938,13 @@ func (this *NumEffectState) CanDeclareWin() bool {
 	if countPiece < 11 {
 		return false
 	}
-	onStand := 5*this.CountPiecesOnStand(Turn, ROOK) +
-		5*this.CountPiecesOnStand(Turn, BISHOP) +
-		this.CountPiecesOnStand(Turn, GOLD) +
-		this.CountPiecesOnStand(Turn, SILVER) +
-		this.CountPiecesOnStand(Turn, KNIGHT) +
-		this.CountPiecesOnStand(Turn, LANCE) +
-		this.CountPiecesOnStand(Turn, PAWN)
+	onStand := 5*state.CountPiecesOnStand(Turn, ROOK) +
+		5*state.CountPiecesOnStand(Turn, BISHOP) +
+		state.CountPiecesOnStand(Turn, GOLD) +
+		state.CountPiecesOnStand(Turn, SILVER) +
+		state.CountPiecesOnStand(Turn, KNIGHT) +
+		state.CountPiecesOnStand(Turn, LANCE) +
+		state.CountPiecesOnStand(Turn, PAWN)
 
 	level := BlackWhite(Turn, 28, 27)
 	if onEnemyCamp+onStand < level {
@@ -1967,34 +1967,34 @@ func (this *NumEffectState) CanDeclareWin() bool {
  * @param showError(template) - falseを返す時には何か表示する.
  * @param move - 手
  */
-func (this *NumEffectState) IsAlmostValidMove(move Move, show_error bool) bool {
+func (state *NumEffectState) IsAlmostValidMove(move Move, show_error bool) bool {
 	valid := move.IsValid()
 	if !valid {
-		fmt.Fprintln(os.Stderr, *this)
+		fmt.Fprintln(os.Stderr, *state)
 		fmt.Fprintln(os.Stderr, move)
 	}
 	if !valid ||
-		this.Turn() != move.Player() ||
-		!this.IsValidMoveByRule(move, show_error) {
+		state.Turn() != move.Player() ||
+		!state.IsValidMoveByRule(move, show_error) {
 		log.Panicf("Invalid move: %v", move)
 	}
 
-	return this.validMoveOnBoard(move, show_error)
+	return state.validMoveOnBoard(move, show_error)
 }
 
 // validMoveOnBoard assumes the caller has checked the move encoding, turn, and movement rules.
-func (this *NumEffectState) validMoveOnBoard(move Move, show_error bool) bool {
+func (state *NumEffectState) validMoveOnBoard(move Move, show_error bool) bool {
 	var from = move.From()
 	if from.IsPieceStand() { // 打つ手
-		return this.isAlmostValidDrop(move, show_error)
+		return state.isAlmostValidDrop(move, show_error)
 	}
 	var to = move.To()
-	var from_piece = this.PieceAt(from)
+	var from_piece = state.PieceAt(from)
 
-	if !this.testValidityOtherThanEffect(move, show_error) {
+	if !state.testValidityOtherThanEffect(move, show_error) {
 		return false
 	}
-	if !this.HasEffectByPiece(from_piece, to) {
+	if !state.HasEffectByPiece(from_piece, to) {
 		if show_error {
 			fmt.Fprintf(os.Stderr, " No such move2 : %s\n", move)
 		}
@@ -2003,50 +2003,50 @@ func (this *NumEffectState) validMoveOnBoard(move Move, show_error bool) bool {
 	return true
 }
 
-func (this *NumEffectState) MakeNormalMove(move Move) {
-	if this.Turn() != move.Player() ||
+func (state *NumEffectState) MakeNormalMove(move Move) {
+	if state.Turn() != move.Player() ||
 		move.IsPass() ||
-		!this.IsAlmostValidMove(move, true) {
+		!state.IsAlmostValidMove(move, true) {
 		log.Panicf("Invalid move: %v", move)
 	}
-	this.applyValidatedMove(move)
+	state.applyValidatedMove(move)
 }
 
 // applyValidatedMove assumes the caller has validated a non-pass move against this position.
-func (this *NumEffectState) applyValidatedMove(move Move) {
+func (state *NumEffectState) applyValidatedMove(move Move) {
 	from, to := move.FromTo()
 	if from.IsPieceStand() {
-		this.makeDropMove(this.Turn(), to, move.Ptype())
+		state.makeDropMove(state.Turn(), to, move.Ptype())
 	} else {
-		var captured = this.PieceAt(to)
+		var captured = state.PieceAt(to)
 		if captured != PIECE_EMPTY {
-			this.makeCaptureMove(this.Turn(), from, to, captured, move.IsPromotion())
+			state.makeCaptureMove(state.Turn(), from, to, captured, move.IsPromotion())
 		} else {
-			this.makeSimpleMove(this.Turn(), from, to, move.IsPromotion())
+			state.makeSimpleMove(state.Turn(), from, to, move.IsPromotion())
 		}
 	}
-	this.ChangeTurn()
+	state.ChangeTurn()
 }
 
-func (this *NumEffectState) MakeMovePass() {
-	this.ChangeTurn()
-	this.Effects.ClearChangedEffects()
-	this.Effects.ClearEffectedChanged()
+func (state *NumEffectState) MakeMovePass() {
+	state.ChangeTurn()
+	state.Effects.ClearChangedEffects()
+	state.Effects.ClearEffectedChanged()
 }
 
-func (this *NumEffectState) MakeMove(move Move) {
+func (state *NumEffectState) MakeMove(move Move) {
 	if move.IsPass() {
-		this.MakeMovePass()
+		state.MakeMovePass()
 	} else {
-		this.MakeNormalMove(move)
+		state.MakeNormalMove(move)
 	}
 }
 
 //   private:
 
-func (this *NumEffectState) makeSimpleMove(P Player, from Square, to Square, is_promote bool) {
-	pin_or_open_backup := this.Pin_or_open
-	oldPiece := this.PieceAt(from)
+func (state *NumEffectState) makeSimpleMove(P Player, from Square, to Square, is_promote bool) {
+	pin_or_open_backup := state.Pin_or_open
+	oldPiece := state.PieceAt(from)
 	newPiece := oldPiece.CheckPromote(is_promote)
 	newPiece = newPiece.Plus(to.Minus(from))
 	num := oldPiece.Number()
@@ -2054,139 +2054,139 @@ func (this *NumEffectState) makeSimpleMove(P Player, from Square, to Square, is_
 	oldPtypeO := oldPiece.PtypeO()
 	new_ptypeo := newPiece.PtypeO()
 	// 自分自身の効きを外す
-	this.SetPieceOf(num, newPiece)
-	this.Effects.ClearChangedEffects()
-	this.Effects.ClearEffectedChanged()
-	this.Effects.DoEffect(NumBitmapEffectSub, true, this, oldPtypeO, from, num)
+	state.SetPieceOf(num, newPiece)
+	state.Effects.ClearChangedEffects()
+	state.Effects.ClearEffectedChanged()
+	state.Effects.DoEffect(NumBitmapEffectSub, true, state, oldPtypeO, from, num)
 	// 自分自身がブロックしていたpromote?の延長
 	// あるいは自分自身のブロック
-	this.Effects.effectedNumTable.At(num).Clear()
-	this.SetBoard(to, newPiece)
-	this.Piece_mask.ResetSquare(from)
-	this.Piece_mask.SetSquare(to)
+	state.Effects.effectedNumTable.At(num).Clear()
+	state.SetBoard(to, newPiece)
+	state.Piece_mask.ResetSquare(from)
+	state.Piece_mask.SetSquare(to)
 	if new_ptypeo.GetPtype() == PAWN {
-		this.setPawn(P, to)
+		state.setPawn(P, to)
 	}
-	this.Effects.DoBlockAt(NumBitmapEffectSub, true, this, to, num)
-	this.SetBoard(from, PIECE_EMPTY)
-	this.Effects.DoBlockAt(NumBitmapEffectAdd, true, this, from, num)
-	this.Effects.DoEffect(NumBitmapEffectAdd, true, this, new_ptypeo, to, num)
+	state.Effects.DoBlockAt(NumBitmapEffectSub, true, state, to, num)
+	state.SetBoard(from, PIECE_EMPTY)
+	state.Effects.DoBlockAt(NumBitmapEffectAdd, true, state, from, num)
+	state.Effects.DoEffect(NumBitmapEffectAdd, true, state, new_ptypeo, to, num)
 
 	if oldPtypeO == NewPtypeO(P, KING) {
-		this.makePinOpen(P)
+		state.makePinOpen(P)
 	} else {
 		lastD := UL
-		this.Pin_or_open[P.I()].Reset(num)
-		this.recalcPinOpen(from, &lastD, P)
-		this.recalcPinOpen(to, &lastD, P)
+		state.Pin_or_open[P.I()].Reset(num)
+		state.recalcPinOpen(from, &lastD, P)
+		state.recalcPinOpen(to, &lastD, P)
 	}
 	{
 		lastD := UL
-		this.Pin_or_open[P.Alt().I()].Reset(num)
-		this.recalcPinOpen(from, &lastD, P.Alt())
-		this.recalcPinOpen(to, &lastD, P.Alt())
+		state.Pin_or_open[P.Alt().I()].Reset(num)
+		state.recalcPinOpen(from, &lastD, P.Alt())
+		state.recalcPinOpen(to, &lastD, P.Alt())
 	}
 	if is_promote {
-		this.promoted.Set(num)
+		state.promoted.Set(num)
 		if num < PAWN.IndexLimit() {
-			this.clearPawn(P, to)
+			state.clearPawn(P, to)
 		}
 	}
-	this.finishMoveEffects(from, to, num, pin_or_open_backup)
+	state.finishMoveEffects(from, to, num, pin_or_open_backup)
 }
 
-func (this *NumEffectState) makeDropMove(P Player, to Square, ptype Ptype) {
-	pin_or_open_backup := this.Pin_or_open
+func (state *NumEffectState) makeDropMove(P Player, to Square, ptype Ptype) {
+	pin_or_open_backup := state.Pin_or_open
 	if ptype == PAWN {
-		this.setPawn(P, to)
+		state.setPawn(P, to)
 	}
-	num := uint(this.StandMask(P).BsfPtype(ptype))
-	oldPiece := this.PieceOf(num)
+	num := uint(state.StandMask(P).BsfPtype(ptype))
+	oldPiece := state.PieceOf(num)
 	newPiece := oldPiece
 	newPiece = newPiece.Plus(to.Minus(STAND))
 	ptypeO := newPiece.PtypeO()
-	this.SetPieceOf(num, newPiece)
-	this.Effects.ClearChangedEffects()
-	this.Effects.ClearEffectedChanged()
-	this.Effects.DoBlockAt(NumBitmapEffectSub, true, this, to, num)
-	this.Effects.DoEffect(NumBitmapEffectAdd, true, this, ptypeO, to, num)
-	this.SetBoard(to, newPiece)
-	this.stand_mask[P.I()].Flip(num)
-	this.Pieces_onboard[P.I()].Flip(num)
-	this.Piece_mask.SetSquare(to)
-	this.stand_count[P.I()][ptype-BASIC_MIN]--
+	state.SetPieceOf(num, newPiece)
+	state.Effects.ClearChangedEffects()
+	state.Effects.ClearEffectedChanged()
+	state.Effects.DoBlockAt(NumBitmapEffectSub, true, state, to, num)
+	state.Effects.DoEffect(NumBitmapEffectAdd, true, state, ptypeO, to, num)
+	state.SetBoard(to, newPiece)
+	state.stand_mask[P.I()].Flip(num)
+	state.Pieces_onboard[P.I()].Flip(num)
+	state.Piece_mask.SetSquare(to)
+	state.stand_count[P.I()][ptype-BASIC_MIN]--
 	{
 		lastD := UL
-		this.recalcPinOpen(to, &lastD, P)
+		state.recalcPinOpen(to, &lastD, P)
 	}
 	{
 		lastD := UL
-		this.recalcPinOpen(to, &lastD, P.Alt())
+		state.recalcPinOpen(to, &lastD, P.Alt())
 	}
-	this.finishMoveEffects(STAND, to, num, pin_or_open_backup)
+	state.finishMoveEffects(STAND, to, num, pin_or_open_backup)
 }
 
-func (this *NumEffectState) makeCaptureMove(P Player, from Square, to Square, target Piece, is_promote bool) {
-	pin_or_open_backup := this.Pin_or_open
+func (state *NumEffectState) makeCaptureMove(P Player, from Square, to Square, target Piece, is_promote bool) {
+	pin_or_open_backup := state.Pin_or_open
 	num1 := target.Number()
-	this.Pieces_onboard[P.Alt().I()].Flip(num1)
-	this.Piece_mask.ResetSquare(from)
-	this.stand_mask[P.I()].Flip(num1)
-	oldPiece := this.PieceAt(from)
+	state.Pieces_onboard[P.Alt().I()].Flip(num1)
+	state.Piece_mask.ResetSquare(from)
+	state.stand_mask[P.I()].Flip(num1)
+	oldPiece := state.PieceAt(from)
 	newPiece := oldPiece.CheckPromote(is_promote)
 	newPiece = newPiece.Plus(to.Minus(from))
 	num0 := oldPiece.Number()
-	this.SetPieceOf(num0, newPiece)
-	this.SetPieceOf(num1, target.Captured())
+	state.SetPieceOf(num0, newPiece)
+	state.SetPieceOf(num1, target.Captured())
 
 	oldPtypeO := oldPiece.PtypeO()
 	new_ptypeo := newPiece.PtypeO()
 	if new_ptypeo.GetPtype() == PAWN {
-		this.setPawn(P, to)
+		state.setPawn(P, to)
 	}
 	capturePtypeO := target.PtypeO()
 	if capturePtypeO.GetPtype() == PAWN {
-		this.clearPawn(P.Alt(), to)
+		state.clearPawn(P.Alt(), to)
 	}
-	this.stand_count[P.I()][capturePtypeO.GetPtype().Unpromote()-BASIC_MIN]++
-	this.Effects.ClearChangedEffects()
-	this.Effects.ClearEffectedChanged()
-	this.Effects.SetChangedPieces(this.EffectSquare(to))
-	this.Effects.DoEffect(NumBitmapEffectSub, true, this, capturePtypeO, to, num1)
-	this.Effects.DoEffect(NumBitmapEffectSub, true, this, oldPtypeO, from, num0)
-	this.SetBoard(from, PIECE_EMPTY)
-	this.Effects.DoBlockAt(NumBitmapEffectAdd, true, this, from, num0)
-	this.Effects.effectedNumTable.Set(num0, this.Effects.effectedNumTable.At(num1))
-	this.Effects.effectedNumTable.At(num1).Clear()
-	this.SetBoard(to, newPiece)
-	this.Effects.DoEffect(NumBitmapEffectAdd, true, this, new_ptypeo, to, num0)
+	state.stand_count[P.I()][capturePtypeO.GetPtype().Unpromote()-BASIC_MIN]++
+	state.Effects.ClearChangedEffects()
+	state.Effects.ClearEffectedChanged()
+	state.Effects.SetChangedPieces(state.EffectSquare(to))
+	state.Effects.DoEffect(NumBitmapEffectSub, true, state, capturePtypeO, to, num1)
+	state.Effects.DoEffect(NumBitmapEffectSub, true, state, oldPtypeO, from, num0)
+	state.SetBoard(from, PIECE_EMPTY)
+	state.Effects.DoBlockAt(NumBitmapEffectAdd, true, state, from, num0)
+	state.Effects.effectedNumTable.Set(num0, state.Effects.effectedNumTable.At(num1))
+	state.Effects.effectedNumTable.At(num1).Clear()
+	state.SetBoard(to, newPiece)
+	state.Effects.DoEffect(NumBitmapEffectAdd, true, state, new_ptypeo, to, num0)
 
 	if oldPtypeO == NewPtypeO(P, KING) {
-		this.makePinOpen(P)
+		state.makePinOpen(P)
 	} else {
 		lastD := UL
-		this.Pin_or_open[P.I()].Reset(num0)
-		this.Pin_or_open[P.I()].Reset(num1) // captured is not pin
-		this.recalcPinOpen(from, &lastD, P)
-		this.recalcPinOpen(to, &lastD, P)
+		state.Pin_or_open[P.I()].Reset(num0)
+		state.Pin_or_open[P.I()].Reset(num1) // captured is not pin
+		state.recalcPinOpen(from, &lastD, P)
+		state.recalcPinOpen(to, &lastD, P)
 	}
 	{
 		lastD := UL
-		this.Pin_or_open[P.Alt().I()].Reset(num0)
-		this.Pin_or_open[P.Alt().I()].Reset(num1) // captured is not pin
-		this.recalcPinOpen(from, &lastD, P.Alt())
-		this.recalcPinOpen(to, &lastD, P.Alt())
+		state.Pin_or_open[P.Alt().I()].Reset(num0)
+		state.Pin_or_open[P.Alt().I()].Reset(num1) // captured is not pin
+		state.recalcPinOpen(from, &lastD, P.Alt())
+		state.recalcPinOpen(to, &lastD, P.Alt())
 	}
-	this.promoted.Reset(num1)
-	this.Effects.Effected_mask[BLACK.I()].Reset(num1)
-	this.Effects.Effected_mask[WHITE.I()].Reset(num1)
+	state.promoted.Reset(num1)
+	state.Effects.Effected_mask[BLACK.I()].Reset(num1)
+	state.Effects.Effected_mask[WHITE.I()].Reset(num1)
 	if is_promote {
-		this.promoted.Set(num0)
+		state.promoted.Set(num0)
 		if num0 < PAWN.IndexLimit() {
-			this.clearPawn(P, to)
+			state.clearPawn(P, to)
 		}
 	}
-	this.finishMoveEffects(from, to, num0, pin_or_open_backup)
+	state.finishMoveEffects(from, to, num0, pin_or_open_backup)
 }
 
 func (state *NumEffectState) finishMoveEffects(from, to Square, num uint, previousPins [2]PieceMask) {
@@ -2208,29 +2208,29 @@ func (state *NumEffectState) finishMoveEffects(from, to Square, num uint, previo
 	state.updateKing8Info(previousPins)
 }
 
-func (this *NumEffectState) makePinOpenDir(DIR Direction, target Square, pins *PieceMask, onBoard *PieceMask, defense Player) {
+func (state *NumEffectState) makePinOpenDir(DIR Direction, target Square, pins *PieceMask, onBoard *PieceMask, defense Player) {
 	offset := DIR.BlackOffset()
 	sq := target.MinusOffset(offset)
 	var num uint
 	for {
-		num = this.PieceAt(sq).Number()
+		num = state.PieceAt(sq).Number()
 		if !IsEmptyNum(num) {
 			break
 		}
 		sq = sq.MinusOffset(offset)
 	}
-	this.King_mobility[defense.I()][DIR.I()] = uint8(sq.I())
+	state.King_mobility[defense.I()][DIR.I()] = uint8(sq.I())
 	if IsEdgeNum(num) {
 		return
 	}
-	num1 := this.LongEffectNumTable().At(num).At(DIR)
+	num1 := state.LongEffectNumTable().At(num).At(DIR)
 	if IsPieceNum(uint(num1)) && onBoard.Test(uint(num1)) {
 		pins.Set(num)
 	}
 }
 
-func (this *NumEffectState) recalcPinOpen(changed Square, lastDir *Direction, defense Player) {
-	target := this.KingSquare(defense)
+func (state *NumEffectState) recalcPinOpen(changed Square, lastDir *Direction, defense Player) {
+	target := state.KingSquare(defense)
 	//#ifdef ALLOW_KING_ABSENCE
 	//      if (isPieceStand(target))
 	//	return;
@@ -2243,55 +2243,55 @@ func (this *NumEffectState) recalcPinOpen(changed Square, lastDir *Direction, de
 	shortD := longD.LongToShort()
 	{
 		// reset old pins
-		oldPos := Square(this.King_mobility[defense.I()][shortD.I()])
-		oldNum := this.PieceAt(oldPos).Number()
+		oldPos := Square(state.King_mobility[defense.I()][shortD.I()])
+		oldNum := state.PieceAt(oldPos).Number()
 		if IsPieceNum(oldNum) {
-			this.Pin_or_open[defense.I()].Reset(oldNum)
+			state.Pin_or_open[defense.I()].Reset(oldNum)
 		}
 	}
 	offset := longD.BlackOffset()
 	sq := target.MinusOffset(offset)
-	num := this.PieceAt(sq).Number()
-	for ; IsEmptyNum(num); num = this.PieceAt(sq).Number() {
+	num := state.PieceAt(sq).Number()
+	for ; IsEmptyNum(num); num = state.PieceAt(sq).Number() {
 		sq = sq.MinusOffset(offset)
 	}
-	this.King_mobility[defense.I()][shortD.I()] = uint8(sq.I())
+	state.King_mobility[defense.I()][shortD.I()] = uint8(sq.I())
 	if IsEdgeNum(num) {
 		return
 	}
-	num1 := this.LongEffectNumTable().At(num).At(shortD)
-	if IsPieceNum(uint(num1)) && this.PiecesOnBoard(defense.Alt()).Test(uint(num1)) {
-		this.Pin_or_open[defense.I()].Set(num)
+	num1 := state.LongEffectNumTable().At(num).At(shortD)
+	if IsPieceNum(uint(num1)) && state.PiecesOnBoard(defense.Alt()).Test(uint(num1)) {
+		state.Pin_or_open[defense.I()].Set(num)
 	}
 }
 
-func (this *NumEffectState) makePinOpen(defense Player) {
+func (state *NumEffectState) makePinOpen(defense Player) {
 	pins := PieceMask(0)
 	//#ifdef ALLOW_KING_ABSENCE
 	// if(isPieceStand(kingSqure(defense))) return pins;
 	//#endif
-	mask := this.PiecesOnBoard(defense.Alt())
+	mask := state.PiecesOnBoard(defense.Alt())
 	for _, Dir := range SHORT8_DIRECTIONS {
-		this.makePinOpenDir(Dir, this.KingSquare(defense), &pins, &mask, defense)
+		state.makePinOpenDir(Dir, state.KingSquare(defense), &pins, &mask, defense)
 	}
-	this.Pin_or_open[defense.I()] = pins
+	state.Pin_or_open[defense.I()] = pins
 
 }
 
-func (this *NumEffectState) makeKing8Info(P Player) {
+func (state *NumEffectState) makeKing8Info(P Player) {
 	//#ifdef ALLOW_KING_ABSENCE
 	//  if (isPieceStand(kingSquare(P)))
 	//    return;
 	//#endif
-	this.King8infos[P.I()] = NewKing8Info(P, this)
+	state.King8infos[P.I()] = NewKing8Info(P, state)
 }
 
-func (this *NumEffectState) updateKing8Info(pin_or_open_backup [2]PieceMask) {
+func (state *NumEffectState) updateKing8Info(pin_or_open_backup [2]PieceMask) {
 	for _, pl := range COLORS {
-		var bm = this.ChangedSquare()
-		if bm.AnyInRange(Board_Mask_Table3x3.Mask(this.KingSquare(pl))) ||
-			this.Pin_or_open[pl.I()] != pin_or_open_backup[pl.I()] {
-			this.makeKing8Info(pl)
+		var bm = state.ChangedSquare()
+		if bm.AnyInRange(Board_Mask_Table3x3.Mask(state.KingSquare(pl))) ||
+			state.Pin_or_open[pl.I()] != pin_or_open_backup[pl.I()] {
+			state.makeKing8Info(pl)
 		}
 	}
 }

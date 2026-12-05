@@ -17,16 +17,16 @@ type KifuInfo struct {
 	LastMoveInt string `json:"lastMoveInt"`
 }
 
-func (this *KifuInfo) GetTitle() string {
-	return html.EscapeString(this.Title)
+func (info *KifuInfo) GetTitle() string {
+	return html.EscapeString(info.Title)
 }
 
-func (this *KifuInfo) GetBlackPlayer() string {
-	return html.EscapeString(this.BlackPlayer)
+func (info *KifuInfo) GetBlackPlayer() string {
+	return html.EscapeString(info.BlackPlayer)
 }
 
-func (this *KifuInfo) GetWhitePlayer() string {
-	return html.EscapeString(this.WhitePlayer)
+func (info *KifuInfo) GetWhitePlayer() string {
+	return html.EscapeString(info.WhitePlayer)
 }
 
 func piecesInHand(P osl.Player, state *osl.NumEffectState) string {

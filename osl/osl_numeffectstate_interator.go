@@ -28,12 +28,12 @@ func NewPM64(st_ *NumEffectState, mask_ PieceMask) *PM64 {
 }
 
 // Returns Piece,ok
-func (this *PM64) Next() (Piece, bool) {
-	if this.mask == PieceMask(0) {
+func (mask *PM64) Next() (Piece, bool) {
+	if mask.mask == PieceMask(0) {
 		return PIECE_INVALID, false
 	}
-	ret := this.st.PieceOf(uint(this.mask.Bsf()))
-	this.mask &= (this.mask - 1)
+	ret := mask.st.PieceOf(uint(mask.mask.Bsf()))
+	mask.mask &= (mask.mask - 1)
 	return ret, true
 }
 
@@ -59,14 +59,14 @@ func NewIM64(mask_ PieceMask) *IM64 {
 }
 
 // Returns int, ok
-func (this *IM64) Next() (int, bool) {
-	if this.mask == PieceMask(0) {
+func (mask *IM64) Next() (int, bool) {
+	if mask.mask == PieceMask(0) {
 		return int(math.MaxInt64), false
 	}
-	ret := this.mask.Bsf()
+	ret := mask.mask.Bsf()
 	// Clear the lowest set bit. Go recognizes this as BLSR on GOAMD64=v3.
 	// A Ryzen 9 benchmark showed no measurable gain for this iterator at v3.
-	this.mask &= (this.mask - 1)
+	mask.mask &= (mask.mask - 1)
 	return ret, true
 }
 
@@ -94,12 +94,12 @@ func NewSM64(st_ *NumEffectState, mask_ PieceMask) *SM64 {
 }
 
 // Iterate to the next value. If no more value, returns false.
-func (this *SM64) Next() (Square, bool) {
-	if this.mask == PieceMask(0) {
+func (mask *SM64) Next() (Square, bool) {
+	if mask.mask == PieceMask(0) {
 		return SQUARE_INVALID, false
 	}
-	ret := this.st.PieceOf(uint(this.mask.Bsf())).Square()
-	this.mask &= (this.mask - 1)
+	ret := mask.st.PieceOf(uint(mask.mask.Bsf())).Square()
+	mask.mask &= (mask.mask - 1)
 	return ret, true
 }
 
