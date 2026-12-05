@@ -13,18 +13,6 @@ func BoolToInt(b bool) int {
 	}
 }
 
-func BoolToUint64(b bool) uint64 {
-	if b {
-		return 1
-	} else {
-		return 0
-	}
-}
-
-func IntToBool(i int) bool {
-	return i != 0
-}
-
 func Abs(a int) int {
 	if a >= 0 {
 		return a
@@ -34,14 +22,6 @@ func Abs(a int) int {
 }
 
 func MaxInt(a, b int) int {
-	if a >= b {
-		return a
-	} else {
-		return b
-	}
-}
-
-func MaxUInt(a, b uint) uint {
 	if a >= b {
 		return a
 	} else {
@@ -112,18 +92,6 @@ func IfElseFloat64(cond bool, a, b float64) float64 {
 		return a
 	} else {
 		return b
-	}
-}
-
-func FillInt(slice []int, v int) {
-	for i := range slice {
-		slice[i] = v
-	}
-}
-
-func FillUint8(slice []uint8, v uint8) {
-	for i := range slice {
-		slice[i] = v
 	}
 }
 

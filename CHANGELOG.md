@@ -15,6 +15,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 - Removed `osl/eval` and its subpackages, including the OSL weight reader.
 - Removed `misc.Gpsfish_home`, `osl.Algebraic`, `osl.QuadInt`, and `osl.QuadIntPair`.
+- Removed five helpers from `misc`: `BoolToUint64`, `IntToBool`, `MaxUInt`, `FillInt`, and `FillUint8`.
 
 ### Fixed
 
