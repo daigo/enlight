@@ -514,6 +514,27 @@ func TestJudgeMoveAfterRookPinsGold(t *testing.T) {
 	assert.Equal(t, MoveSelfCheck, state.JudgeMove(exposesKing))
 }
 
+func TestJudgeMovePinnedCaptureAndKnightJump(t *testing.T) {
+	state := place(BLACK, WHITE, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(7, 7), KING)
+		st.SetPiece(BLACK, NewSquare(5, 5), BISHOP)
+		st.SetPiece(WHITE, NewSquare(3, 3), BISHOP)
+		st.SetPiece(WHITE, NewSquare(1, 1), KING)
+	})
+	for _, promote := range []bool{false, true} {
+		capture := NewMove(NewSquare(5, 5), NewSquare(3, 3), BISHOP, BISHOP, promote, BLACK)
+		assert.Equal(t, MoveLegal, state.JudgeMove(capture))
+	}
+	state = place(BLACK, WHITE, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(5, 9), KING)
+		st.SetPiece(BLACK, NewSquare(5, 5), KNIGHT)
+		st.SetPiece(WHITE, NewSquare(5, 1), ROOK)
+		st.SetPiece(WHITE, NewSquare(1, 1), KING)
+	})
+	jump := NewMove(NewSquare(5, 5), NewSquare(4, 3), KNIGHT, PTYPE_EMPTY, true, BLACK)
+	assert.Equal(t, MoveSelfCheck, state.JudgeMove(jump))
+}
+
 func TestJudgeMove_selfCheck(t *testing.T) {
 	assert := assert.New(t)
 

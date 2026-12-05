@@ -63,8 +63,12 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 			if king.IsOnBoard() && attackedSquare != king && !this.InCheck(opponent) {
 				return MoveLegal
 			}
-		} else if !this.IsPinOrOpen(this.Turn(), this.PieceAt(move.From())) {
-			// Moving an unpinned piece other than the king cannot expose a safe king.
+		} else {
+			player := this.Turn()
+			piece := this.PieceAt(move.From())
+			if this.IsPinOrOpen(player, piece) && !this.PinnedCanMoveTo(player, piece, move.To()) {
+				return MoveSelfCheck
+			}
 			return MoveLegal
 		}
 	}
