@@ -171,3 +171,18 @@ func TestPtypeIsMajor(t *testing.T) {
 }
 
 /* vim: set ts=4 sw=4 ft=go : */
+
+func TestPromotedRookCaptureValue(t *testing.T) {
+	want := PROOK.Value() + ROOK.Value()
+	if got := PROOK.CaptureValue(); got != want {
+		t.Fatalf("promoted rook capture value = %d, want %d", got, want)
+	}
+}
+
+func TestCaptureValueForEmptyAndEdge(t *testing.T) {
+	for _, pt := range []Ptype{PTYPE_EMPTY, PTYPE_EDGE} {
+		if got := pt.CaptureValue(); got != 0 {
+			t.Errorf("CaptureValue(%v) = %d, want 0", pt, got)
+		}
+	}
+}

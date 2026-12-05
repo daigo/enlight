@@ -1043,16 +1043,6 @@ var (
 	evVal = [PTYPE_SIZE]int{
 		0, 0, 768, 768, 768, 768, 1472, 1664,
 		12800, 768, 128, 512, 512, 704, 1024, 1216}
-
-	cvVal = [PTYPE_SIZE]int{
-		0, 0,
-		evVal[2] + evVal[10], evVal[3] + evVal[11],
-		evVal[4] + evVal[12], evVal[4] + evVal[13],
-		evVal[6] + evVal[14], evVal[7] + evVal[14],
-		evVal[8] * 2, evVal[9] * 2,
-		evVal[10] * 2, evVal[11] * 2,
-		evVal[12] * 2, evVal[13] * 2,
-		evVal[14] * 2, evVal[15] * 2}
 )
 
 func (ptype Ptype) Value() int {
@@ -1060,7 +1050,10 @@ func (ptype Ptype) Value() int {
 }
 
 func (ptype Ptype) CaptureValue() int {
-	return cvVal[ptype.I()]
+	if ptype < PIECE_MIN {
+		return 0
+	}
+	return ptype.Value() + ptype.Unpromote().Value()
 }
 
 func (ptype Ptype) String() string {
