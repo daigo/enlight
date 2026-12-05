@@ -474,6 +474,34 @@ func TestJudgeMove_illegal(t *testing.T) {
 	assert.Equal(MoveIllegal, nifu.JudgeMove(NewDropMove(NewSquare(5, 3), PAWN, BLACK)))
 }
 
+func TestJudgeKingEscapeFromRook(t *testing.T) {
+	from := NewSquare(5, 5)
+	state := place(BLACK, WHITE, func(st *NumEffectState) {
+		st.SetPiece(BLACK, from, KING)
+		st.SetPiece(WHITE, NewSquare(5, 4), ROOK)
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+	})
+	for _, pos := range []*NumEffectState{state, state.Rotate180()} {
+		for _, tc := range []struct {
+			name    string
+			to      Square
+			capture Ptype
+			want    MoveJudgment
+		}{
+			{"retreat along the rook file", NewSquare(5, 6), PTYPE_EMPTY, MoveSelfCheck},
+			{"step off the file", NewSquare(4, 5), PTYPE_EMPTY, MoveLegal},
+			{"capture the undefended rook", NewSquare(5, 4), ROOK, MoveLegal},
+		} {
+			to := tc.to
+			if pos.Turn() == WHITE {
+				to = to.Rotate180()
+			}
+			move := NewMove(from, to, KING, tc.capture, false, pos.Turn())
+			assert.Equal(t, tc.want, pos.JudgeMove(move), "%s: %v", tc.name, move)
+		}
+	}
+}
+
 func TestJudgeMoveAfterRookPinsGold(t *testing.T) {
 	state := place(WHITE, BLACK, func(st *NumEffectState) {
 		st.SetPiece(BLACK, NewSquare(5, 9), KING)

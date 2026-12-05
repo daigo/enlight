@@ -57,6 +57,15 @@ func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
 	if !this.IsValidMove(move, false) {
 		return MoveIllegal
 	}
+	if move.Ptype() == KING && !move.IsDrop() {
+		// A validated king move goes to a neighbor. Liberty also accounts for
+		// attacks that extend through the square the king vacates.
+		dir := Board_Table.GetShort8Unsafe(this.Turn(), move.From(), move.To())
+		if this.King8Info(this.Turn()).Liberty()&(1<<dir) != 0 {
+			return MoveLegal
+		}
+		return MoveSelfCheck
+	}
 	if move.Ptype() != KING && !this.InCheckForTurn() {
 		if move.IsDrop() {
 			// Adding a piece cannot expose its own king. Only a pawn drop needs a mate test.
