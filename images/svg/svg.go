@@ -78,7 +78,7 @@ func GenerateFromState(state *osl.NumEffectState, lastMove osl.Move, info *KifuI
 		}
 		if lastMove.IsValid() {
 			fmt.Fprintf(&b, `<text x="%d" y="%d">`, x, y)
-			koma := osl.BlackWhiteString(lastMove.Player(), "☗", "☖")
+			koma := osl.BlackWhite(lastMove.Player(), "☗", "☖")
 			fmt.Fprintf(&b, `図は%s%sまで`,
 				koma,
 				kanji.ShowMove(lastMove))

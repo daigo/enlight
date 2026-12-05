@@ -42,7 +42,7 @@ func MakeEffect(pl Player, num uint) NumBitmapEffect {
 
 func PlayerEffect(pl Player) NumBitmapEffect {
 	ret := NewNumBitmapEffect()
-	i := BlackWhiteUint(pl, 48, 56)
+	i := BlackWhite[uint](pl, 48, 56)
 	ret.pm.Flip(i)
 	return ret
 }
@@ -1910,7 +1910,7 @@ func (this *NumEffectState) CanDeclareWin() bool {
 	// Y(pos) = 1 - 3 for BLACK
 	// Y(pos) = 7 - 9 for WHITE
 	y := myKingSquare.Y()
-	enemyCampMin := BlackWhiteInt(Turn, 1, 7)
+	enemyCampMin := BlackWhite(Turn, 1, 7)
 	enemyCampMax := enemyCampMin + 2
 
 	if (y < enemyCampMin) || (y > enemyCampMax) {
@@ -1946,7 +1946,7 @@ func (this *NumEffectState) CanDeclareWin() bool {
 		this.CountPiecesOnStand(Turn, LANCE) +
 		this.CountPiecesOnStand(Turn, PAWN)
 
-	level := BlackWhiteInt(Turn, 28, 27)
+	level := BlackWhite(Turn, 28, 27)
 	if onEnemyCamp+onStand < level {
 		return false
 	}

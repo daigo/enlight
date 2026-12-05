@@ -74,7 +74,7 @@ func SfenBoardAndHands(state *NumEffectState) string {
 			buf.WriteByte('/')
 		}
 	}
-	buf.WriteString(BlackWhiteString(state.Turn(), " b ", " w "))
+	buf.WriteString(BlackWhite(state.Turn(), " b ", " w "))
 	hasAny := false
 	for _, pl := range COLORS {
 		for _, ptype := range PieceStandOrder {

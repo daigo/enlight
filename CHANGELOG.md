@@ -30,6 +30,8 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Changed
 
+- Use `osl.BlackWhite` in place of `BlackWhiteInt`, `BlackWhiteDir`, `BlackWhiteBool`, `BlackWhiteUint`, and `BlackWhiteString`. For untyped integer constants that must return `uint`, use `osl.BlackWhite[uint]`.
+
 - Static exchange evaluation now scans the remaining attackers once per turn and continues until a side runs out of eligible captures.
 - `make fullcoverage.html` now uses Go's coverage tool and the combined profile from Ginkgo. It no longer requires `gover`.
 - `make lint` now runs golangci-lint and saves the output in `lint.log`. CI reports lint findings on changed lines.

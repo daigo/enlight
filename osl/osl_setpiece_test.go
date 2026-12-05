@@ -46,7 +46,7 @@ func TestSetPieceInvalidType(t *testing.T) {
 func TestSetPieceKingSlots(t *testing.T) {
 	state := NewNumEffectState()
 	for _, player := range []Player{WHITE, BLACK} {
-		pos := NewSquare(5, BlackWhiteInt(player, 9, 1))
+		pos := NewSquare(5, BlackWhite(player, 9, 1))
 		state.SetPiece(player, pos, KING)
 		assert.Equal(t, player.KingIndex(), state.PieceAt(pos).Number())
 		used := state.UsedMask()

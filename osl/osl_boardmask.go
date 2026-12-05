@@ -397,7 +397,7 @@ func NewPromotion37Mask() *Promotion37Mask {
 	ret := new(Promotion37Mask)
 	for _, p := range COLORS {
 		ret.data[p.I()].Clear()
-		rank := BlackWhiteInt(p, 3, 7)
+		rank := BlackWhite(p, 3, 7)
 		for x := 1; x <= 9; x++ {
 			ret.data[p.I()].SetSquare(NewSquare(x, rank))
 		}

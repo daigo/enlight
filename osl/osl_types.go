@@ -138,49 +138,12 @@ func (player Player) IsWhite() bool {
 	return player == WHITE
 }
 
-// P.IsBlack() ? blackValue : whiteValue
-func BlackWhiteInt(P Player, blackValue int, whiteValue int) int {
-	if P.IsBlack() {
+// BlackWhite returns blackValue for BLACK and whiteValue otherwise.
+func BlackWhite[T any](p Player, blackValue, whiteValue T) T {
+	if p.IsBlack() {
 		return blackValue
-	} else {
-		return whiteValue
 	}
-}
-
-// P.IsBlack() ? blackValue : whiteValue
-func BlackWhiteDir(P Player, blackValue Direction, whiteValue Direction) Direction {
-	if P.IsBlack() {
-		return blackValue
-	} else {
-		return whiteValue
-	}
-}
-
-// P.IsBlack() ? blackValue : whiteValue
-func BlackWhiteBool(P Player, blackValue bool, whiteValue bool) bool {
-	if P.IsBlack() {
-		return blackValue
-	} else {
-		return whiteValue
-	}
-}
-
-// P.IsBlack() ? blackValue : whiteValue
-func BlackWhiteUint(P Player, blackValue uint, whiteValue uint) uint {
-	if P.IsBlack() {
-		return blackValue
-	} else {
-		return whiteValue
-	}
-}
-
-// P.IsBlack() ? blackValue : whiteValue
-func BlackWhiteString(P Player, blackValue string, whiteValue string) string {
-	if P.IsBlack() {
-		return blackValue
-	} else {
-		return whiteValue
-	}
+	return whiteValue
 }
 
 /**

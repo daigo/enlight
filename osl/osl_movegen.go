@@ -41,7 +41,7 @@ func (g *boardMoveGenerator) lance(p Piece) {
 			if CanPromote(g.player, to) {
 				g.action.Add(NewMovePiece(from, to, p1, LANCE, true, g.player), MOVEMASK_PROMOTION|MOVEMASK_CAPTURE)
 			}
-			if BlackWhiteBool(g.player, to.Y() >= 3, to.Y() <= 7) {
+			if BlackWhite(g.player, to.Y() >= 3, to.Y() <= 7) {
 				g.action.Add(NewMovePiece(from, to, p1, LANCE, false, g.player), MOVEMASK_CAPTURE)
 			}
 		}
@@ -50,7 +50,7 @@ func (g *boardMoveGenerator) lance(p Piece) {
 				if !g.noCapturePromotion {
 					g.action.Add(NewMove(from, to, LANCE, PTYPE_EMPTY, true, g.player), MOVEMASK_PROMOTION|MOVEMASK_NO_CAPTURE)
 				}
-				if BlackWhiteBool(g.player, to.Y() < 3, to.Y() > 7) {
+				if BlackWhite(g.player, to.Y() < 3, to.Y() > 7) {
 					continue
 				}
 			}
@@ -148,7 +148,7 @@ func PieceOnBoard_generatePiecePtype(P Player, T Ptype, state *NumEffectState, p
 			if T.IsBetterToPromote() {
 				return // PAWN, BISHOP, ROOK
 			}
-			y := BlackWhiteInt(P, target.Y(), 10-target.Y())
+			y := BlackWhite(P, target.Y(), 10-target.Y())
 			if (T.M()&(LANCE.M()|KNIGHT.M())) != 0 && y != 3 {
 				return
 			}
@@ -200,7 +200,7 @@ func (g *boardMoveGenerator) long(move directionalMove, p Piece, ptr int, ptype 
 		if move.promotion == CanPromoteType || (move.promotion == MayPromoteType && cd) {
 			if move.promotion == MayPromoteType {
 				// promoteできない数
-				count := BlackWhiteInt(g.player, move.from.Y()-4, 6-move.from.Y())
+				count := BlackWhite(g.player, move.from.Y()-4, 6-move.from.Y())
 				for i := 0; i < count; i++ {
 					if ptr == limitPtr {
 						p1 := g.state.PieceAt(Square(limitPtr))
@@ -414,7 +414,7 @@ func Drop_generate(P Player, state *NumEffectState, action Action) {
 		if limit3 == 0 {
 			continue
 		}
-		sq := NewSquare(x, BlackWhiteInt(P, 1, 9))
+		sq := NewSquare(x, BlackWhite(P, 1, 9))
 		if state.PieceAt(sq).IsEmpty() {
 			for i := 0; i < limit1; i++ {
 				action.Add(NewDropMove(sq, move_base[i], P), MOVEMASK_DROP)
@@ -509,7 +509,7 @@ func Capture_generateIsCapture(isCapture bool, P Player, state *NumEffectState, 
 				if T.IsBetterToPromote() {
 					continue // PAWN, BISHOP, ROOK
 				}
-				y := BlackWhiteInt(P, target.Y(), 10-target.Y())
+				y := BlackWhite(P, target.Y(), 10-target.Y())
 				if (T == LANCE || T == KNIGHT) && y != 3 {
 					continue
 				}
@@ -722,9 +722,9 @@ func blockingU(P Player, state *NumEffectState, pos Square) bool {
 		if !ok {
 			break
 		}
-		if BlackWhiteBool(P, from.Y() >= pos.Y(), pos.Y() >= from.Y()) {
+		if BlackWhite(P, from.Y() >= pos.Y(), pos.Y() >= from.Y()) {
 			shadowPos := pos.PlusOffset(Board_Table.GetShortOffsetSquare(from, pos))
-			if !BlackWhiteBool(P, shadowPos.Y() <= pos.Y(), pos.Y() <= shadowPos.Y()) {
+			if !BlackWhite(P, shadowPos.Y() <= pos.Y(), pos.Y() <= shadowPos.Y()) {
 				log.Panicf("Invalid state: %v, %v, %v", P, shadowPos, pos)
 			}
 			p := state.PieceAt(shadowPos)
@@ -850,13 +850,13 @@ func addEffectToKing_generateOpenOrCapture(P Player, mustCareSilver bool, state 
 			log.Panicf("Invalid status: %v", p1)
 		}
 		target_next := target.MinusOffset(Board_Table.GetShort8OffsetUnsafe(p.Square(), target))
-		if BlackWhiteBool(P, p1.PieceIsBlack(), !p1.PieceIsBlack()) {
+		if BlackWhite(P, p1.PieceIsBlack(), !p1.PieceIsBlack()) {
 			// open attack
 			generatePieceExceptDir(P, state, p1, d.PrimDir(), action)
 			// p1がtarget_nextに利きを持つ
 			if state.HasEffectByPiece(p1, target_next) {
 				// silverが斜め下に利きを持つ場合は「成らず」しか生成しない
-				if mustCareSilver && p1.Ptype() == SILVER && BlackWhiteBool(P, target.Y() > mid.Y(), target.Y() < mid.Y()) {
+				if mustCareSilver && p1.Ptype() == SILVER && BlackWhite(P, target.Y() > mid.Y(), target.Y() < mid.Y()) {
 					// pinの場合は動ける可能性はない
 					if !state.IsPinOrOpen(P, p1) {
 						if state.PieceAt(target_next) != PIECE_EMPTY {

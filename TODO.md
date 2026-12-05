@@ -55,8 +55,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
       `makeDropMove`/`makeCaptureMove` in `osl/osl_position.go`.
 - [x] Group the shared on-board move generator arguments and direction settings.
       Keep the exported move generation functions compatible with existing callers.
-- [ ] Collapse `BlackWhite{Int,Dir,Bool,Uint,String}` (osl_types.go:142-184)
-      into one generic `func BlackWhite[T any](p Player, b, w T) T`.
+- [x] Replace the five type-specific player selectors with `BlackWhite[T any]`.
 - [ ] Rename `this` receivers to short idiomatic names (mechanical, big diff —
       dedicated commit).
 - [ ] Delete dead code: `dirToOffset81`,
@@ -69,3 +68,16 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [ ] Note: `cmd/enlight/enlight.go` is an 11-line stub and the top-level
       Stockfish port (`Position`/`do_move`) is non-functional scaffolding —
       decide whether to grow or prune it.
+
+## 7. Go generics refactoring candidates
+
+- [ ] Replace the two `misc.IfElseInt` calls in `inaniwa/inaniwa.go` with `osl.BlackWhite(enemy, ...)`.
+      Those calls are the only repository uses of `IfElseInt`. Review both exported selectors, `IfElseInt` and `IfElseFloat64`, for deprecation.
+- [ ] Use Go's built-in `min` and `max` at the `misc.MinInt` and `misc.MaxInt` call sites.
+      These built-ins also accept `time.Duration`. The four exported helpers in `misc/misc.go` can delegate to them for compatibility.
+- [ ] Use `slices.SortFunc` for `handOrder` in `osl/csa/show_state.go`.
+      Compare two `osl.Ptype` values by CSA name with `cmp.Compare`. Preserve the output order `FU, GI, HI, KA, KE, KI, KY`.
+- [ ] Use `slices.Clone` in `HandicapKeys` in `osl/osl_handicap.go`. Each caller needs an independent copy in the documented order.
+- [ ] Evaluate a shared `iter.Seq[T]` for piece-mask traversal in `osl/osl_numeffectstate_interator.go`.
+      The three iterators visit the same bits and return a piece number, piece, or square.
+      Preserve ascending bit order and each existing `Next` method's end value. Benchmark move generation before adopting it.
