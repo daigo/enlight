@@ -10,34 +10,28 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
       Silently disables guards at `osl/psn/psn.go:133`, `osl/usi/usi.go:73`
       (via `PtypeO.IsPiece`), and `osl/csa/csa.go:175`.
       Run the full suite after fixing — wide blast radius.
-- [ ] **CSA `PI` (hirate) lines load an empty board** — `osl/csa/csa.go:329`.
-      `state = osl.HIRATE()` rebinds the local pointer parameter inside
-      `parseLine`; the caller in `load()` (csa.go:289) never sees the hirate
-      setup. `game_record.go:358` does it correctly with `*state = *hirate`.
-      Add a test with a `PI` fixture (none of the current testdata uses `PI`).
+- [x] Fix CSA `PI` starting positions in the minimal reader. The reader now copies
+      the starting position into the caller’s state. `TestMinimalPI` covers standard and handicap positions.
 
 ## 2. Retire the old CSA reader
 
 - [ ] Port remaining callers of `CsaFileMinimal`/`parseLine` (`osl/csa/csa.go`)
       to `GameRecord`/`ParseGameRecord` (`osl/csa/game_record.go`), then delete
-      or thin the old path. The old reader carries the `PI` bug, an unguarded
-      `s[1]` index (csa.go:324, a bare `"P"` line panics), and an unchecked
-      `items[1]` in the floodgate-summary block (~csa.go:465).
+      or thin the old path. The old reader still indexes `s[1]` for a bare `"P"` line
+      and assumes that a floodgate summary contains a result field.
 
 ## 3. Repair build tooling / CI
 
-- [ ] `Makefile` `build` target: `go install` at repo root builds the library,
-      not the binary, so the `-X main.buildstamp`/`main.githash` ldflags do
-      nothing. Use `go install ./cmd/enlight`.
+- [x] Install the Enlight command from `make build`. The target now installs `./cmd/enlight`.
+- [ ] Resolve the unused build metadata. The Makefile sets `main.buildstamp` and
+      `main.githash`, but the command declares neither variable.
 - [ ] `make lint` invokes `gometalinter.v1` (archived 2018, no longer installed
-      by `make get`) — the CI test job fails on it. Adopt golangci-lint;
+      by `make get`). Adopt golangci-lint and
       exempt the top-level package's intentional snake_case Stockfish names.
 - [ ] `make fullcoverage.html` depends on `gover` (retired toolchain). Use
       native `go test -coverprofile` merging.
-- [ ] Rewrite `.gitlab-ci.yml` for modules: drop the GOPATH symlink dance,
-      pin the Go image (currently unpinned `golang:latest`).
-- [ ] Update `CLAUDE.md`: it still claims no go.mod, Glide vendoring,
-      Ginkgo v1, and a `make get` that installs golint/gox/gometalinter.
+- [x] Retire the GitLab CI setup. GitHub Actions now selects Go 1.27.x and runs the module build and tests.
+- [x] Update the repository guide for Go modules and Ginkgo v2. The project now keeps this guidance in `AGENTS.md`.
 - [ ] `test/base.go:15` still resolves test data via `$GOPATH`. Introduce an
       env var (e.g. `ENLIGHT_DATA_DIR`) with the old path as fallback.
 
@@ -45,11 +39,10 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 
 Same class as the recent `csa.StrToMove` hardening — return errors, never panic:
 
-- [ ] `osl/psn/psn.go:100,139,158` — `log.Panicf` in `StrToPos`/`StrToMove`/
-      `ShowPtype` on untrusted strings.
-- [ ] `osl/usi/usi.go` `ParseMoves` (~lines 241–263) — unchecked `words[0]`
-      indexing; a bare `"position"` or truncated sfen panics. (`ParseBoard`
-      has a `recover()`; `ParseMoves` has none.)
+- [ ] Return a parse error from `psn.StrToPos` when the input length is invalid.
+      `StrToMove` already checks the move length before it slices the string.
+      The formatter `ShowPtype` still panics on an unsupported piece type.
+- [x] Guard `ParseMoves` against incomplete USI positions. `TestIncompletePosition` covers bare `position` and truncated SFEN input.
 - [ ] `osl/record/kakinoki/kakinoki.go:184-185` — `tmp[1]` after `SplitN`
       panics on a space-less line; `:76` — `runes[0:2]` panics on a move
       string ending in a lone `成`.
