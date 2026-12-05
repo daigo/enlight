@@ -7,6 +7,18 @@ import (
 	"testing"
 )
 
+func TestStrToPos(t *testing.T) {
+	for _, input := range []string{"", "7", "7ff", "0a"} {
+		square, err := StrToPos(input)
+		assert.IsType(t, (*osl.ParseError)(nil), err, "input %q", input)
+		assert.Equal(t, osl.SQUARE_INVALID, square, "input %q", input)
+	}
+
+	square, err := StrToPos("7f")
+	assert.NoError(t, err)
+	assert.Equal(t, osl.NewSquare(7, 6), square)
+}
+
 func TestPsnMove(t *testing.T) {
 	assert := assert.New(t)
 

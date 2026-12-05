@@ -31,8 +31,7 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 
 Same class as the recent `csa.StrToMove` hardening — return errors, never panic:
 
-- [ ] Return a parse error from `psn.StrToPos` when the input length is invalid.
-      `StrToMove` already checks the move length before it slices the string.
+- [x] Return a parse error from `psn.StrToPos` when the input length is invalid.
       The formatter `ShowPtype` still panics on an unsupported piece type.
 - [x] Guard `ParseMoves` against incomplete USI positions. `TestIncompletePosition` covers bare `position` and truncated SFEN input.
 - [ ] `osl/record/kakinoki/kakinoki.go:184-185` — `tmp[1]` after `SplitN`

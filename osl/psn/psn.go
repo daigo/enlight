@@ -97,7 +97,7 @@ func ByteToPtypeO(char byte) (osl.PtypeO, error) {
 
 func StrToPos(str string) (osl.Square, error) {
 	if len(str) != 2 {
-		log.Panicf("Invalid pos str: %s", str)
+		return osl.SQUARE_INVALID, osl.NewParseError("Invalid square length: " + str)
 	}
 	x := str[0] - '0'
 	y := str[1] - 'a' + 1

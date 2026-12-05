@@ -13,6 +13,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- `psn.StrToPos` now returns a parse error for square strings shorter or longer than two bytes.
 - `Ptype.IsPiece()` now rejects empty squares, board edges, and undefined piece types. The PSN parser now rejects moves from empty squares.
 - The CSA game-record reader now applies handicap removals and reads Floodgate results in games without a result command.
 - The legacy CSA reader now returns errors for bare `P` lines and malformed Floodgate summaries.
