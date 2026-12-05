@@ -4,7 +4,8 @@
 
 ## Testing
 
-Put CSA files under `$GOPATH/src/gitlab.com/daigo/data/FILES/...`.
+Set `ENLIGHT_DATA_DIR` to the directory that contains your CSA game records.
+If the variable is empty or unset, benchmarks search `$GOPATH/src/gitlab.com/daigo/data/FILES`.
 
 `% make bench` runs the full test suite and benchmarks.
 

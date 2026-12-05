@@ -7,6 +7,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Added
 
+- Benchmarks can read CSA game records from the directory specified by `ENLIGHT_DATA_DIR`.
 - CI shows statement coverage in the workflow summary and provides the HTML coverage report for download.
 - `enlight -version` prints the build time and full Git commit hash supplied by `make build`. Missing values appear as `unknown`.
 

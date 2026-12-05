@@ -9,8 +9,6 @@ import (
 
 type TestFunc func(t *testing.B, filename string)
 
-var pwd = filepath.Join(os.Getenv("GOPATH"), "src", "gitlab.com", "daigo", "enlight")
-
 func collectFiles(root string, n int) ([]string, error) {
 	var ret []string
 	var first string
@@ -55,7 +53,10 @@ func collectFiles(root string, n int) ([]string, error) {
 }
 
 func RunEach(t *testing.B, fn TestFunc) {
-	dir := filepath.Join(pwd, "..", "data", "FILES")
+	dir := os.Getenv("ENLIGHT_DATA_DIR")
+	if dir == "" {
+		dir = filepath.Join(os.Getenv("GOPATH"), "src", "gitlab.com", "daigo", "data", "FILES")
+	}
 	info, err := os.Stat(dir)
 	if os.IsNotExist(err) || (err == nil && !info.IsDir()) {
 		t.Skipf("Directory containing test data not found: %s", dir)

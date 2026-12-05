@@ -22,7 +22,7 @@ Before you run `make lint`, install the [golangci-lint v2.15.0 binary](https://g
 
 For a single Go test, run `go test -vet=off -run '^TestUsiMove$' ./osl/usi`. For a Ginkgo spec, use its description with `--focus`. From the root, run `go run github.com/onsi/ginkgo/v2/ginkgo --focus='build a NumEffectState from a USI line' ./osl/usi`. Use `make test` for the full CI test run.
 
-For benchmarks that call `test.RunEach`, set the `GOPATH` environment variable. Place the external CSA game records in `$GOPATH/src/gitlab.com/daigo/data/FILES`. These benchmarks skip when the directory is missing or contains no `.csa` files.
+For benchmarks that call `test.RunEach`, set `ENLIGHT_DATA_DIR` to the directory that contains the external CSA game records. If the variable is empty or unset, benchmarks search `$GOPATH/src/gitlab.com/daigo/data/FILES`. These benchmarks skip when the selected directory is missing or contains no `.csa` files.
 
 ## Code layout and conventions
 

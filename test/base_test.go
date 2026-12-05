@@ -8,10 +8,9 @@ import (
 
 func TestRunEachRepeatsSingleRecord(t *testing.T) {
 	root := t.TempDir()
-	old := pwd
-	pwd = filepath.Join(root, "enlight")
-	t.Cleanup(func() { pwd = old })
-	dir := filepath.Join(root, "data", "FILES")
+	t.Setenv("GOPATH", root)
+	t.Setenv("ENLIGHT_DATA_DIR", "")
+	dir := filepath.Join(root, "src", "gitlab.com", "daigo", "data", "FILES")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -38,6 +37,23 @@ func TestRunEachRepeatsSingleRecord(t *testing.T) {
 	})
 	if calls != b.N {
 		t.Fatalf("processed %d records, want %d", calls, b.N)
+	}
+}
+
+func TestRunEachUsesConfiguredDirectory(t *testing.T) {
+	t.Setenv("GOPATH", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("ENLIGHT_DATA_DIR", dir)
+	file := filepath.Join(dir, "custom.csa")
+	if err := os.WriteFile(file, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	testing.Benchmark(func(b *testing.B) {
+		RunEach(b, func(_ *testing.B, path string) { got = path })
+	})
+	if got != file {
+		t.Fatalf("processed %q, want %q", got, file)
 	}
 }
 

@@ -25,8 +25,7 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
       Go coverage profile.
 - [x] Retire the GitLab CI setup. GitHub Actions now selects Go 1.27.x and runs the module build and tests.
 - [x] Update the repository guide for Go modules and Ginkgo v2. The project now keeps this guidance in `AGENTS.md`.
-- [ ] `test/base.go:15` still resolves test data via `$GOPATH`. Introduce an
-      env var (e.g. `ENLIGHT_DATA_DIR`) with the old path as fallback.
+- [x] Let benchmarks use `ENLIGHT_DATA_DIR` for CSA records and keep the existing `GOPATH` fallback.
 
 ## 4. Harden parsers against malformed input
 
