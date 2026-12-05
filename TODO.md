@@ -73,8 +73,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 - [x] Use `osl.BlackWhite` for both Inaniwa rank selections. Keep the exported conditional helpers for general callers. `BenchmarkIsInaniwa` took 55.1 ns for both players before and after, with zero allocations.
 - [x] Use built-in `min` and `max` at integer call sites. Keep all four exported helpers as wrappers. The 5×5 mask table benchmark took 5.530 µs before and 5.539 µs after, with one allocation each.
-- [ ] Use `slices.SortFunc` for `handOrder` in `osl/csa/show_state.go`.
-      Compare two `osl.Ptype` values by CSA name with `cmp.Compare`. Preserve the output order `FU, GI, HI, KA, KE, KI, KY`.
+- [x] Use `slices.SortFunc` for CSA hand order. Sorting seven pieces took 49.2 ns and zero allocations, down from 89.4 ns and three allocations.
 - [ ] Use `slices.Clone` in `HandicapKeys` in `osl/osl_handicap.go`. Each caller needs an independent copy in the documented order.
 - [ ] Evaluate a shared `iter.Seq[T]` for piece-mask traversal in `osl/osl_numeffectstate_interator.go`.
       The three iterators visit the same bits and return a piece number, piece, or square.

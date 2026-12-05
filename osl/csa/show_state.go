@@ -21,8 +21,9 @@ package csa
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
-	"sort"
+	"slices"
 
 	"github.com/daigo/enlight/v2/osl"
 )
@@ -30,13 +31,15 @@ import (
 // handOrder lists the seven droppable Ptypes sorted by their CSA name in
 // ascending ASCII order (FU, GI, HI, KA, KE, KI, KY). This is the order in
 // which Ruby's Board#to_s (board.rb) emits pieces held in hand.
-var handOrder = func() [7]osl.Ptype {
+var handOrder = sortedHandOrder()
+
+func sortedHandOrder() [7]osl.Ptype {
 	order := osl.BasicNonKings
-	sort.Slice(order[:], func(i, j int) bool {
-		return osl.GetCsaName(order[i]) < osl.GetCsaName(order[j])
+	slices.SortFunc(order[:], func(a, b osl.Ptype) int {
+		return cmp.Compare(osl.GetCsaName(a), osl.GetCsaName(b))
 	})
 	return order
-}()
+}
 
 // ShowState renders state in CSA position notation, byte-identical to Ruby's
 // Board#to_s (board.rb:742-777): nine "P1".."P9" rank lines listing squares
