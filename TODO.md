@@ -57,12 +57,8 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
       Keep the exported move generation functions compatible with existing callers.
 - [x] Replace the five type-specific player selectors with `BlackWhite[T any]`.
 - [x] Rename `this` receivers to short Go names that match their types.
-- [ ] Delete dead code: `dirToOffset81`,
-      `Piece.IsOnBoardNotPromoted`, typo'd zero-ref exports `UnpromoteSalfe`
-      (osl_types.go:813) and `IsCaptureOrPrmotion` (:2134), the commented-out
-      C++ `FixedCapacityVector` block (osl_types.go:1632-1886), root
-      `dummy.go`'s blank `import _ "log"` (types.go:26), and
-      `using_tcp_connection` (move.go:38).
+- [x] Remove the unused OSL methods, direction table, and commented C++ vector implementation.
+      Remove the blank `log` import from `types.go` and the unused TCP flag from `move.go`.
 - [ ] `map[Move]bool` as a set in `osl_movegen_store.go` → `map[Move]struct{}`.
 - [ ] Note: `cmd/enlight/enlight.go` is an 11-line stub and the top-level
       Stockfish port (`Position`/`do_move`) is non-functional scaffolding —

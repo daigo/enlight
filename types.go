@@ -25,7 +25,6 @@ import (
 	"bytes"
 	"github.com/daigo/enlight/v2/misc"
 	"github.com/daigo/enlight/v2/osl"
-	_ "log"
 	"math"
 )
 

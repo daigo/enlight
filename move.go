@@ -36,10 +36,6 @@ const (
 	MOVE_NONE = osl.MOVE_INVALID
 )
 
-var (
-	using_tcp_connection = false
-)
-
 /// A move needs 16 bits to be stored
 ///
 /// bit  0- 5: destination square (from 0 to 63)
