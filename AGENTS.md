@@ -6,7 +6,7 @@ Enlight is a Go port of Stockfish for shogi (Japanese chess). It uses a Go port 
 
 Use Go 1.27 on a 64-bit target. Use the module path `github.com/daigo/enlight/v2` for internal imports, for example `github.com/daigo/enlight/v2/osl`. The checkout can live outside `GOPATH`.
 
-Run Make targets from the repository root. CI runs the first three commands in order. A separate CI job reports lint findings on lines changed by a pull request or push to `master`.
+Run Make targets from the repository root. CI runs `make get`, `make build`, and `make fullcoverage.html` in order. The workflow summary shows statement coverage and provides the HTML report under Artifacts as `coverage-report`. A separate CI job reports lint findings on lines changed by a pull request or push to `master`.
 
 | Command | Purpose |
 | --- | --- |
@@ -15,7 +15,7 @@ Run Make targets from the repository root. CI runs the first three commands in o
 | `make test` | Runs Ginkgo recursively with randomized suites and specs, coverage, traces, and race detection. It disables vet and fails on pending specs. |
 | `make bench` | Runs the test suite, then runs Go benchmarks with `-benchtime=3s`. |
 | `make lint` | Runs golangci-lint, prints its findings, and writes them to `lint.log`. |
-| `make fullcoverage.html` | Requires a separate installation of `gover`. Runs tests, generates the HTML report, and prints coverage by function. |
+| `make fullcoverage.html` | Runs the tests once and uses their combined `coverage.out` profile to generate the HTML report and print coverage by function. |
 | `make clean` | Runs Go cleanup and removes coverage files, logs, and editor test binaries. |
 
 Before you run `make lint`, install the [golangci-lint v2.15.0 binary](https://github.com/golangci/golangci-lint/releases/tag/v2.15.0) for your platform in a directory on your `PATH`.

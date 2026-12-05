@@ -22,12 +22,11 @@ build:
 test:
 	#@go test -i $(GOFLAGS) ./...
 	#@go test $(GOFLAGS) -v -short ./...
-	GOFLAGS=-vet=off ginkgo -r --randomize-all --randomize-suites --fail-on-pending --cover --trace --race
+	GOFLAGS=-vet=off ginkgo -r --randomize-all --randomize-suites --fail-on-pending --coverprofile=coverage.out --trace --race
 
 fullcoverage.html: test
-	gover
-	go tool cover -html=gover.coverprofile -o $@
-	go tool cover -func=gover.coverprofile
+	go tool cover -html=coverage.out -o $@
+	go tool cover -func=coverage.out
 
 .PHONY: bench
 bench: test

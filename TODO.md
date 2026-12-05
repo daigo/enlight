@@ -21,8 +21,8 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
       commit supplied by `make build`.
 - [x] Replace `gometalinter.v1` with golangci-lint. Allow Stockfish names with
       underscores in the root package.
-- [ ] `make fullcoverage.html` depends on `gover` (retired toolchain). Use
-      native `go test -coverprofile` merging.
+- [x] Generate `fullcoverage.html` and the function summary from Ginkgo's combined
+      Go coverage profile.
 - [x] Retire the GitLab CI setup. GitHub Actions now selects Go 1.27.x and runs the module build and tests.
 - [x] Update the repository guide for Go modules and Ginkgo v2. The project now keeps this guidance in `AGENTS.md`.
 - [ ] `test/base.go:15` still resolves test data via `$GOPATH`. Introduce an

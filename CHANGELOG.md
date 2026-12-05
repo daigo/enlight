@@ -7,6 +7,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Added
 
+- CI shows statement coverage in the workflow summary and provides the HTML coverage report for download.
 - `enlight -version` prints the build time and full Git commit hash supplied by `make build`. Missing values appear as `unknown`.
 
 ### Fixed
@@ -17,6 +18,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Changed
 
+- `make fullcoverage.html` now uses Go's coverage tool and the combined profile from Ginkgo. It no longer requires `gover`.
 - `make lint` now runs golangci-lint and saves the output in `lint.log`. CI reports lint findings on changed lines.
 - The legacy CSA readers now use the shared `GameRecord` parser. `CsaFileMinimal` and `CsaString` are deprecated. [Commit 8aaa7c5](https://github.com/daigo/enlight/commit/8aaa7c5c374dc7f55acc469e7d4ba18ed72b40a3)
 
