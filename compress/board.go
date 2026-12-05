@@ -363,9 +363,17 @@ func Decode(cb CompressedBoard) (*osl.NumEffectState, error) {
 	var kings [2]osl.Square
 	for _, pl := range osl.COLORS {
 		x, i = get(cb, i, 7)
+		if x < 1 || x > 81 {
+			return nil, fmt.Errorf("invalid king square %d", x)
+		}
 		sq := osl.Melt(int(x))
 		kings[pl.I()] = sq
-		ret.SetPiece(pl, sq, osl.KING)
+	}
+	if kings[0] == kings[1] {
+		return nil, fmt.Errorf("both kings occupy %v", kings[0])
+	}
+	for _, pl := range osl.COLORS {
+		ret.SetPiece(pl, kings[pl.I()], osl.KING)
 		npieces++
 	}
 

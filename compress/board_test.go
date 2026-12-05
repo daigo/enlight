@@ -16,6 +16,28 @@ func TestGetStopsAtBoardBoundary(t *testing.T) {
 	}
 }
 
+func TestDecodeRejectsOverlappingKings(t *testing.T) {
+	board := make(CompressedBoard, compressedBoardSize)
+	board[0] = countedVersion | 2
+	kingSquare := uint32(osl.NewSquare(5, 5).Compress())
+	set(board, 1, kingSquare)
+	set(board, 8, kingSquare)
+	if _, err := Decode(board); err == nil {
+		t.Error("Decode accepted both kings on square 55")
+	}
+}
+
+func TestDecodeRejectsInvalidKingSquare(t *testing.T) {
+	for _, square := range []uint32{0, 82, 127} {
+		board := make(CompressedBoard, compressedBoardSize)
+		set(board, 1, 41)
+		set(board, 8, square)
+		if _, err := Decode(board); err == nil {
+			t.Errorf("accepted king square %d", square)
+		}
+	}
+}
+
 func TestHirate(t *testing.T) {
 	assert := assert.New(t)
 
