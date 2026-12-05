@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- IsPawnDropCheckmate returns false when the drop leaves the moving king in check.
 - NumberOfLegalMoves includes legal replies that decline promotion.
 - The USI reader returns a parse error when either king is missing from the board.
 - `usi.StrToMoves` now returns an error with the move number and text for an illegal move.

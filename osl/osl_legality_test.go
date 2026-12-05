@@ -692,3 +692,19 @@ func TestCheckRepliesIncludeOptionalPawnNonpromotion(t *testing.T) {
 		}
 	}
 }
+
+func TestPawnDropMateRequiresEscapingOwnCheck(t *testing.T) {
+	state := place(BLACK, BLACK, func(st *NumEffectState) {
+		st.SetPiece(BLACK, NewSquare(7, 1), KING)
+		st.SetPiece(BLACK, NewSquare(8, 3), PROOK)
+		st.SetPiece(WHITE, NewSquare(9, 1), KING)
+		st.SetPiece(WHITE, NewSquare(7, 9), ROOK)
+	})
+	drop := NewDropMove(NewSquare(9, 2), PAWN, BLACK)
+	if got := state.JudgeMove(drop); got != MoveSelfCheck {
+		t.Fatalf("pawn drop judgment %v, want MoveSelfCheck", got)
+	}
+	if state.IsPawnDropCheckmate(drop) {
+		t.Error("pawn drop that leaves the mover in check classified as pawn-drop checkmate")
+	}
+}

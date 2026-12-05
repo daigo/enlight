@@ -136,18 +136,8 @@ func (state *NumEffectState) pawnDropNeedsMateTest(to Square) bool {
 // that is not a legal pawn drop yields false, and the predicate never panics on arbitrary
 // input.
 func (state *NumEffectState) IsPawnDropCheckmate(move Move) bool {
-	if !isSafelyValid(move) {
-		return false
-	}
-	if !move.IsDrop() || move.Ptype() != PAWN {
-		return false
-	}
-	if !state.validMoveForTurn(move) || !state.pawnDropNeedsMateTest(move.To()) {
-		return false
-	}
-	clone := state.Copy()
-	clone.applyValidatedMove(move)
-	return clone.IsCheckmate()
+	return isSafelyValid(move) && move.IsDrop() && move.Ptype() == PAWN &&
+		state.JudgeMove(move) == MovePawnDropCheckmate
 }
 
 /* vim: set ts=4 sw=4 ft=go : */
