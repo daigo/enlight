@@ -47,14 +47,13 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 
 ## 6. Larger refactors
 
-- [ ] Split `osl/osl_position.go` (3,032 lines, ~8 concerns). `BoardMask` +
-      the four `BoardMaskTable*` builders (~lines 277–678) and the SEE code
-      move cleanly to their own files.
-- [ ] Rework the SEE port (`computeValue`, osl_position.go:2753-2887):
+- [x] Move `BoardMask` and its lookup tables to `osl/osl_boardmask.go`.
+      Move static exchange evaluation (SEE) to `osl/osl_see.go`.
+- [ ] Rework the SEE port (`computeValue` in `osl/osl_see.go`):
       literal C++ transcription with `goto retry` and a hard-coded
       `if c > 10 { break }` infinite-loop guard. Characterization tests first.
 - [ ] Extract the ~20-line duplicated epilogue of `makeSimpleMove`/
-      `makeDropMove`/`makeCaptureMove` (osl_position.go:2438-2628).
+      `makeDropMove`/`makeCaptureMove` in `osl/osl_position.go`.
 - [ ] Movegen signatures thread 6–9 positional args including several bools
       (e.g. `PieceOnBoard_generatePtypeUnsafeUseDirMask`, osl_movegen.go:290);
       use an options struct or split entry points.
