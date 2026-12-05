@@ -35,10 +35,8 @@ bench: test
 
 .PHONY: lint
 lint:
-	gometalinter.v1 --deadline=60s --vendor \
-            --enable=misspell \
-            --disable=gotype \
-            ./... 2>&1 | tee lint.log
+	@status=0; golangci-lint run ./... >lint.log 2>&1 || status=$$?; \
+		cat lint.log; exit $$status
 
 .PHONY: clean
 clean:

@@ -19,9 +19,8 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 - [x] Install the Enlight command from `make build`. The target now installs `./cmd/enlight`.
 - [x] Expose the build metadata. `enlight -version` prints the build time and Git
       commit supplied by `make build`.
-- [ ] `make lint` invokes `gometalinter.v1` (archived 2018, no longer installed
-      by `make get`). Adopt golangci-lint and
-      exempt the top-level package's intentional snake_case Stockfish names.
+- [x] Replace `gometalinter.v1` with golangci-lint. Allow Stockfish names with
+      underscores in the root package.
 - [ ] `make fullcoverage.html` depends on `gover` (retired toolchain). Use
       native `go test -coverprofile` merging.
 - [x] Retire the GitLab CI setup. GitHub Actions now selects Go 1.27.x and runs the module build and tests.

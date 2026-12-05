@@ -1,0 +1,16 @@
+version: "2"
+
+linters:
+  enable:
+    - misspell
+    - revive
+  settings:
+    revive:
+      rules:
+        - name: var-naming
+  exclusions:
+    rules:
+      # The root package keeps identifiers from the Stockfish C++ port.
+      - path: '^[^/]+\.go$'
+        linters: [revive]
+        text: "var-naming: don't use (underscores|ALL_CAPS) in Go names"
