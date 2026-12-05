@@ -1968,12 +1968,12 @@ func (this *NumEffectState) CanDeclareWin() bool {
  * @param move - 手
  */
 func (this *NumEffectState) IsAlmostValidMove(move Move, show_error bool) bool {
-	if !move.IsValid() {
+	valid := move.IsValid()
+	if !valid {
 		fmt.Fprintln(os.Stderr, *this)
 		fmt.Fprintln(os.Stderr, move)
 	}
-	if !move.IsValid() ||
-		!move.IsNormal() ||
+	if !valid ||
 		this.Turn() != move.Player() ||
 		!this.IsValidMoveByRule(move, show_error) {
 		log.Panicf("Invalid move: %v", move)

@@ -20,15 +20,15 @@ const (
 	MovePawnDropCheckmate                     // uchifuzume: pawn drop delivering checkmate (Ruby :uchifuzume)
 )
 
-// isSafelyValid reports whether move is structurally valid enough that the packed-field
-// accessors (Player/From/To/Ptype/...) and the IsValidMove chain cannot panic. It is the
-// gate that makes the public predicates below panic-free on arbitrary input.
-//
-// Rationale (see osl_types.go): a "normal" move (low byte != 0) may still be IsInvalid,
-// in which case Player/From/To panic; and Move.IsValid itself calls From, so IsInvalid
-// must be ruled out before IsValid is consulted. Short-circuit order matters here.
+// IsValid reads packed move fields, so reject invalid sentinel values first.
 func isSafelyValid(move Move) bool {
-	return move.IsNormal() && !move.IsInvalid() && move.IsValid()
+	return !move.IsInvalid() && move.IsValid()
+}
+
+// The caller has checked the encoding. Movement rules reject promoted drops
+// before the board checks look up a piece on the stand.
+func (this *NumEffectState) validMoveForTurn(move Move) bool {
+	return move.Player() == this.Turn() && this.IsValidMoveByRule(move, false) && this.validMoveOnBoard(move, false)
 }
 
 // JudgeMove returns the verdict for move applied to the current position. It never panics,
@@ -38,23 +38,7 @@ func isSafelyValid(move Move) bool {
 // Ordering matches Ruby handle_one_move: illegal -> self-check -> pawn-drop-checkmate ->
 // legal. Sennichite is deliberately not judged here (it needs game history).
 func (this *NumEffectState) JudgeMove(move Move) MoveJudgment {
-	// Structural / encoding validity. Must precede any field accessor to stay panic-free.
-	if !isSafelyValid(move) {
-		return MoveIllegal
-	}
-	// Wrong side to move.
-	if move.Player() != this.Turn() {
-		return MoveIllegal
-	}
-	// A drop of a promoted piece (or a "promoting" drop) is structurally illegal. We must
-	// reject it here because IsValidMoveByRule does not: CanDropTo ignores promotion, so
-	// such a move would reach isAlmostValidDrop -> CountPiecesOnStand, which panics on a
-	// promoted ptype. Guarding keeps JudgeMove panic-free on arbitrary input.
-	if move.IsDrop() && (move.IsPromotion() || move.Ptype().IsPromoted()) {
-		return MoveIllegal
-	}
-	// Check the movement rules and the board before testing for self-check.
-	if !this.IsValidMove(move, false) {
+	if !isSafelyValid(move) || !this.validMoveForTurn(move) {
 		return MoveIllegal
 	}
 	if move.Ptype() == KING && !move.IsDrop() {
@@ -149,7 +133,7 @@ func (this *NumEffectState) IsPawnDropCheckmate(move Move) bool {
 	if !move.IsDrop() || move.Ptype() != PAWN {
 		return false
 	}
-	if move.Player() != this.Turn() || !this.IsValidMove(move, false) {
+	if !this.validMoveForTurn(move) {
 		return false
 	}
 	clone := this.Copy()

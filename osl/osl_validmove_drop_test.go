@@ -21,7 +21,10 @@ func TestIsValidMoveByRuleRejectsPromotedDrop(t *testing.T) {
 			assert.False(state.IsValidMove(drop, false), "drop of %v", ptype)
 		}, "drop of %v", ptype)
 		assert.Panics(func() { state.IsAlmostValidMove(drop, false) })
+		assert.Equal(MoveIllegal, state.JudgeMove(drop))
 	}
+	promotingDrop := packMove(STAND, NewSquare(5, 5), PAWN, PTYPE_EMPTY, true, BLACK)
+	assert.Equal(MoveIllegal, state.JudgeMove(promotingDrop))
 }
 
 func TestMoveValidationEntryPoints(t *testing.T) {
