@@ -24,6 +24,9 @@ func TestStaticExchangeScores(t *testing.T) {
 		{"undefended silver", osl.BLACK, []pieceSpec{blackPawn, whiteSilver}, "+5655FU", silver},
 		{"white captures silver", osl.WHITE, []pieceSpec{whitePawn, {osl.BLACK, 5, 5, osl.SILVER}}, "-5455FU", silver},
 		{"pawn recaptures", osl.BLACK, []pieceSpec{blackPawn, whiteSilver, whitePawn}, "+5655FU", silver - pawn},
+		{"both sides recapture", osl.BLACK, []pieceSpec{blackPawn, whiteSilver, whitePawn, {osl.BLACK, 4, 6, osl.GOLD}}, "+5655FU", silver - pawn},
+		{"white exchange with support", osl.WHITE, []pieceSpec{whitePawn, {osl.BLACK, 5, 5, osl.SILVER}, blackPawn, {osl.WHITE, 4, 4, osl.GOLD}}, "-5455FU", silver - pawn},
+		{"opponent promotes on recapture", osl.BLACK, []pieceSpec{{osl.BLACK, 5, 8, osl.PAWN}, {osl.WHITE, 5, 6, osl.PAWN}}, "+5857FU", -pawn - (osl.PPAWN.Value() - osl.PAWN.Value())},
 		{"pawn promotes", osl.BLACK, []pieceSpec{{osl.BLACK, 5, 4, osl.PAWN}}, "+5453TO", osl.PPAWN.Value() - osl.PAWN.Value()},
 		{"safe pawn drop", osl.BLACK, nil, "+0055FU", 0},
 		{"attacked pawn drop", osl.BLACK, []pieceSpec{whitePawn}, "+0055FU", -pawn},
@@ -56,5 +59,21 @@ func TestStaticExchangePinnedDefender(t *testing.T) {
 	state = makeState(osl.BLACK, append(pieces, pieceSpec{osl.BLACK, 5, 8, osl.ROOK}))
 	if got, want := state.See(move), osl.GOLD.CaptureValue(); got != want {
 		t.Fatalf("rook pins the silver: got %d, want %d", got, want)
+	}
+}
+
+func TestStaticExchangeMovingPinner(t *testing.T) {
+	state := makeState(osl.BLACK, []pieceSpec{
+		{osl.BLACK, 9, 9, osl.KING}, {osl.WHITE, 5, 1, osl.KING},
+		{osl.BLACK, 5, 5, osl.ROOK}, {osl.WHITE, 5, 4, osl.SILVER},
+		{osl.WHITE, 4, 5, osl.GOLD},
+	})
+	move, err := csa.StrToMove("+5545HI", state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Moving the rook off the fifth file frees the silver to recapture.
+	if got, want := state.See(move), osl.GOLD.CaptureValue()-osl.ROOK.CaptureValue(); got != want {
+		t.Fatalf("See(%v) = %d, want %d", move, got, want)
 	}
 }

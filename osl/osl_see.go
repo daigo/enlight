@@ -5,8 +5,6 @@ import (
 	"log"
 	"os"
 	"slices"
-
-	"github.com/daigo/enlight/v2/misc"
 )
 
 func diffWithMove(move Move) int {
@@ -40,137 +38,87 @@ func findAdditionalPieces(state *NumEffectState, attack Player, target Square, f
 	*out = append(*out, p)
 }
 
-func computeValue(P Player, state *NumEffectState, move Move, my_pieces *PieceSlice, op_pieces *PieceSlice, my_pin PieceMask, op_pin PieceMask) int {
-	move_from, target := move.FromTo()
-	ptypeO := move.PtypeO()
-	val := 0
-	var vals [PIECE_SIZE]int
-	Opponent := P.Alt()
-	var i int
-	c := 0
-	op_deleted := false
-	my_deleted := false
-	for i = 0; i < op_pieces.Len(); i, c = i+1, c+1 {
-		if c > 10 {
-			break // avoid infinite loop
+// exchangeAttackers keeps used pieces at the front so each side can tell
+// whether the piece pinning its next attacker has already moved.
+type exchangeAttackers struct {
+	player    Player
+	pieces    PieceSlice
+	pins      PieceMask
+	used      int
+	discarded bool
+}
+
+func (side *exchangeAttackers) next(state *NumEffectState, move Move, other *exchangeAttackers) (Piece, bool) {
+	target := move.To()
+	for i := side.used; i < len(side.pieces); {
+		p := side.pieces[i]
+		if p.Owner() != side.player {
+			log.Panicf("Owner mismatch: %v", p)
 		}
-		{
-			p := (*op_pieces)[i]
-			num := p.Number()
-			if num == Opponent.KingIndex() && my_deleted {
-				break
-			}
-			if p.Owner() != Opponent {
-				log.Panicf("Invalid state: %v, %v", p, Opponent)
-			}
-			if op_pin.Test(num) && !state.PinnedCanMoveTo(Opponent, p, target) && ptypeO != NewPtypeO(P, KING) {
-				attacker := state.PinAttacker(p)
-				if attacker.Owner() != P {
-					CsaShow(os.Stderr, state)
-					fmt.Fprintf(os.Stderr, "%v, %v, move=%v, op_pin=%v, state.pin_or_open=%v", attacker, p, move, op_pin, state.Pin_or_open)
-				}
-				attacker_sq := attacker.Square()
-				if attacker_sq != move_from {
-					j := int(0)
-					for ; j < my_pieces.Len(); j++ {
-						if (*my_pieces)[j] == attacker {
-							break
-						}
-					}
-					if i <= j {
-						if j == my_pieces.Len() || op_pieces.Len() <= j+1 {
-							for k := i; k < len(*op_pieces)-1; k++ {
-								(*op_pieces)[k] = (*op_pieces)[k+1]
-							}
-							op_pieces.PopBack()
-							op_deleted = true
-						} else {
-							v := (*op_pieces)[i]
-							for k := i; k <= j; k++ {
-								(*op_pieces)[k] = (*op_pieces)[k+1]
-							}
-							(*op_pieces)[j+1] = v
-						}
-						i--
-						continue
-					}
-				}
-				// pin move?
-			}
-		}
-		vals[i*2] = val
-		// opponent moves
-		val += ptypeO.CaptureValue()
-		{
-			ptypeO := (*op_pieces)[i].PtypeO()
-			promotable := ptypeO.CanPromote() && (CanPromote(Opponent, target) || CanPromote(Opponent, (*op_pieces)[i].Square()))
-			if promotable {
-				ptypeO := ptypeO.Promote()
-				val += ptypeO.PromoteValue()
-			}
-		}
-		vals[i*2+1] = val
-		// my moves
-	retry:
-		if i >= my_pieces.Len() {
+		if p.Number() == side.player.KingIndex() && other.discarded {
 			break
 		}
-		{
-			p := (*my_pieces)[i]
-			num := p.Number()
-			if p.Owner() != P {
-				log.Panicf("Owner mismatch: %v", p)
-			}
-			if num == P.KingIndex() && op_deleted {
-				break
-			}
-			if my_pin.Test(num) && !state.PinnedCanMoveTo(P, p, target) && ptypeO != NewPtypeO(Opponent, KING) {
-				attacker := state.PinAttacker(p)
-				if attacker.Owner() != Opponent {
-					log.Panicf("Owner mismatch: %v", attacker)
+		if side.pins.Test(p.Number()) && !state.PinnedCanMoveTo(side.player, p, target) && move.PtypeO() != NewPtypeO(other.player, KING) {
+			pinner := state.PinAttacker(p)
+			if pinner.Square() != move.From() {
+				j := slices.Index(other.pieces, pinner)
+				if j < 0 || j-other.used+1 >= len(side.pieces)-side.used {
+					// The pin cannot lift before this side runs out of captures.
+					side.pieces = slices.Delete(side.pieces, i, i+1)
+					side.discarded = true
+					continue
 				}
-				j := int(0)
-				for ; j < op_pieces.Len(); j++ {
-					if (*op_pieces)[j] == attacker {
-						break
-					}
+				if j >= other.used {
+					// Leave the piece available for a later recapture.
+					i++
+					continue
 				}
-				if i < j {
-					if j == op_pieces.Len() || my_pieces.Len() <= j {
-						for k := i; k < my_pieces.Len()-1; k++ {
-							(*my_pieces)[k] = (*my_pieces)[k+1]
-						}
-						my_pieces.PopBack()
-						my_deleted = true
-					} else {
-						v := (*my_pieces)[i]
-						for k := i; k < j; k++ {
-							(*my_pieces)[k] = (*my_pieces)[k+1]
-						}
-						(*my_pieces)[j] = v
-					}
-					goto retry
-				}
-				// pin move?
 			}
 		}
-		val += ptypeO.CaptureValue()
-		{
-			ptypeO := (*my_pieces)[i].PtypeO()
-			promotable := ptypeO.CanPromote() && (CanPromote(P, target) || CanPromote(P, (*my_pieces)[i].Square()))
-			if promotable {
-				ptypeO := ptypeO.Promote()
-				val += ptypeO.PromoteValue()
-			}
-		}
+		copy(side.pieces[side.used+1:i+1], side.pieces[side.used:i])
+		side.pieces[side.used] = p
+		side.used++
+		return p, true
 	}
-	for j := i - 1; j >= 0; j-- {
+	return 0, false
+}
+
+func exchangePromotion(p Piece, target Square) int {
+	pt := p.PtypeO()
+	if pt.CanPromote() && (CanPromote(p.Owner(), target) || CanPromote(p.Owner(), p.Square())) {
+		return pt.Promote().PromoteValue()
+	}
+	return 0
+}
+
+func computeValue(P Player, state *NumEffectState, move Move, my_pieces *PieceSlice, op_pieces *PieceSlice, my_pin PieceMask, op_pin PieceMask) int {
+	mine := exchangeAttackers{player: P, pieces: *my_pieces, pins: my_pin}
+	opponent := exchangeAttackers{player: P.Alt(), pieces: *op_pieces, pins: op_pin}
+	type round struct{ before, afterOpponent int }
+	rounds := make([]round, 0, PIECE_SIZE/2)
+	val := 0
+	// The port scores each recapture using the original moving piece.
+	capture := move.PtypeO().CaptureValue()
+	for {
+		p, ok := opponent.next(state, move, &mine)
+		if !ok {
+			break
+		}
+		before := val
+		val += capture + exchangePromotion(p, move.To())
+		reply, ok := mine.next(state, move, &opponent)
+		if !ok {
+			break
+		}
+		rounds = append(rounds, round{before, val})
+		val += capture + exchangePromotion(reply, move.To())
+	}
+	for i := len(rounds) - 1; i >= 0; i-- {
+		r := rounds[i]
 		if P.IsBlack() {
-			val = misc.MaxInt(val, vals[j*2+1])
-			val = misc.MinInt(val, vals[j*2])
+			val = min(max(val, r.afterOpponent), r.before)
 		} else {
-			val = misc.MinInt(val, vals[j*2+1])
-			val = misc.MaxInt(val, vals[j*2])
+			val = max(min(val, r.afterOpponent), r.before)
 		}
 	}
 	return val
