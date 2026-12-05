@@ -12,7 +12,8 @@ func NewStore() *Store {
 	}
 }
 
-func (this *Store) Add(m Move, mm MoveMask) {
+// Add stores the move regardless of its mask.
+func (this *Store) Add(m Move, _ MoveMask) {
 	this.moves[m] = true
 }
 
@@ -26,7 +27,7 @@ func (this *Store) Size() int {
 }
 
 func (this *Store) Dump() {
-	for _, m := range this.moves {
+	for m := range this.moves {
 		fmt.Printf("%v\n", m)
 	}
 	fmt.Println("")

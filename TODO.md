@@ -42,9 +42,7 @@ Same class as the recent `csa.StrToMove` hardening — return errors, never pani
 - [x] Set `SCORE_ENSURE_INTEGER_SIZE_N` to `math.MinInt32`.
 - [x] Correct the direction for White in `osl.IsU`.
 - [x] Stop compressed board reads at the buffer boundary. A regression test covers a partial read from the first byte.
-- [ ] `osl/osl_movegen_store.go:28-33` — `Store.Dump` ranges over
-      `map[Move]bool` values, printing bools instead of moves. Also:
-      `Store.Add` ignores its `MoveMask` argument; use it or drop it.
+- [x] Print the stored moves in `Store.Dump`. `Store.Add` accepts every move regardless of its mask.
 - [ ] `osl/csa/csa.go:98` — `CharToPlayer` returns magic literal `125` for
       invalid input; use a named invalid constant.
 
