@@ -249,3 +249,11 @@ func TestIncompletePosition(t *testing.T) {
 		})
 	}
 }
+
+func TestParseTsumePositionWithOneKing(t *testing.T) {
+	for _, board := range []string{"4k4/9/9/9/9/9/9/9/9", "9/9/9/9/9/9/9/9/4K4", "9/9/9/9/9/9/9/9/9"} {
+		if _, err := Parse("sfen " + board + " b R 1"); err == nil {
+			t.Errorf("accepted a board with a missing king: %s", board)
+		}
+	}
+}

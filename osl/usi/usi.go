@@ -213,6 +213,11 @@ func ParseMoves(line string, state *osl.NumEffectState) ([]osl.Move, error) {
 	if err != nil {
 		return nil, err
 	}
+	for _, player := range osl.COLORS {
+		if !state.KingSquare(player).IsOnBoard() {
+			return nil, osl.NewParseError("missing king on board")
+		}
+	}
 	word, words = words[0], words[1:]
 	if word != "b" && word != "w" {
 		return nil, osl.NewParseError(" turn error " + word)

@@ -20,6 +20,7 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ### Fixed
 
+- The USI reader returns a parse error when either king is missing from the board.
 - `usi.StrToMoves` now returns an error with the move number and text for an illegal move.
 - The USI position reader now rejects moves that leave the moving king in check.
 - Move validation now requires a lance to promote when it reaches the last rank from any distance.

@@ -17,6 +17,10 @@ Go installs `enlight` in `GOBIN`. If `go env GOBIN` is empty, Go uses the
 `bin` directory under `go env GOPATH`. With the installation directory on
 your `PATH`, run `enlight -version` to print the build time and Git commit.
 
+## USI positions
+
+Enlight requires one black king and one white king on the board. The USI reader rejects one-king puzzle positions.
+
 ## Testing
 
 Set `ENLIGHT_DATA_DIR` to the directory that contains your CSA game records.
