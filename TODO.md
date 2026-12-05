@@ -17,8 +17,8 @@ Findings from the 2026-07-11 code review. Ordered by suggested priority.
 ## 3. Repair build tooling / CI
 
 - [x] Install the Enlight command from `make build`. The target now installs `./cmd/enlight`.
-- [ ] Resolve the unused build metadata. The Makefile sets `main.buildstamp` and
-      `main.githash`, but the command declares neither variable.
+- [x] Expose the build metadata. `enlight -version` prints the build time and Git
+      commit supplied by `make build`.
 - [ ] `make lint` invokes `gometalinter.v1` (archived 2018, no longer installed
       by `make get`). Adopt golangci-lint and
       exempt the top-level package's intentional snake_case Stockfish names.

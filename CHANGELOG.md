@@ -5,11 +5,19 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ## Unreleased
 
+### Added
+
+- `enlight -version` prints the build time and full Git commit hash supplied by `make build`. Missing values appear as `unknown`.
+
 ### Fixed
 
 - `Ptype.IsPiece()` now rejects empty squares, board edges, and undefined piece types. The PSN parser now rejects moves from empty squares.
 - The CSA game-record reader now applies handicap removals and reads Floodgate results in games without a result command.
 - The legacy CSA reader now returns errors for bare `P` lines and malformed Floodgate summaries.
+
+### Changed
+
+- The legacy CSA readers now use the shared `GameRecord` parser. `CsaFileMinimal` and `CsaString` are deprecated. [Commit 8aaa7c5](https://github.com/daigo/enlight/commit/8aaa7c5c374dc7f55acc469e7d4ba18ed72b40a3)
 
 ## v2.2.0 (2026-12-05)
 
